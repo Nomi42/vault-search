@@ -37,9 +37,11 @@ import { handleStdioLine } from './stdio-server.js';
 
 const execAsync = promisify(exec);
 
-const { version } = JSON.parse(
-  readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf-8'),
-) as { version: string };
+const _dir = path.dirname(fileURLToPath(import.meta.url));
+const _pkgPath = existsSync(path.resolve(_dir, '../package.json'))
+  ? path.resolve(_dir, '../package.json')
+  : path.resolve(_dir, '../../package.json');
+const { version } = JSON.parse(readFileSync(_pkgPath, 'utf-8')) as { version: string };
 
 // ---------------------------------------------------------------------------
 // Utility helpers
