@@ -6,7 +6,7 @@ import express from 'express';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config } from './core/config.js';
+import { config, initConfig } from './core/config.js';
 import {
   getDb,
   getStats,
@@ -230,13 +230,10 @@ const TOOL_DEFINITIONS = [
           description:
             'Enable cross-encoder re-ranking for higher precision. Downloads ~32MB model on first use (cached). Recommended when result order matters. Only applies to hybrid mode (default). Default: false.',
         },
-        sub: {
-          type: 'string',
-          description: 'Filter by subreddit (from frontmatter "sub" field)',
-        },
-        note_type: {
-          type: 'string',
-          description: 'Filter by note type: reddit-save, research, etc.',
+        filter: {
+          type: 'object',
+          description: 'Filter by frontmatter fields. Keys are field names, values are exact matches.',
+          additionalProperties: { type: 'string' },
         },
         after: {
           type: 'string',
@@ -363,8 +360,7 @@ function createMcpServer(contextLength: number, modelName: string, embeddingDim:
           rerank: a.rerank as boolean | undefined,
           notePath,
           queries: allQueries.length > 1 ? allQueries : undefined,
-          sub: a.sub as string | undefined,
-          noteType: a.note_type as string | undefined,
+          filter: a.filter as Record<string, string> | undefined,
           after: a.after as string | undefined,
           before: a.before as string | undefined,
         });
@@ -446,6 +442,9 @@ function createMcpServer(contextLength: number, modelName: string, embeddingDim:
  * @param port - HTTP port (default: 11236, ignored in stdio mode)
  */
 export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Promise<void> {
+  // Phase 0: Load configuration
+  initConfig();
+
   // Phase 1: Initialize application via lifecycle module
   initCore();
   const embeddingAvailable = await initEmbedding();
