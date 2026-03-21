@@ -2,9 +2,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { config } from './config.js';
 import { getRateLimiter } from './rate-limiter.js';
-import type { RateLimiter } from './rate-limiter.js';
 import { getDb, hasVecTable } from './db.js';
-import type Database from 'better-sqlite3';
 
 export const LOCAL_MODEL = 'Xenova/multilingual-e5-small';
 
@@ -294,17 +292,15 @@ export interface EmbedResult {
 
 export interface EmbedOptions {
   type?: 'query' | 'document';
-  /** @deprecated — ignored, global singleton rate limiter is always used */
-  limiter?: RateLimiter;
 }
 
 /**
  * Embed an array of texts, returning just the embeddings (backward-compatible).
  *
  * Overloads:
- *   embed(texts)                     — document mode, no rate limiter
- *   embed(texts, 'query'|'document') — explicit type, no rate limiter (legacy)
- *   embed(texts, { type, limiter })  — full options
+ *   embed(texts)                     — document mode
+ *   embed(texts, 'query'|'document') — explicit type (legacy)
+ *   embed(texts, { type })           — full options
  */
 export async function embed(
   texts: string[],
@@ -316,7 +312,7 @@ export async function embed(
 
 /**
  * Embed an array of texts, returning embeddings + model info per item.
- * When a RateLimiter is provided, acquires a token before each API call and
+ * Uses the global rate limiter to acquire tokens before each API call and
  * reports success/failure for adaptive backoff.
  */
 export async function embedWithModel(
@@ -561,21 +557,9 @@ export async function embedPendingChunks(opts?: {
   return { embedded, failed, remaining };
 }
 
-// ── Retry sweep (backward-compatible wrapper) ─────────────────
+// ── Retry sweep ───────────────────────────────────────────────
 
-type DB = InstanceType<typeof Database>;
-
-/** @deprecated signature — db param ignored (uses singleton), limiter param ignored (uses global) */
-export async function retryFailedChunks(
-  _db?: DB | unknown,
-  _opts?: { limiter?: RateLimiter; limit?: number } | unknown,
-): Promise<{ succeeded: number; failed: number; remaining: number }> {
-  // Extract limit from opts if provided (backward compat with callers passing { limit })
-  let limit = 50;
-  if (_opts && typeof _opts === 'object' && 'limit' in _opts) {
-    const optsLimit = (_opts as { limit?: number }).limit;
-    if (typeof optsLimit === 'number') limit = optsLimit;
-  }
+export async function retryFailedChunks(limit = 50) {
   const r = await embedPendingChunks({ batchSize: limit });
   return { succeeded: r.embedded, failed: r.failed, remaining: r.remaining };
 }

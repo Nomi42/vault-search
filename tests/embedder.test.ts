@@ -294,7 +294,7 @@ describe('retryFailedChunks', () => {
     mockFetch
       .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]], 'test-model'));
 
-    const result = await retryFailedChunks(db as any, { limit: 10 });
+    const result = await retryFailedChunks(10);
 
     expect(result.succeeded).toBe(3);
     expect(result.failed).toBe(0);
@@ -328,7 +328,7 @@ describe('retryFailedChunks', () => {
       .mockResolvedValueOnce(make400Response())  // chunk 2 - permanent error
       .mockResolvedValueOnce(makeEmbeddingResponse([[0.5, 0.6]], 'test-model')); // chunk 3
 
-    const result = await retryFailedChunks(db as any, { limit: 10 });
+    const result = await retryFailedChunks(10);
 
     expect(result.succeeded).toBe(2);
     expect(result.failed).toBe(1);

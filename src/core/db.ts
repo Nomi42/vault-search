@@ -275,18 +275,6 @@ export function hasVecTable(): boolean {
     .get();
 }
 
-/** @deprecated — v2 uses single vec_chunks table. Kept for caller compatibility until Task 12. */
-export function registerModel(_db: DB, _name: string, _dim: number): string {
-  return 'vec_chunks';
-}
-
-/** @deprecated — v2 uses single vec_chunks table. Kept for caller compatibility until Task 12. */
-export function getRegisteredModels(_db: DB): Array<{name: string, dim: number, vec_table: string}> {
-  const model = getStoredModel();
-  const dim = getStoredEmbeddingDim();
-  if (!model || !dim) return [];
-  return [{ name: model, dim, vec_table: 'vec_chunks' }];
-}
 
 interface NoteMeta {
   mtime: number;
