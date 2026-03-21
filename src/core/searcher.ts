@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { config } from './config.js';
-import { getDb, getDbVersion, getLinksForPaths, getNoteByPath, getRegisteredModels } from './db.js';
+import { getDb, getDbVersion, getLinksForPaths, getNoteByPath, getCandidateNotePaths, hasVecTable } from './db.js';
 import { embed } from './embedder.js';
 import { reranker, type RerankCandidate } from './reranker.js';
 
@@ -189,7 +189,7 @@ type FtsRow = {
   rank: number;
 };
 
-export function searchBm25(query: string, limit: number, snippetLength = 300): RawResult[] {
+export function searchBm25(query: string, limit: number, snippetLength = 300, candidatePaths?: Set<string> | null): RawResult[] {
   const db = getDb();
   const numTokens = Math.max(10, Math.ceil(snippetLength / 4));
   const stmt = db.prepare<[number, string, number], FtsRow>(
@@ -228,6 +228,10 @@ export function searchBm25(query: string, limit: number, snippetLength = 300): R
     for (const result of results) {
       const headingPath = getHeadingPathForSnippet(result.path, result.snippet);
       if (headingPath) result.snippet = `${headingPath}\n${result.snippet}`;
+    }
+    // Pre-filter: restrict to candidate paths when provided
+    if (candidatePaths) {
+      return results.filter(r => candidatePaths.has(r.path));
     }
     return results;
   } catch {
@@ -302,7 +306,7 @@ function searchByAliasExact(query: string, limit: number): RawResult[] {
   return matches;
 }
 
-export function searchFuzzyTitle(query: string, limit: number): RawResult[] {
+export function searchFuzzyTitle(query: string, limit: number, candidatePaths?: Set<string> | null): RawResult[] {
   // Exact alias match first — handles short aliases (< 3 chars) and Cyrillic that
   // the trigram FTS can't tokenize, ensuring they always surface in title/hybrid mode.
   const aliasExact = searchByAliasExact(query, limit);
@@ -359,9 +363,18 @@ export function searchFuzzyTitle(query: string, limit: number): RawResult[] {
       .filter((r) => r.score > 0 && !aliasExactPaths.has(r.path));
 
     // Alias exact matches at the front, trigram results appended (deduped)
-    return [...aliasExact, ...trigramResults].slice(0, limit);
+    let combined = [...aliasExact, ...trigramResults];
+    // Pre-filter: restrict to candidate paths when provided
+    if (candidatePaths) {
+      combined = combined.filter(r => candidatePaths.has(r.path));
+    }
+    return combined.slice(0, limit);
   } catch {
-    return [...aliasExact];
+    let results = [...aliasExact];
+    if (candidatePaths) {
+      results = results.filter(r => candidatePaths.has(r.path));
+    }
+    return results;
   }
 }
 
@@ -570,47 +583,18 @@ function aggregateChunkRows(
     });
 }
 
-async function searchVector(queryEmbedding: Float32Array, limit: number): Promise<RawResult[]> {
-  const db = getDb();
-  const models = getRegisteredModels(db);
+async function searchVector(queryEmbedding: Float32Array, limit: number, candidatePaths?: Set<string> | null): Promise<RawResult[]> {
+  if (!hasVecTable()) return [];
 
-  // Graceful fallback: no registered models → skip vector search entirely
-  if (models.length === 0) return [];
-
-  const currentModel = config.apiModel;
-  const allResults: RawResult[] = [];
-
-  for (const model of models) {
-    // Only the currently configured model can generate query embeddings.
-    // For old models still in the registry, we can't embed queries for them.
-    if (model.name !== currentModel) continue;
-
-    try {
-      const rows = queryVecTable(model.vec_table, queryEmbedding, limit * 5);
-      const results = aggregateChunkRows(rows, limit);
-      allResults.push(...results);
-    } catch {
-      // Table may not exist or be corrupt — skip gracefully
-    }
+  try {
+    const rows = queryVecTable('vec_chunks', queryEmbedding, limit * 5);
+    // Pre-filter: restrict to candidate paths when provided
+    const filtered = candidatePaths ? rows.filter(r => candidatePaths.has(r.path)) : rows;
+    return aggregateChunkRows(filtered, limit);
+  } catch {
+    // Table may not exist or be corrupt — skip gracefully
+    return [];
   }
-
-  if (allResults.length === 0) return [];
-
-  // If we only queried one model, results are already sorted
-  if (allResults.length <= limit) return allResults;
-
-  // Re-aggregate across models: best score per note path
-  const noteMap = new Map<string, RawResult>();
-  for (const r of allResults) {
-    const existing = noteMap.get(r.path);
-    if (!existing || r.score > existing.score) {
-      noteMap.set(r.path, r);
-    }
-  }
-
-  return Array.from(noteMap.values())
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
 }
 
 function rrfFusion(lists: RawResult[][], k = 60, weights?: number[]): RawResult[] {
@@ -864,7 +848,7 @@ function cacheKey(input: string, options: SearchOptions): string {
   //   getDbVersion() — shared via SQLite settings; any process that modifies the DB
   //                    bumps it, invalidating caches in all other processes.
   //   localVersion   — in-process counter; bumpIndexVersion() for test-suite isolation.
-  return `v${getDbVersion()}_${localVersion}\0${input}\0${options.mode ?? ''}\0${scopeStr}\0${options.limit ?? ''}\0${options.threshold ?? ''}\0${tagStr}\0${options.snippetLength ?? ''}\0${options.notePath ?? ''}\0${rerankStr}\0${queriesStr}`;
+  return `v${getDbVersion()}_${localVersion}\0${input}\0${options.mode ?? ''}\0${scopeStr}\0${options.limit ?? ''}\0${options.threshold ?? ''}\0${tagStr}\0${options.snippetLength ?? ''}\0${options.notePath ?? ''}\0${rerankStr}\0${queriesStr}\0${options.sub ?? ''}\0${options.noteType ?? ''}\0${options.after ?? ''}\0${options.before ?? ''}`;
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity -- primary search entry-point; complexity is inherent in the multi-mode, multi-filter pipeline
@@ -924,6 +908,18 @@ export async function search(input: string, options: SearchOptions = {}): Promis
   const cached = searchCache.get(key);
   if (cached) return cached;
 
+  // Pre-filter: build candidate path set from structured metadata filters.
+  // When non-null, scope/tag/sub/noteType/date filters are already applied in SQL,
+  // so post-filter calls to applyScope/applyTagFilter can be skipped.
+  const candidatePaths = getCandidateNotePaths(getDb(), {
+    sub: options.sub,
+    noteType: options.noteType,
+    tag: options.tag,
+    after: options.after,
+    before: options.before,
+    scope: options.scope,
+  });
+
   let results: RawResult[];
 
   if (isPathLookup) {
@@ -933,7 +929,7 @@ export async function search(input: string, options: SearchOptions = {}): Promis
     // Each sub-search uses a larger candidate pool so RRF has enough signal to rank correctly.
     const candidateLimit = Math.max(limit * 2, 20);
     const perQueryResults = await Promise.all(
-      options.queries.map((q) => searchByQuery(q, mode, candidateLimit, snippetLength, false)),
+      options.queries.map((q) => searchByQuery(q, mode, candidateLimit, snippetLength, false, candidatePaths)),
     );
     results = rrfFusion(perQueryResults, 60);
     // Populate scores.hybrid on merged results (mirrors single-query hybrid path)
@@ -949,14 +945,18 @@ export async function search(input: string, options: SearchOptions = {}): Promis
       }
     }
   } else {
-    results = await searchByQuery(input, mode, limit, snippetLength, options.rerank ?? false);
+    results = await searchByQuery(input, mode, limit, snippetLength, options.rerank ?? false, candidatePaths);
   }
 
-  results = applyScope(results, options.scope);
-  results = applyThreshold(results, threshold);
-  if (options.tag && (!Array.isArray(options.tag) || options.tag.length > 0)) {
-    results = applyTagFilter(results, options.tag);
+  // When pre-filtering was used, scope and tag filters are already applied in SQL.
+  // Only apply post-filters when no pre-filter candidate set was built.
+  if (!candidatePaths) {
+    results = applyScope(results, options.scope);
+    if (options.tag && (!Array.isArray(options.tag) || options.tag.length > 0)) {
+      results = applyTagFilter(results, options.tag);
+    }
   }
+  results = applyThreshold(results, threshold);
   results = results.slice(0, limit);
 
   const paths = results.map((r) => r.path);
@@ -1063,6 +1063,7 @@ async function searchByQuery(
   limit: number,
   snippetLength: number,
   rerank = false,
+  candidatePaths?: Set<string> | null,
 ): Promise<RawResult[]> {
   if (rerank && mode !== 'hybrid') {
     process.stderr.write('Reranking is only supported in hybrid mode. Ignoring --rerank.\n');
@@ -1070,11 +1071,11 @@ async function searchByQuery(
   }
 
   if (mode === 'fulltext') {
-    return searchBm25(query, limit, snippetLength);
+    return searchBm25(query, limit, snippetLength, candidatePaths);
   }
 
   if (mode === 'title') {
-    return searchFuzzyTitle(query, limit);
+    return searchFuzzyTitle(query, limit, candidatePaths);
   }
 
   if (mode === 'semantic') {
@@ -1082,7 +1083,7 @@ async function searchByQuery(
     // If embedding permanently failed after retries, return empty rather than
     // polluting results with uniform zero-vector scores.
     if (!f32) return [];
-    return searchVector(f32, limit);
+    return searchVector(f32, limit, candidatePaths);
   }
 
   // hybrid: RRF fusion of all three
@@ -1096,9 +1097,9 @@ async function searchByQuery(
   const candidateLimit = Math.max(limit, 20);
   const f32 = await embedQuery(query);
   const [bm25Results, fuzzyResults, vectorResults] = await Promise.all([
-    Promise.resolve(searchBm25(query, candidateLimit, snippetLength)),
-    Promise.resolve(searchFuzzyTitle(query, candidateLimit)),
-    f32 ? searchVector(f32, candidateLimit) : Promise.resolve([]),
+    Promise.resolve(searchBm25(query, candidateLimit, snippetLength, candidatePaths)),
+    Promise.resolve(searchFuzzyTitle(query, candidateLimit, candidatePaths)),
+    f32 ? searchVector(f32, candidateLimit, candidatePaths) : Promise.resolve([]),
   ]);
 
   // Exact alias matches (fuzzy_title=1.0) are canonical identity signals — treated like BM25.

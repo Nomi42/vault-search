@@ -728,14 +728,14 @@ export function checkModelChanged(model: string): boolean {
   return true;
 }
 
-export function getCandidateNoteIds(db: DB, filters: {
+export function getCandidateNotePaths(db: DB, filters: {
   sub?: string;
   noteType?: string;
   tag?: string | string[];
   after?: string;
   before?: string;
   scope?: string | string[];
-}): Set<number> | null {
+}): Set<string> | null {
   const conditions: string[] = [];
   const params: unknown[] = [];
 
@@ -790,7 +790,7 @@ export function getCandidateNoteIds(db: DB, filters: {
 
   if (conditions.length === 0) return null;
 
-  const sql = `SELECT id FROM notes WHERE ${conditions.join(' AND ')}`;
-  const rows = db.prepare(sql).all(...params) as { id: number }[];
-  return new Set(rows.map(r => r.id));
+  const sql = `SELECT path FROM notes WHERE ${conditions.join(' AND ')}`;
+  const rows = db.prepare(sql).all(...params) as { path: string }[];
+  return new Set(rows.map(r => r.path));
 }
