@@ -1,7 +1,9 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { chunkNote, estimateTokens, countHeadings, buildFrontmatterPrefix } from '../src/core/chunker.js';
+import { resetConfig } from '../src/core/config.js';
 
 // Config reads from process.env, so we control it via env vars.
+// resetConfig() is needed to clear the singleton cache between tests.
 // Default CHUNKING_MODE is 'auto', CHUNK_WHOLE_DOC_THRESHOLD is 800.
 
 describe('countHeadings', () => {
@@ -57,6 +59,14 @@ describe('chunkNote', () => {
     delete process.env.CHUNKING_MODE;
     delete process.env.CHUNK_WHOLE_DOC_THRESHOLD;
     delete process.env.CHUNK_FRONTMATTER_FIELDS;
+    resetConfig(); // Clear singleton so env changes take effect
+  });
+
+  afterEach(() => {
+    delete process.env.CHUNKING_MODE;
+    delete process.env.CHUNK_WHOLE_DOC_THRESHOLD;
+    delete process.env.CHUNK_FRONTMATTER_FIELDS;
+    resetConfig();
   });
 
   it('short note (<800 tokens, <3 headings) produces single whole-doc chunk', () => {

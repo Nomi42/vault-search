@@ -1,66 +1,76 @@
-import path from 'node:path';
+import { loadConfig, type VaultSearchConfig, type LoadConfigOptions } from './config-loader.js';
 
-export const config = {
-  // Vault
-  get vaultPath(): string {
-    const v = process.env.VAULT_PATH;
-    if (!v) throw new Error('VAULT_PATH environment variable is required');
-    return v;
-  },
+let _config: VaultSearchConfig | null = null;
 
-  // Database — separate from vault
-  get dbPath(): string {
-    return process.env.DB_PATH ?? path.join(this.vaultPath, '.vault-search.db');
-  },
+export function initConfig(opts?: LoadConfigOptions): VaultSearchConfig {
+  _config = loadConfig(opts);
+  return _config;
+}
 
-  // Embedding API
-  get apiKey(): string | undefined {
-    return process.env.OPENAI_API_KEY;
-  },
-  get apiBaseUrl(): string {
-    return process.env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1';
-  },
-  get apiModel(): string {
-    return process.env.OPENAI_EMBEDDING_MODEL ?? 'text-embedding-3-small';
-  },
+export function getConfig(): VaultSearchConfig {
+  if (!_config) _config = loadConfig();
+  return _config;
+}
 
-  // Rate limiting
-  get embeddingRpm(): number {
-    return parseInt(process.env.EMBEDDING_RPM ?? '60', 10);
-  },
-  get embeddingRetryInterval(): number {
-    return parseInt(process.env.EMBEDDING_RETRY_INTERVAL ?? '30', 10);
-  },
+/** Reset cached config (for testing only). Next getConfig() call will reload. */
+export function resetConfig(): void {
+  _config = null;
+}
 
-  // Chunking
-  get chunkingMode(): 'auto' | 'whole-doc' | 'heading' | 'sliding' {
-    return (process.env.CHUNKING_MODE as any) ?? 'auto';
-  },
-  get chunkWholeDocThreshold(): number {
-    const v = process.env.CHUNK_WHOLE_DOC_THRESHOLD;
-    return v ? parseInt(v, 10) : 0; // 0 = use model context length as threshold
-  },
-  get chunkFrontmatterFields(): string[] {
-    return (process.env.CHUNK_FRONTMATTER_FIELDS ?? 'sub,tags,keywords')
-      .split(',').map(s => s.trim()).filter(Boolean);
-  },
+/** Legacy config shape — preserved for backward compatibility via Proxy */
+export interface LegacyConfig {
+  vaultPath: string;
+  dbPath: string;
+  apiKey: string | undefined;
+  apiBaseUrl: string;
+  apiModel: string;
+  embeddingRpm: number;
+  embeddingRetryInterval: number;
+  chunkingMode: 'auto' | 'whole-doc' | 'heading' | 'sliding';
+  chunkWholeDocThreshold: number;
+  chunkFrontmatterFields: string[];
+  ignorePatterns: string[];
+  rerankerModel: string;
+  chunkContextFallback: number;
+  chunkOverlap: number;
+  chunkMinLength: number;
+  chunkHeadingLevel: number;
+  batchSize: number;
+  debounce: number;
+  filterFields: string[];
+  modelsPath: string;
+}
 
-  // Ignore patterns
-  get ignorePatterns(): string[] {
-    return (process.env.OBSIDIAN_IGNORE_PATTERNS ?? '.obsidian/**,templates/**,*.canvas')
-      .split(',').map(s => s.trim()).filter(Boolean);
+// Backward-compatible alias (many files import `config`)
+export const config: LegacyConfig = new Proxy({} as LegacyConfig, {
+  get(_target, prop: string) {
+    const c = getConfig();
+    switch (prop) {
+      case 'vaultPath': {
+        const v = c.vaultPath;
+        if (!v) throw new Error('VAULT_PATH environment variable is required');
+        return v;
+      }
+      case 'dbPath': return c.dbPath;
+      case 'apiKey': return c.embedding.apiKey ?? undefined;
+      case 'apiBaseUrl': return c.embedding.baseUrl ?? 'https://api.openai.com/v1';
+      case 'apiModel': return c.embedding.model;
+      case 'embeddingRpm': return c.embedding.rpm;
+      case 'embeddingRetryInterval': return c.embeddingRetryInterval;
+      case 'chunkingMode': return c.chunking.mode;
+      case 'chunkWholeDocThreshold': return c.chunking.wholeDocThreshold;
+      case 'chunkFrontmatterFields': return c.chunking.frontmatterFields;
+      case 'ignorePatterns': return c.ignorePatterns;
+      case 'rerankerModel': return c.rerankerModel;
+      case 'chunkContextFallback': return 512;
+      case 'chunkOverlap': return c.chunking.overlap;
+      case 'chunkMinLength': return c.chunking.minLength;
+      case 'chunkHeadingLevel': return 0;
+      case 'batchSize': return c.batchSize;
+      case 'debounce': return c.debounce;
+      case 'filterFields': return c.filters.fields;
+      case 'modelsPath': return c.modelsPath;
+      default: return (c as any)[prop];
+    }
   },
-
-  // Reranker
-  get rerankerModel(): string {
-    return process.env.RERANKER_MODEL ?? 'onnx-community/bge-reranker-v2-m3-ONNX';
-  },
-
-  // Internal defaults
-  chunkContextFallback: 512,
-  chunkOverlap: 64,
-  chunkMinLength: 50,
-  chunkHeadingLevel: 0,
-  batchSize: 10,
-  debounce: 30_000,
-};
+});
