@@ -27,7 +27,8 @@ function runMigrations(db: DB): void {
       chunk_index      INTEGER NOT NULL,
       text             TEXT NOT NULL,
       heading_path     TEXT,
-      embedding_status TEXT NOT NULL DEFAULT 'ok'
+      embedding_status TEXT NOT NULL DEFAULT 'pending',
+      embedding_model  TEXT
     );
 
     CREATE TABLE IF NOT EXISTS links (
@@ -47,6 +48,13 @@ function runMigrations(db: DB): void {
       path      TEXT NOT NULL,
       timestamp TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS embedding_models (
+      name TEXT PRIMARY KEY,
+      dim INTEGER NOT NULL,
+      vec_table TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   // Ensure db_version counter exists (cross-process cache invalidation)
@@ -63,7 +71,10 @@ function runMigrations(db: DB): void {
 
   const chunkCols = db.prepare('PRAGMA table_info(chunks)').all() as { name: string }[];
   if (!chunkCols.some((c) => c.name === 'embedding_status')) {
-    db.exec("ALTER TABLE chunks ADD COLUMN embedding_status TEXT NOT NULL DEFAULT 'ok'");
+    db.exec("ALTER TABLE chunks ADD COLUMN embedding_status TEXT NOT NULL DEFAULT 'pending'");
+  }
+  if (!chunkCols.some((c) => c.name === 'embedding_model')) {
+    db.exec('ALTER TABLE chunks ADD COLUMN embedding_model TEXT');
   }
 
   // FTS schema v3: unicode61 tokenchars '+#' so C++/C# are full tokens.
@@ -265,6 +276,27 @@ export function hasVecTable(): boolean {
   return !!db
     .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='vec_chunks'")
     .get();
+}
+
+export function registerModel(db: DB, name: string, dim: number): string {
+  const vecTable = `vec_${name.replace(/[^a-zA-Z0-9]/g, '_')}`;
+  db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS ${vecTable} USING vec0(
+    chunk_id INTEGER PRIMARY KEY, embedding float[${dim}]
+  )`);
+  db.prepare(
+    'INSERT OR IGNORE INTO embedding_models (name, dim, vec_table) VALUES (?, ?, ?)',
+  ).run(name, dim, vecTable);
+  return vecTable;
+}
+
+export function getRegisteredModels(
+  db: DB,
+): Array<{ name: string; dim: number; vec_table: string }> {
+  return db.prepare('SELECT name, dim, vec_table FROM embedding_models').all() as Array<{
+    name: string;
+    dim: number;
+    vec_table: string;
+  }>;
 }
 
 interface NoteMeta {
