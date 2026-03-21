@@ -17,4 +17,4 @@ COPY skills/ ./skills/
 EXPOSE 11236
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=60s \
   CMD curl -sf http://localhost:11236/healthz || exit 1
-CMD ["node", "dist/src/cli.js", "serve", "--port", "11236"]
+CMD ["node", "dist/cli.js", "serve", "--port", "11236"]
