@@ -1,4 +1,4 @@
-# vault-search-mcp
+# vault-search
 
 Container-native hybrid search MCP server for Obsidian vaults. Combines BM25 keyword matching, fuzzy title search, and vector semantic search with Reciprocal Rank Fusion (RRF) into a single ranked result set. Features rate-limited embeddings (token bucket + adaptive backoff), multi-model support, full CLI, dual MCP transport (stdio for Claude Desktop/Cursor, HTTP/SSE for Docker), and smart chunking strategies. Works with any OpenAI-compatible embedding API — OpenAI, LiteLLM, Ollama, OpenRouter.
 
@@ -28,7 +28,7 @@ Container-native hybrid search MCP server for Obsidian vaults. Combines BM25 key
 ### Option 1 — CLI (global install)
 
 ```bash
-npm install -g vault-search-mcp
+npm install -g vault-search
 
 # Set your vault path and run a search
 VAULT_PATH=~/vault vault-search search "topic"
@@ -46,7 +46,7 @@ Add to your MCP client config (`claude_desktop_config.json` or similar):
   "mcpServers": {
     "vault-search": {
       "command": "npx",
-      "args": ["-y", "vault-search-mcp", "mcp"],
+      "args": ["-y", "vault-search", "mcp"],
       "env": {
         "VAULT_PATH": "/Users/you/vault",
         "OPENAI_API_KEY": "sk-...",
@@ -508,7 +508,7 @@ Fields listed in `CHUNK_FRONTMATTER_FIELDS` (default: `sub,tags,keywords`) are e
 
 ## Embedding Model Notes
 
-vault-search-mcp works with **any OpenAI-compatible embedding API** by setting `OPENAI_BASE_URL` and `OPENAI_EMBEDDING_MODEL`.
+vault-search works with **any OpenAI-compatible embedding API** by setting `OPENAI_BASE_URL` and `OPENAI_EMBEDDING_MODEL`.
 
 **OpenAI (default):**
 ```env
@@ -537,7 +537,7 @@ OPENAI_API_KEY=sk-or-...
 OPENAI_EMBEDDING_MODEL=openai/text-embedding-3-small
 ```
 
-**Switching models:** vault-search-mcp stores a separate vector table per model in the same SQLite database. If you switch `OPENAI_EMBEDDING_MODEL`, the old vectors are preserved and a new table is created. Run `vault-search reindex --force` to rebuild vectors for the new model, then `vault-search models gc` to clean up orphaned tables.
+**Switching models:** vault-search stores a separate vector table per model in the same SQLite database. If you switch `OPENAI_EMBEDDING_MODEL`, the old vectors are preserved and a new table is created. Run `vault-search reindex --force` to rebuild vectors for the new model, then `vault-search models gc` to clean up orphaned tables.
 
 **Rate limiting:** Set `EMBEDDING_RPM` to match your API tier. The token bucket rate limiter ensures requests stay within quota. On 429 errors, exponential backoff is applied automatically. Failed chunks are retried on the next startup and via `vault-search embeddings retry`.
 
@@ -545,7 +545,7 @@ OPENAI_EMBEDDING_MODEL=openai/text-embedding-3-small
 
 ## Acknowledgments
 
-vault-search-mcp is built on the excellent foundation of
+vault-search is built on the excellent foundation of
 [obsidian-hybrid-search](https://github.com/flowing-abyss/obsidian-hybrid-search)
 by [flowing-abyss](https://github.com/flowing-abyss). The hybrid search
 architecture (BM25 + trigram fuzzy + vector embeddings with Reciprocal Rank

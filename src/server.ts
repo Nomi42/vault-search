@@ -315,7 +315,7 @@ const TOOL_DEFINITIONS = [
  */
 function createMcpServer(contextLength: number, modelName: string, embeddingDim: number | null): Server {
   const server = new Server(
-    { name: 'vault-search-mcp', version },
+    { name: 'vault-search', version },
     { capabilities: { tools: {} } },
   );
 

@@ -154,7 +154,7 @@ async function getLocalPipeline() {
       throw new Error(
         '[embedder] @huggingface/transformers is not installed (optional dependency missing).\n' +
           'To use the built-in local model, reinstall without --no-optional:\n' +
-          '  npm install -g vault-search-mcp\n' +
+          '  npm install -g vault-search\n' +
           'To use an external embedding provider instead (Ollama, OpenAI, OpenRouter), set:\n' +
           '  OPENAI_BASE_URL=http://localhost:11434/v1  # Ollama example\n' +
           '  OPENAI_EMBEDDING_MODEL=bge-m3',
