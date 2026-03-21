@@ -30,7 +30,7 @@ import {
   startBackgroundIndexing,
   startWatcher,
 } from './core/indexer.js';
-import { createApp, startServices } from './lifecycle.js';
+import { initCore, initEmbedding } from './lifecycle.js';
 import { readNotes, search } from './core/searcher.js';
 import { startMcpServer } from './server.js';
 import { handleStdioLine } from './stdio-server.js';

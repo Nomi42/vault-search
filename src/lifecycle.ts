@@ -1,107 +1,75 @@
 import { config } from './core/config.js';
-import {
-  openDb,
-  getDb,
-  getRegisteredModels,
-  registerModel,
-  getStoredEmbeddingDim,
-} from './core/db.js';
-import {
-  probeEmbeddingApi,
-  primeEmbeddingDim,
-  retryFailedChunks,
-  getContextLength,
-} from './core/embedder.js';
+import { openDb, initVecTable, getStoredEmbeddingDim } from './core/db.js';
+import { initRateLimiter } from './core/rate-limiter.js';
+import { getContextLength, primeEmbeddingDim, probeEmbeddingApi, embedPendingChunks, retryFailedChunks } from './core/embedder.js';
 import { startBackgroundIndexing, startWatcher } from './core/indexer.js';
-import { RateLimiter } from './core/rate-limiter.js';
 
 export interface App {
-  config: typeof config;
-  rateLimiter: RateLimiter;
-  retryTimer?: ReturnType<typeof setInterval>;
-  /** True when embedding API was reachable at startup */
   embeddingAvailable: boolean;
+  retryTimer?: ReturnType<typeof setInterval>;
 }
 
-/**
- * Initialize the application: open DB, probe embedding API, create rate limiter.
- * If the embedding API is unreachable, falls back to cached model info or
- * text-search-only mode.
- */
-export async function createApp(): Promise<App> {
-  const db = openDb();
-  const rateLimiter = new RateLimiter({ rpm: config.embeddingRpm });
+/** Stage 1: config + DB. Required by all commands except `config`. */
+export function initCore(): void {
+  openDb();
+}
 
-  // Try to prime embedding dimension from DB cache (avoids API round-trip)
+/** Stage 2: rate limiter + embedding setup. Required by reindex/serve/mcp. */
+export async function initEmbedding(): Promise<boolean> {
+  initRateLimiter(config.embeddingRpm);
+
   const storedDim = getStoredEmbeddingDim();
-  if (storedDim) {
+  if (storedDim !== null) {
     primeEmbeddingDim(storedDim);
+    initVecTable(storedDim);
+    return true;
   }
-
-  // Probe embedding API to discover/register model
-  const models = getRegisteredModels(db);
-  let embeddingAvailable = false;
 
   try {
-    const modelInfo = await probeEmbeddingApi(config);
-    embeddingAvailable = true;
-    if (!models.find((m) => m.name === modelInfo.name)) {
-      registerModel(db, modelInfo.name, modelInfo.dim);
-    }
-  } catch (err) {
-    if (models.length > 0) {
-      console.warn('[lifecycle] Embedding API unreachable, using cached model info');
-    } else {
-      console.warn('[lifecycle] Embedding API unreachable, starting in text-search-only mode');
-    }
+    const { dim } = await probeEmbeddingApi(config);
+    primeEmbeddingDim(dim);
+    initVecTable(dim);
+    return true;
+  } catch {
+    console.warn('[lifecycle] Embedding API unreachable, starting in text-search-only mode');
+    return false;
   }
-
-  return { config, rateLimiter, embeddingAvailable };
 }
 
-/**
- * Start background services: vault indexing, file watcher, retry timer.
+/** Stage 3: background services. Required by serve/mcp.
+ *  @param embeddingAvailable — pass result of initEmbedding(). If false, skip Phase 2.
  */
-export async function startServices(app: App): Promise<void> {
+export async function startServices(embeddingAvailable = true): Promise<App> {
   const contextLength = await getContextLength();
 
-  // Background indexing (full vault scan, mtime-skip)
+  // Phase 1: incremental vault scan
   await startBackgroundIndexing(contextLength);
 
-  // Immediate retry sweep for failed chunks
-  await retryFailedChunks(getDb(), { limiter: app.rateLimiter });
+  // Phase 2: embed pending chunks in background (skip if no embedding API)
+  if (embeddingAvailable) embedPendingChunks({
+    onProgress: (done, total) => {
+      process.stderr.write(`\r[embedding] ${done}/${total} (${Math.round(done/total*100)}%)`);
+    },
+  }).catch(err => {
+    console.warn('[lifecycle] background embedding error:', err);
+  });
 
   // File watcher
   startWatcher(contextLength);
 
-  // Retry timer for periodically re-embedding failed chunks
-  app.retryTimer = setInterval(
-    () => {
-      retryFailedChunks(getDb(), { limiter: app.rateLimiter }).catch((err) => {
-        console.warn('[lifecycle] retry sweep error:', err);
-      });
-    },
-    app.config.embeddingRetryInterval * 60 * 1000,
+  // Retry timer
+  const retryTimer = setInterval(
+    () => retryFailedChunks().catch(() => {}),
+    config.embeddingRetryInterval * 60 * 1000,
   );
+  retryTimer.unref();
 
-  // Don't keep the process alive just for the retry timer
-  if (app.retryTimer && typeof app.retryTimer === 'object' && 'unref' in app.retryTimer) {
-    app.retryTimer.unref();
-  }
+  return { embeddingAvailable, retryTimer };
 }
 
-/**
- * Graceful shutdown: stop retry timer, destroy rate limiter, close DB.
- */
 export async function stopServices(app: App): Promise<void> {
   if (app.retryTimer) {
     clearInterval(app.retryTimer);
     app.retryTimer = undefined;
   }
-
-  app.rateLimiter.destroy();
-
-  // Note: startWatcher() does not return a handle, so we cannot close
-  // the file watcher here. The watcher uses chokidar with persistent=true
-  // but the process will exit cleanly since we unref'd our timers.
 }

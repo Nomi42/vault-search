@@ -27,7 +27,7 @@ import {
   startWatcher,
 } from './core/indexer.js';
 import { readNotes, search } from './core/searcher.js';
-import { createApp, startServices, stopServices, type App } from './lifecycle.js';
+import { initCore, initEmbedding, startServices, stopServices, type App } from './lifecycle.js';
 
 const _dir = dirname(fileURLToPath(import.meta.url));
 const _pkgPath = existsSync(resolve(_dir, '../package.json'))
@@ -430,7 +430,8 @@ function createMcpServer(contextLength: number, modelName: string, embeddingDim:
  */
 export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Promise<void> {
   // Phase 1: Initialize application via lifecycle module
-  const app = await createApp();
+  initCore();
+  const embeddingAvailable = await initEmbedding();
 
   // Resolve model name and embedding dimension for reindex handler
   const modelName =
@@ -509,7 +510,7 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
   }
 
   // Phase 4: Start background services (indexing, watcher, retry timer)
-  await startServices(app);
+  const app = await startServices(embeddingAvailable);
 
   // Phase 5: Graceful shutdown
   const shutdown = async () => {
