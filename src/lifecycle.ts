@@ -57,15 +57,31 @@ export async function initEmbedding(): Promise<boolean> {
 export async function startServices(embeddingAvailable = true): Promise<App> {
   const contextLength = await getContextLength();
 
-  // Phase 1: incremental vault scan
+  // Phase 1: incremental vault scan (queues files, returns before completion)
   await startBackgroundIndexing(contextLength);
 
+  // Wait for Phase 1 to finish producing chunks before starting Phase 2
+  const waitForIndexing = async () => {
+    const { getIndexingStatus } = await import('./core/indexer.js');
+    while (true) {
+      const status = getIndexingStatus();
+      if (status.queued === 0 && status.processed > 0) break;
+      if (status.queued === 0 && status.processed === 0) {
+        // Nothing to index — still wait a moment in case queue hasn't populated
+        await new Promise(r => setTimeout(r, 2000));
+        const recheck = getIndexingStatus();
+        if (recheck.queued === 0) break;
+      }
+      await new Promise(r => setTimeout(r, 1000));
+    }
+  };
+
   // Phase 2: embed pending chunks in background (skip if no embedding API)
-  if (embeddingAvailable) embedPendingChunks({
+  if (embeddingAvailable) waitForIndexing().then(() => embedPendingChunks({
     onProgress: (done, total) => {
       process.stderr.write(`\r[embedding] ${done}/${total} (${Math.round(done/total*100)}%)`);
     },
-  }).catch(err => {
+  })).catch(err => {
     console.warn('[lifecycle] background embedding error:', err);
   });
 
