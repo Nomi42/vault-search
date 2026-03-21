@@ -89,6 +89,7 @@ describe('chunkNote', () => {
   });
 
   it('heading mode injects frontmatter prefix on first chunk only', () => {
+    process.env.CHUNKING_MODE = 'heading'; // force heading mode
     const sections = [];
     for (let i = 1; i <= 4; i++) {
       sections.push(`## Section ${i}\n\n${'Content for section. '.repeat(10)}`);
@@ -96,6 +97,7 @@ describe('chunkNote', () => {
     const content = sections.join('\n\n');
     const fm = { sub: 'homelab', tags: ['docker'] };
     const chunks = chunkNote(content, 512, fm);
+    delete process.env.CHUNKING_MODE;
     expect(chunks.length).toBeGreaterThanOrEqual(3);
     // First chunk should have the frontmatter prefix
     expect(chunks[0]!.text).toMatch(/^sub: homelab \| tags: docker\n\n/);

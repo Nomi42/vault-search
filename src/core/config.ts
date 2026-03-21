@@ -37,7 +37,8 @@ export const config = {
     return (process.env.CHUNKING_MODE as any) ?? 'auto';
   },
   get chunkWholeDocThreshold(): number {
-    return parseInt(process.env.CHUNK_WHOLE_DOC_THRESHOLD ?? '800', 10);
+    const v = process.env.CHUNK_WHOLE_DOC_THRESHOLD;
+    return v ? parseInt(v, 10) : 0; // 0 = use model context length as threshold
   },
   get chunkFrontmatterFields(): string[] {
     return (process.env.CHUNK_FRONTMATTER_FIELDS ?? 'sub,tags,keywords')

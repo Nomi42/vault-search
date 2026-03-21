@@ -205,13 +205,16 @@ function slidingWindowChunks(content: string, contextLength: number): Chunk[] {
 export function chunkNote(content: string, contextLength: number, frontmatter: Record<string, unknown> = {}): Chunk[] {
   const mode = config.chunkingMode;
   const tokens = estimateTokens(content);
-  const headings = countHeadings(content);
 
-  if (mode === 'whole-doc' || (mode === 'auto' && tokens < config.chunkWholeDocThreshold && headings < 3)) {
+  // Threshold: manual override (CHUNK_WHOLE_DOC_THRESHOLD) or model context length
+  const threshold = config.chunkWholeDocThreshold || contextLength;
+
+  if (mode === 'whole-doc' || (mode === 'auto' && tokens < threshold)) {
     return [wholeDocChunk(content, frontmatter)];
   }
-  if (mode === 'heading' || (mode === 'auto' && headings >= 3)) {
+  if (mode === 'heading') {
     return headingBasedChunks(content, contextLength, frontmatter);
   }
-  return slidingWindowChunks(content, contextLength);
+  // auto fallback (tokens >= threshold) or sliding mode
+  return headingBasedChunks(content, contextLength, frontmatter);
 }
