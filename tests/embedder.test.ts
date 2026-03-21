@@ -2,15 +2,32 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { initRateLimiter, getRateLimiter } from '../src/core/rate-limiter.js';
 
 // Mock config before importing embedder
-vi.mock('../src/core/config.js', () => ({
-  config: {
+vi.mock('../src/core/config.js', () => {
+  const mockConfig = {
     apiKey: 'test-key',
     apiBaseUrl: 'https://api.test.com/v1',
     apiModel: 'test-model',
     batchSize: 10,
     chunkContextFallback: 512,
-  },
-}));
+  };
+  const mockFullConfig = {
+    embedding: {
+      provider: 'api' as const,
+      model: 'test-model',
+      quantization: 'int8',
+      baseUrl: 'https://api.test.com/v1',
+      apiKey: 'test-key',
+      rpm: 0,
+    },
+    modelsPath: '/tmp/vault-search-test/models',
+    batchSize: 10,
+    embeddingRetryInterval: 30,
+  };
+  return {
+    config: mockConfig,
+    getConfig: () => mockFullConfig,
+  };
+});
 
 // Mock db module for retryFailedChunks/embedPendingChunks
 vi.mock('../src/core/db.js', () => {

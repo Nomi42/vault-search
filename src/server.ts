@@ -17,7 +17,7 @@ import {
   saveConfigMeta,
   wipeDatabaseFiles,
 } from './core/db.js';
-import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './core/embedder.js';
+import { getLocalModel, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './core/embedder.js';
 import {
   indexFile,
   indexVaultSync,
@@ -452,7 +452,7 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
 
   // Resolve model name and embedding dimension for reindex handler
   const modelName =
-    config.apiKey || process.env.OPENAI_BASE_URL ? config.apiModel : `local:${LOCAL_MODEL}`;
+    config.apiKey || process.env.OPENAI_BASE_URL ? config.apiModel : `local:${getLocalModel()}`;
   const storedModel = getStoredModel();
   if (storedModel && storedModel !== modelName) {
     console.error(

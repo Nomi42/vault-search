@@ -1,13 +1,12 @@
-import os from 'node:os';
-import path from 'node:path';
-import { config } from './config.js';
+import { config, getConfig } from './config.js';
 import { getRateLimiter } from './rate-limiter.js';
 import { getDb, hasVecTable } from './db.js';
 
+/** @deprecated Use `getLocalModel()` instead. */
 export const LOCAL_MODEL = 'Xenova/multilingual-e5-small';
 
-function getCacheDir(): string {
-  return path.join(os.homedir(), '.cache', 'huggingface');
+export function getLocalModel(): string {
+  return getConfig().embedding.model;
 }
 
 let localPipeline: any = null;
@@ -108,6 +107,13 @@ const KNOWN_CONTEXT_LENGTHS: Record<string, number> = {
   'snowflake-arctic-embed': 512,
   'paraphrase-multilingual': 512,
 
+  // ── ModernBERT ──────────────────────────────────────────────
+  'nomic-ai/modernbert-embed-base': 8192,
+  'nomic-ai/nomic-embed-text-v1.5': 8192,
+  'Alibaba-NLP/gte-modernbert-base': 8192,
+  'ibm-granite/granite-embedding-125m-english': 8192,
+  'ibm-granite/granite-embedding-30m-english': 8192,
+
   // ── Xenova-prefix models (compatible with @huggingface/transformers v3) ──
   'Xenova/multilingual-e5-small': 512,
   'Xenova/multilingual-e5-base': 512,
@@ -135,7 +141,11 @@ export function isOllamaEndpoint(): boolean {
 // Use API mode when an API key is set OR when a custom base URL is configured
 // (e.g. Ollama, LM Studio, local OpenAI-compatible servers — no key required)
 export function useApiMode(): boolean {
-  return !!(config.apiKey || process.env.OPENAI_BASE_URL);
+  const cfg = getConfig();
+  if (cfg.embedding.provider === 'api') return true;
+  if (cfg.embedding.provider === 'onnx') return false;
+  // Legacy auto-detect: API mode if key or base URL set
+  return !!(cfg.embedding.apiKey || cfg.embedding.baseUrl);
 }
 
 function parseHttpStatus(err: unknown): number {
@@ -156,17 +166,21 @@ async function getLocalPipeline() {
           'To use the built-in local model, reinstall without --no-optional:\n' +
           '  npm install -g vault-search\n' +
           'To use an external embedding provider instead (Ollama, OpenAI, OpenRouter), set:\n' +
-          '  OPENAI_BASE_URL=http://localhost:11434/v1  # Ollama example\n' +
-          '  OPENAI_EMBEDDING_MODEL=bge-m3',
+          '  VS_EMBEDDING_PROVIDER=api\n' +
+          '  VS_EMBEDDING_BASE_URL=http://localhost:11434/v1  # Ollama example\n' +
+          '  VS_EMBEDDING_MODEL=bge-m3',
       );
     }
-    // Redirect cache to ~/.cache/huggingface so models survive npm install / node_modules wipes.
+    const model = getLocalModel();
+    const cfg = getConfig();
+    console.error(`[embedder] Loading ${model} (ONNX ${cfg.embedding.quantization})...`);
+    // Redirect cache to ~/.vault-search/models/ so models survive npm install / node_modules wipes.
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-    hf.env.cacheDir = getCacheDir();
+    hf.env.cacheDir = cfg.modelsPath;
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment
-    localPipeline = await hf.pipeline('feature-extraction', LOCAL_MODEL, {
+    localPipeline = await hf.pipeline('feature-extraction', model, {
       device: 'cpu',
-      dtype: 'q8',
+      dtype: cfg.embedding.quantization,
     });
   }
   // eslint-disable-next-line @typescript-eslint/no-unsafe-return
@@ -195,8 +209,9 @@ export async function getContextLength(): Promise<number> {
       // fall through to default
     }
   } else {
-    if (KNOWN_CONTEXT_LENGTHS[LOCAL_MODEL]) {
-      cachedContextLength = KNOWN_CONTEXT_LENGTHS[LOCAL_MODEL]!;
+    const localModel = getLocalModel();
+    if (KNOWN_CONTEXT_LENGTHS[localModel]) {
+      cachedContextLength = KNOWN_CONTEXT_LENGTHS[localModel]!;
       return cachedContextLength;
     }
     try {
@@ -495,7 +510,7 @@ async function embedLocal(
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
         const output = await pipeline(prefix + text, { pooling: 'mean', normalize: true });
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        return { embedding: new Float32Array(output.data) as Float32Array, model: LOCAL_MODEL };
+        return { embedding: new Float32Array(output.data) as Float32Array, model: getLocalModel() };
       }),
     );
     results.push(...batchResults);
