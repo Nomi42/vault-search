@@ -322,8 +322,11 @@ program.hook('preAction', async (thisCommand) => {
   if (opts.vault) cliOverrides.vaultPath = opts.vault as string;
   if (opts.db) cliOverrides.dbPath = opts.db as string;
   initConfig({ cliOverrides: Object.keys(cliOverrides).length > 0 ? cliOverrides : undefined });
-  // Legacy discovery fallback — fills env vars from .vault-search.db settings table
-  discoverConfig(opts.db as string | undefined);
+  // Legacy discovery fallback — only if config-loader didn't resolve a DB path from VS_*/config file
+  const cfg = getConfig();
+  if (!cfg.vaultPath && !opts.db && !process.env.VS_DB_PATH && !process.env.DB_PATH) {
+    discoverConfig(opts.db as string | undefined);
+  }
 });
 
 // ---------------------------------------------------------------------------
