@@ -76,6 +76,9 @@ function runMigrations(db: DB): void {
   try {
     db.exec("ALTER TABLE notes ADD COLUMN created_date TEXT");
   } catch { /* already exists */ }
+  try {
+    db.exec("ALTER TABLE notes ADD COLUMN note_metadata TEXT");
+  } catch { /* already exists */ }
 
   // FTS schema v3: unicode61 tokenchars '+#' so C++/C# are full tokens.
   // Drop and recreate whenever the stored version doesn't match — the FTS
@@ -317,6 +320,7 @@ export function upsertNote(note: {
   sub?: string | null;
   noteType?: string | null;
   createdDate?: string | null;
+  metadata?: Record<string, string> | null;
   chunks: { text: string; headingPath?: string | null; embedding: Float32Array | null }[];
 }): void {
   const db = getDb();
@@ -340,7 +344,7 @@ export function upsertNote(note: {
     db.prepare(
       `
       UPDATE notes SET title = ?, tags = ?, aliases = ?, content = ?, frontmatter = ?, mtime = ?, hash = ?,
-        sub = ?, note_type = ?, created_date = ?
+        sub = ?, note_type = ?, created_date = ?, note_metadata = ?
       WHERE path = ?
     `,
     ).run(
@@ -354,6 +358,7 @@ export function upsertNote(note: {
       note.sub ?? null,
       note.noteType ?? null,
       note.createdDate ?? null,
+      note.metadata ? JSON.stringify(note.metadata) : null,
       note.path,
     );
 
@@ -367,8 +372,8 @@ export function upsertNote(note: {
     const result = db
       .prepare(
         `
-      INSERT INTO notes (path, title, tags, aliases, content, frontmatter, mtime, hash, sub, note_type, created_date)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO notes (path, title, tags, aliases, content, frontmatter, mtime, hash, sub, note_type, created_date, note_metadata)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
       )
       .run(
@@ -383,6 +388,7 @@ export function upsertNote(note: {
         note.sub ?? null,
         note.noteType ?? null,
         note.createdDate ?? null,
+        note.metadata ? JSON.stringify(note.metadata) : null,
       );
 
     const noteId = result.lastInsertRowid as number;
@@ -717,6 +723,7 @@ export function checkModelChanged(model: string): boolean {
 }
 
 export function getCandidateNotePaths(db: DB, filters: {
+  filter?: Record<string, string>;
   sub?: string;
   noteType?: string;
   tag?: string | string[];
@@ -727,7 +734,7 @@ export function getCandidateNotePaths(db: DB, filters: {
   const conditions: string[] = [];
   const params: unknown[] = [];
 
-  if (!filters.sub && !filters.noteType && !filters.tag && !filters.after && !filters.before && !filters.scope) {
+  if (!filters.filter && !filters.sub && !filters.noteType && !filters.tag && !filters.after && !filters.before && !filters.scope) {
     return null; // no filters → search all
   }
 
@@ -773,6 +780,14 @@ export function getCandidateNotePaths(db: DB, filters: {
     for (const ex of excludes) {
       conditions.push("tags NOT LIKE ?");
       params.push(`%${ex}%`);
+    }
+  }
+
+  // Generic filter via json_extract on note_metadata
+  if (filters.filter) {
+    for (const [key, value] of Object.entries(filters.filter)) {
+      conditions.push(`json_extract(note_metadata, '$.${key.replace(/'/g, "''")}') = ?`);
+      params.push(value);
     }
   }
 

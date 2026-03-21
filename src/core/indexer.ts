@@ -4,7 +4,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chunkNote } from './chunker.js';
-import { config } from './config.js';
+import { config, getConfig } from './config.js';
 import {
   deleteNote,
   getDb,
@@ -71,6 +71,26 @@ function resolveCreatedDate(frontmatter: Record<string, unknown>, stat: { mtimeM
   return new Date(stat.mtimeMs).toISOString().split('T')[0] ?? null;
 }
 
+function extractFilterMetadata(
+  frontmatter: Record<string, unknown>,
+  relPath: string,
+  filterFields: string[],
+): Record<string, string> {
+  const metadata: Record<string, string> = {};
+  for (const field of filterFields) {
+    const val = frontmatter[field];
+    if (val != null) {
+      metadata[field] = Array.isArray(val) ? val.join(', ') : String(val);
+    }
+  }
+  // Auto-infer note_type from path if 'type' is a configured field but not in frontmatter
+  if (filterFields.includes('type') && !metadata.type) {
+    if (relPath.startsWith('Sources/Reddit/')) metadata.type = 'reddit-save';
+    else if (relPath.startsWith('Sources/Research/')) metadata.type = 'research';
+  }
+  return metadata;
+}
+
 export async function indexFile(
   fullPath: string,
   contextLength?: number,
@@ -118,6 +138,7 @@ export async function indexFile(
     const sub = (frontmatter.sub as string | undefined) ?? null;
     const noteType = inferNoteType(relPath, frontmatter as Record<string, unknown>);
     const createdDate = resolveCreatedDate(frontmatter as Record<string, unknown>, stat);
+    const filterMetadata = extractFilterMetadata(frontmatter as Record<string, unknown>, relPath, getConfig().filters.fields);
 
     upsertNote({
       path: relPath,
@@ -131,6 +152,7 @@ export async function indexFile(
       sub,
       noteType,
       createdDate,
+      metadata: Object.keys(filterMetadata).length > 0 ? filterMetadata : null,
       chunks: chunks.map((c) => ({
         text: c.text,
         headingPath: c.headingChain.length > 0 ? c.headingChain.join(' > ') : null,
