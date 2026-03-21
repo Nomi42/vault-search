@@ -136,3 +136,16 @@ export class RateLimiter {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
+
+// ── Singleton ────────────────────────────────────────────
+
+let instance: RateLimiter | null = null;
+
+export function initRateLimiter(rpm: number): void {
+  if (instance) instance.destroy();
+  instance = new RateLimiter({ rpm: rpm || Infinity });
+}
+
+export function getRateLimiter(): RateLimiter | null {
+  return instance;
+}
