@@ -1,0 +1,361 @@
+import os from 'node:os';
+import path from 'node:path';
+import { config } from './config.js';
+
+export const LOCAL_MODEL = 'Xenova/multilingual-e5-small';
+
+function getCacheDir(): string {
+  return path.join(os.homedir(), '.cache', 'huggingface');
+}
+
+let localPipeline: any = null;
+let cachedContextLength: number | null = null;
+let cachedDim: number | null = null;
+
+// Known context lengths for embedding models across all providers.
+// Used to avoid an API roundtrip on startup and ensure correct chunking.
+// Sources: OpenRouter /api/v1/embeddings/models, Ollama library,
+//          Voyage AI docs, Cohere docs, OpenAI docs.
+const KNOWN_CONTEXT_LENGTHS: Record<string, number> = {
+  // ── OpenAI (direct API and OpenRouter) ───────────────────
+  'openai/text-embedding-3-small': 8192,
+  'openai/text-embedding-3-large': 8192,
+  'openai/text-embedding-ada-002': 8192,
+  'text-embedding-3-small': 8192,
+  'text-embedding-3-large': 8192,
+  'text-embedding-ada-002': 8192,
+
+  // ── Mistral ───────────────────────────────────────────────
+  'mistralai/mistral-embed': 8192,
+  'mistralai/mistral-embed-2312': 8192,
+  'mistralai/codestral-embed-2505': 8192,
+  'mistral-embed': 8192,
+
+  // ── Google ────────────────────────────────────────────────
+  'google/gemini-embedding-001': 20000,
+  'gemini-embedding-001': 20000,
+  'text-embedding-004': 2048, // Google AI direct
+  'text-multilingual-embedding-002': 2048,
+
+  // ── Qwen ─────────────────────────────────────────────────
+  'qwen/qwen3-embedding-8b': 32000,
+  'qwen/qwen3-embedding-4b': 32768,
+  'qwen3-embedding-8b': 32000,
+  'qwen3-embedding-4b': 32768,
+
+  // ── Cohere ────────────────────────────────────────────────
+  'cohere/embed-english-v3.0': 512,
+  'cohere/embed-multilingual-v3.0': 512,
+  'cohere/embed-english-light-v3.0': 512,
+  'cohere/embed-multilingual-light-v3.0': 512,
+  'embed-english-v3.0': 512,
+  'embed-multilingual-v3.0': 512,
+  'embed-english-light-v3.0': 512,
+  'embed-multilingual-light-v3.0': 512,
+
+  // ── Voyage AI ─────────────────────────────────────────────
+  'voyage-4-large': 32000,
+  'voyage-4': 32000,
+  'voyage-4-lite': 32000,
+  'voyage-4-nano': 32000,
+  'voyage-3-large': 32000,
+  'voyage-3.5': 32000,
+  'voyage-3.5-lite': 32000,
+  'voyage-3': 32000,
+  'voyage-3-lite': 32000,
+  'voyage-code-3': 32000,
+  'voyage-finance-2': 32000,
+  'voyage-multilingual-2': 32000,
+  'voyage-large-2-instruct': 16000,
+  'voyage-large-2': 16000,
+  'voyage-law-2': 16000,
+  'voyage-code-2': 16000,
+  'voyage-2': 4000,
+
+  // ── BAAI BGE (OpenRouter + Ollama short names) ────────────
+  'baai/bge-m3': 8192,
+  'baai/bge-base-en-v1.5': 512,
+  'baai/bge-large-en-v1.5': 512,
+  'bge-m3': 8192,
+  'bge-large': 512,
+  'bge-base': 512,
+
+  // ── Sentence Transformers ─────────────────────────────────
+  'sentence-transformers/all-minilm-l6-v2': 512,
+  'sentence-transformers/all-minilm-l12-v2': 512,
+  'sentence-transformers/all-mpnet-base-v2': 512,
+  'sentence-transformers/multi-qa-mpnet-base-dot-v1': 512,
+  'sentence-transformers/paraphrase-minilm-l6-v2': 512,
+
+  // ── intfloat E5 ───────────────────────────────────────────
+  'intfloat/e5-large-v2': 512,
+  'intfloat/e5-base-v2': 512,
+  'intfloat/multilingual-e5-large': 512,
+
+  // ── thenlper GTE ──────────────────────────────────────────
+  'thenlper/gte-base': 512,
+  'thenlper/gte-large': 512,
+
+  // ── NVIDIA ────────────────────────────────────────────────
+  'nvidia/llama-nemotron-embed-vl-1b-v2': 131072,
+
+  // ── Ollama local models (short names) ────────────────────
+  'nomic-embed-text': 8192,
+  'nomic-embed-text-v1.5': 8192,
+  'mxbai-embed-large': 512,
+  'all-minilm': 512,
+  'snowflake-arctic-embed': 512,
+  'paraphrase-multilingual': 512,
+
+  // ── Xenova-prefix models (compatible with @huggingface/transformers v3) ────────────────────
+  'Xenova/multilingual-e5-small': 512,
+  'Xenova/multilingual-e5-base': 512,
+  'Xenova/nomic-embed-text-v1.5': 8192,
+  'Xenova/all-MiniLM-L6-v2': 256, // real tokenizer limit, not max_position_embeddings
+  'Xenova/all-MiniLM-L12-v2': 256,
+  'Xenova/bge-small-en-v1.5': 512,
+};
+
+export async function getContextLength(): Promise<number> {
+  if (cachedContextLength !== null) return cachedContextLength;
+
+  if (useApiMode()) {
+    // Check known models first — avoids an API roundtrip
+    if (KNOWN_CONTEXT_LENGTHS[config.apiModel]) {
+      cachedContextLength = KNOWN_CONTEXT_LENGTHS[config.apiModel]!;
+      return cachedContextLength;
+    }
+
+    try {
+      const headers: Record<string, string> = {};
+      if (config.apiKey) headers['Authorization'] = `Bearer ${config.apiKey}`;
+      const res = await fetch(`${config.apiBaseUrl}/models/${config.apiModel}`, { headers });
+      const data = (await res.json()) as { context_length?: number };
+      cachedContextLength = data.context_length ?? config.chunkContextFallback;
+      return cachedContextLength;
+    } catch {
+      // fall through to default
+    }
+  } else {
+    // Local model: check known table first (avoids loading the pipeline just for this)
+    if (KNOWN_CONTEXT_LENGTHS[LOCAL_MODEL]) {
+      cachedContextLength = KNOWN_CONTEXT_LENGTHS[LOCAL_MODEL]!;
+      return cachedContextLength;
+    }
+    // Fallback: read from pipeline config
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- @huggingface/transformers has no TypeScript types
+      const pipeline = await getLocalPipeline();
+      /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- @huggingface/transformers has no TypeScript types */
+      const tokenizerMax: number | undefined = pipeline.tokenizer?.model_max_length;
+      const modelMax: number | undefined = pipeline.model?.config?.max_position_embeddings;
+      const maxLen: number | undefined = tokenizerMax ?? modelMax;
+      /* eslint-enable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
+      if (typeof maxLen === 'number' && maxLen > 0) {
+        cachedContextLength = maxLen;
+        return cachedContextLength;
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  cachedContextLength = config.chunkContextFallback;
+  return cachedContextLength;
+}
+
+export async function getEmbeddingDim(): Promise<number> {
+  if (cachedDim !== null) return cachedDim;
+  const [embedding] = await embed(['dimension probe']);
+  if (!embedding) throw new Error('[embedder] dimension probe failed — embedding returned null');
+  cachedDim = embedding.length;
+  return cachedDim;
+}
+
+/**
+ * Pre-seed the in-memory embedding dimension cache from a value read out of the
+ * DB settings table.  Call this instead of getEmbeddingDim() when the dimension
+ * is already stored so we avoid an unnecessary API round-trip on startup.
+ * Also ensures the null fallback in embedApiBatchWithFallback does not trigger
+ * for an already-known dim, since the dim is cached before any embedding call.
+ */
+export function primeEmbeddingDim(dim: number): void {
+  if (cachedDim === null) cachedDim = dim;
+}
+
+async function getLocalPipeline() {
+  if (!localPipeline) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- optional dependency, may not be installed
+    let hf: any;
+    try {
+      hf = await import('@huggingface/transformers');
+    } catch {
+      throw new Error(
+        '[embedder] @huggingface/transformers is not installed (optional dependency missing).\n' +
+          'To use the built-in local model, reinstall without --no-optional:\n' +
+          '  npm install -g obsidian-hybrid-search\n' +
+          'To use an external embedding provider instead (Ollama, OpenAI, OpenRouter), set:\n' +
+          '  OPENAI_BASE_URL=http://localhost:11434/v1  # Ollama example\n' +
+          '  OPENAI_EMBEDDING_MODEL=bge-m3',
+      );
+    }
+    // Redirect cache to ~/.cache/huggingface so models survive npm install / node_modules wipes.
+    // @huggingface/transformers v3 does not read HF_HOME — env.cacheDir must be set explicitly.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- @huggingface/transformers has no TypeScript types
+    hf.env.cacheDir = getCacheDir();
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment -- @huggingface/transformers has no TypeScript types
+    localPipeline = await hf.pipeline('feature-extraction', LOCAL_MODEL, {
+      // device:'cpu' avoids silent fp32 fallback that occurs when 'auto' selects
+      // an EP (CoreML/CUDA) that doesn't support the model's ONNX opsets.
+      device: 'cpu',
+      // dtype:'q8' loads model_quantized.onnx (~30 MB) instead of the fp32
+      // model.onnx (~470 MB), halving RSS with no meaningful quality drop.
+      dtype: 'q8',
+    });
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- @huggingface/transformers has no TypeScript types
+  return localPipeline;
+}
+
+function parseHttpStatus(err: unknown): number {
+  if (!(err instanceof Error)) return 0;
+  const match = /Embedding API error (\d{3})/.exec(err.message);
+  return match ? parseInt(match[1]!, 10) : 0;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Ollama queues requests internally — parallel batches don't help and can crash
+// buggy versions (v0.12.5+ bug: requests >2KB crash the server).
+function isOllamaEndpoint(): boolean {
+  const url = config.apiBaseUrl.toLowerCase();
+  return url.includes('11434') || url.includes('ollama');
+}
+
+// Use API mode when an API key is set OR when a custom base URL is configured
+// (e.g. Ollama, LM Studio, local OpenAI-compatible servers — no key required)
+function useApiMode(): boolean {
+  return !!(config.apiKey || process.env.OPENAI_BASE_URL);
+}
+
+export async function embed(
+  texts: string[],
+  type: 'query' | 'document' = 'document',
+): Promise<(Float32Array | null)[]> {
+  if (useApiMode()) {
+    return embedViaApi(texts, type);
+  }
+  return embedLocal(texts, type);
+}
+
+async function embedViaApi(
+  texts: string[],
+  _type: 'query' | 'document',
+): Promise<(Float32Array | null)[]> {
+  const results: (Float32Array | null)[] = [];
+
+  // Ollama: send one at a time to avoid the >2KB crash bug in v0.12.5+
+  // and because Ollama queues internally anyway (batching gives no speedup)
+  const batchSize = isOllamaEndpoint() ? 1 : config.batchSize;
+
+  for (let i = 0; i < texts.length; i += batchSize) {
+    const batch = texts.slice(i, i + batchSize);
+    const batchResults = await embedApiBatchWithFallback(batch);
+    results.push(...batchResults);
+  }
+
+  return results;
+}
+
+async function embedApiBatch(texts: string[]): Promise<Float32Array[]> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (config.apiKey) headers['Authorization'] = `Bearer ${config.apiKey}`;
+
+  const res = await fetch(`${config.apiBaseUrl}/embeddings`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ model: config.apiModel, input: texts }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Embedding API error ${res.status}: ${text}`);
+  }
+
+  const data = (await res.json()) as {
+    data?: { embedding: number[]; index: number }[];
+    error?: { message: string };
+  };
+  if (data.error || !data.data) {
+    throw new Error(`Embedding API error: ${data.error?.message ?? 'unexpected response format'}`);
+  }
+
+  return [...data.data]
+    .sort((a, b) => a.index - b.index)
+    .map((item) => new Float32Array(item.embedding));
+}
+
+async function embedApiBatchWithFallback(texts: string[]): Promise<(Float32Array | null)[]> {
+  try {
+    return await embedApiBatch(texts);
+  } catch (batchErr) {
+    if (texts.length === 1) {
+      const status = parseHttpStatus(batchErr);
+      const isTransient =
+        status === 0 || status === 429 || status === 503 || status === 502 || status >= 500;
+      if (isTransient) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          const delay = Math.pow(2, attempt) * 1000; // 2s, 4s
+          console.warn(
+            `[embedder] chunk failing (HTTP ${status}), retrying in ${delay}ms (attempt ${attempt}/2)`,
+          );
+          await sleep(delay);
+          try {
+            return await embedApiBatch(texts);
+          } catch {
+            // try next attempt
+          }
+        }
+      }
+      console.warn(
+        '[embedder] chunk unembeddable, skipping embedding (note still indexed for text search)',
+      );
+      return [null];
+    }
+    // Batch failed — retry each item individually
+    console.warn('[embedder] batch failed, retrying one by one:', (batchErr as Error).message);
+    const results: (Float32Array | null)[] = [];
+    for (const text of texts) {
+      const [emb] = await embedApiBatchWithFallback([text]);
+      results.push(emb ?? null);
+    }
+    return results;
+  }
+}
+
+async function embedLocal(
+  texts: string[],
+  type: 'query' | 'document',
+): Promise<(Float32Array | null)[]> {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- @huggingface/transformers has no TypeScript types
+  const pipeline = await getLocalPipeline();
+  const results: (Float32Array | null)[] = [];
+  const prefix = type === 'query' ? 'query: ' : 'passage: ';
+
+  for (let i = 0; i < texts.length; i += config.batchSize) {
+    const batch = texts.slice(i, i + config.batchSize);
+    const batchResults = await Promise.all(
+      batch.map(async (text) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call -- @huggingface/transformers has no TypeScript types for pipeline output
+        const output = await pipeline(prefix + text, { pooling: 'mean', normalize: true });
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        return new Float32Array(output.data);
+      }),
+    );
+    results.push(...batchResults);
+  }
+
+  return results;
+}

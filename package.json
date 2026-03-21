@@ -1,0 +1,40 @@
+{
+  "name": "vault-search-mcp",
+  "version": "1.0.0",
+  "description": "Container-native hybrid search MCP server for Obsidian vaults — BM25 + fuzzy + vector with rate-limited embeddings",
+  "type": "module",
+  "license": "MIT",
+  "author": "Michael Zazon",
+  "repository": "github:mzazon/vault-search-mcp",
+  "bin": {
+    "vault-search": "dist/src/cli.js",
+    "vault-search-mcp": "dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "better-sqlite3": "latest",
+    "chokidar": "^4.0.0",
+    "cli-table3": "^0.6.3",
+    "commander": "^12.0.0",
+    "express": "^4.21.0",
+    "gray-matter": "^4.0.3",
+    "picocolors": "^1.1.1",
+    "sqlite-vec": "latest"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "^3.8.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.0"
+  }
+}
