@@ -1,0 +1,13 @@
+services:
+  vault-search:
+    build: .
+    container_name: vault-search
+    network_mode: host
+    volumes:
+      - /home/mzazon/vault:/vault:ro
+      - vault-search-data:/data
+    env_file: .env
+    restart: unless-stopped
+
+volumes:
+  vault-search-data:
