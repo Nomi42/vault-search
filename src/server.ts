@@ -19,7 +19,6 @@ import {
 } from './core/db.js';
 import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './core/embedder.js';
 import {
-  getIndexingStatus,
   indexFile,
   indexVaultSync,
   populateMissingLinks,
@@ -113,24 +112,22 @@ function resetDbForForceReindex(modelName: string, embeddingDim: number | null):
  */
 function getStatusData(contextLength: number): Record<string, unknown> {
   const stats = getStats();
-  const indexingStatus = getIndexingStatus();
   return {
+    vault: config.vaultPath,
     total: stats.total,
     indexed: stats.indexed,
-    pending: stats.pending + indexingStatus.queued,
     chunks: stats.chunks,
-    links: stats.links,
-    last_indexed: stats.lastIndexed,
+    embedded: stats.embedded,
+    pending: stats.pendingChunks,
+    failed: stats.failedChunks,
+    model: stats.embeddingModel,
+    embedding_dim: stats.embeddingDim,
+    context_length: contextLength,
     db_size_mb:
       stats.dbSizeBytes !== null
         ? Math.round((stats.dbSizeBytes / 1024 / 1024) * 10) / 10
         : null,
-    model: stats.embeddingModel,
-    embedding_dim: stats.embeddingDim,
-    context_length: contextLength,
     version,
-    ignore_patterns: config.ignorePatterns,
-    failed_chunks: stats.failedChunks,
   };
 }
 
@@ -232,6 +229,22 @@ const TOOL_DEFINITIONS = [
           type: 'boolean',
           description:
             'Enable cross-encoder re-ranking for higher precision. Downloads ~32MB model on first use (cached). Recommended when result order matters. Only applies to hybrid mode (default). Default: false.',
+        },
+        sub: {
+          type: 'string',
+          description: 'Filter by subreddit (from frontmatter "sub" field)',
+        },
+        note_type: {
+          type: 'string',
+          description: 'Filter by note type: reddit-save, research, etc.',
+        },
+        after: {
+          type: 'string',
+          description: 'Only notes created after this date (YYYY-MM-DD)',
+        },
+        before: {
+          type: 'string',
+          description: 'Only notes created before this date (YYYY-MM-DD)',
         },
       },
     },
@@ -350,6 +363,10 @@ function createMcpServer(contextLength: number, modelName: string, embeddingDim:
           rerank: a.rerank as boolean | undefined,
           notePath,
           queries: allQueries.length > 1 ? allQueries : undefined,
+          sub: a.sub as string | undefined,
+          noteType: a.note_type as string | undefined,
+          after: a.after as string | undefined,
+          before: a.before as string | undefined,
         });
         return {
           content: [{ type: 'text', text: JSON.stringify({ results }, null, 2) }],
@@ -371,8 +388,8 @@ function createMcpServer(contextLength: number, modelName: string, embeddingDim:
         }
         const statusText =
           JSON.stringify(output, null, 2) +
-          ((output.failed_chunks as number) > 0
-            ? `\n⚠️  ${output.failed_chunks} chunk(s) have no embeddings (text search still works)`
+          ((output.failed as number) > 0
+            ? `\n⚠️  ${output.failed} chunk(s) have no embeddings (text search still works)`
             : '');
         return {
           content: [{ type: 'text', text: statusText }],
@@ -468,8 +485,11 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
         transports.delete(transport.sessionId);
       };
 
-      // Each SSE connection gets its own MCP server instance
-      // (MCP SDK Server can only be connected to one transport at a time)
+      // Each SSE connection gets its own MCP Server instance because the
+      // MCP SDK's Server class binds 1:1 with a transport — calling
+      // server.connect(transport) a second time throws.  This is an SDK
+      // limitation, not a workaround; createMcpServer() is lightweight
+      // (no DB/network) so per-session instances are fine.
       const sessionServer = createMcpServer(contextLength, modelName, embeddingDim);
       await sessionServer.connect(transport);
     });
