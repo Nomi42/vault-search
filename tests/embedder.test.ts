@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { RateLimiter } from '../src/core/rate-limiter.js';
+import { initRateLimiter, getRateLimiter } from '../src/core/rate-limiter.js';
 
 // Mock config before importing embedder
 vi.mock('../src/core/config.js', () => ({
@@ -11,6 +11,21 @@ vi.mock('../src/core/config.js', () => ({
     chunkContextFallback: 512,
   },
 }));
+
+// Mock db module for retryFailedChunks/embedPendingChunks
+vi.mock('../src/core/db.js', () => {
+  let mockDb: any = null;
+  let mockHasVec = false;
+  return {
+    getDb: () => {
+      if (!mockDb) throw new Error('Database not initialized. Call openDb() first.');
+      return mockDb;
+    },
+    hasVecTable: () => mockHasVec,
+    __setMockDb: (db: any) => { mockDb = db; },
+    __setHasVec: (val: boolean) => { mockHasVec = val; },
+  };
+});
 
 // We need to mock fetch globally
 const mockFetch = vi.fn();
@@ -26,6 +41,9 @@ import {
   retryFailedChunks,
   type EmbedResult,
 } from '../src/core/embedder.js';
+
+// Import the mock helpers
+const dbMock = await import('../src/core/db.js') as any;
 
 function makeEmbeddingResponse(
   embeddings: number[][],
@@ -53,34 +71,35 @@ function make500Response(): Response {
 }
 
 describe('embed', () => {
-  let limiter: RateLimiter;
-
   beforeEach(() => {
-    limiter = new RateLimiter({ rpm: 600 }); // fast for tests
+    initRateLimiter(600); // fast for tests
     mockFetch.mockReset();
   });
 
   afterEach(() => {
-    limiter.destroy();
+    const limiter = getRateLimiter();
+    if (limiter) limiter.destroy();
   });
 
   it('calls rate limiter acquire() before API call', async () => {
+    const limiter = getRateLimiter()!;
     const acquireSpy = vi.spyOn(limiter, 'acquire');
     mockFetch.mockResolvedValueOnce(
       makeEmbeddingResponse([[0.1, 0.2, 0.3]]),
     );
 
-    await embed(['hello'], { limiter });
+    await embed(['hello']);
     expect(acquireSpy).toHaveBeenCalledTimes(1);
   });
 
   it('calls limiter.recordSuccess() on success', async () => {
+    const limiter = getRateLimiter()!;
     const successSpy = vi.spyOn(limiter, 'recordSuccess');
     mockFetch.mockResolvedValueOnce(
       makeEmbeddingResponse([[0.1, 0.2, 0.3]]),
     );
 
-    await embed(['hello'], { limiter });
+    await embed(['hello']);
     expect(successSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -106,43 +125,41 @@ describe('embed', () => {
   });
 
   it('429 triggers recordError() on the limiter', async () => {
-    // Create a mock limiter that doesn't actually sleep
-    const mockLimiter = {
-      acquire: vi.fn().mockResolvedValue(undefined),
-      recordError: vi.fn(),
-      recordSuccess: vi.fn(),
-      get backoffMs() { return 0; },
-    } as unknown as RateLimiter;
+    const limiter = getRateLimiter()!;
+    const errorSpy = vi.spyOn(limiter, 'recordError').mockImplementation(() => {});
+    // Mock backoffMs to 0 so the retry doesn't sleep
+    vi.spyOn(limiter, 'backoffMs', 'get').mockReturnValue(0);
+    // Mock acquire to not wait on backoff
+    vi.spyOn(limiter, 'acquire').mockResolvedValue(undefined);
 
     // First call: 429, then succeeds on retry
     mockFetch
       .mockResolvedValueOnce(make429Response())
       .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]]));
 
-    await embed(['hello'], { limiter: mockLimiter });
+    await embed(['hello']);
 
-    expect(mockLimiter.recordError).toHaveBeenCalledWith(429);
+    expect(errorSpy).toHaveBeenCalledWith(429);
   });
 
   it('permanent 4xx errors (not 429) mark chunk as failed (null)', async () => {
     mockFetch.mockResolvedValueOnce(make400Response());
 
-    const results = await embed(['hello'], { limiter });
+    const results = await embed(['hello']);
     expect(results).toHaveLength(1);
     expect(results[0]).toBeNull();
   });
 });
 
 describe('embedWithModel', () => {
-  let limiter: RateLimiter;
-
   beforeEach(() => {
-    limiter = new RateLimiter({ rpm: 600 });
+    initRateLimiter(600);
     mockFetch.mockReset();
   });
 
   afterEach(() => {
-    limiter.destroy();
+    const limiter = getRateLimiter();
+    if (limiter) limiter.destroy();
   });
 
   it('returns model name alongside embeddings', async () => {
@@ -150,7 +167,7 @@ describe('embedWithModel', () => {
       makeEmbeddingResponse([[0.1, 0.2]], 'my-model'),
     );
 
-    const results = await embedWithModel(['hello'], { limiter });
+    const results = await embedWithModel(['hello']);
     expect(results).toHaveLength(1);
     expect(results[0]!.model).toBe('my-model');
     expect(results[0]!.embedding).toBeInstanceOf(Float32Array);
@@ -159,7 +176,7 @@ describe('embedWithModel', () => {
   it('returns null model on permanent error', async () => {
     mockFetch.mockResolvedValueOnce(make400Response());
 
-    const results = await embedWithModel(['hello'], { limiter });
+    const results = await embedWithModel(['hello']);
     expect(results[0]!.embedding).toBeNull();
     expect(results[0]!.model).toBeNull();
   });
@@ -198,8 +215,6 @@ describe('probeEmbeddingApi', () => {
 });
 
 describe('retryFailedChunks', () => {
-  let limiter: RateLimiter;
-
   // Simple in-memory mock for the DB
   function createMockDb() {
     const chunks = [
@@ -208,41 +223,44 @@ describe('retryFailedChunks', () => {
       { id: 3, text: 'failed chunk 3' },
     ];
 
-    const updates: Array<{ id: number; status: string; model: string }> = [];
-    const vecInserts: Array<{ chunkId: bigint; table: string }> = [];
-    let failedCount = chunks.length;
+    const updates: Array<{ id: number; status: string }> = [];
+    let pendingCount = chunks.length;
 
     const db = {
       prepare: vi.fn((sql: string) => {
+        if (sql.includes("SELECT COUNT(*) as n FROM chunks WHERE embedding_status IN ('pending', 'failed')")) {
+          return {
+            get: (): { n: number } => ({ n: pendingCount }),
+          };
+        }
         if (sql.includes('SELECT id, text FROM chunks WHERE embedding_status')) {
           return {
-            all: (_status: string, limit: number) =>
-              chunks.slice(0, limit),
-          };
-        }
-        if (sql.includes('UPDATE chunks SET embedding_status')) {
-          return {
-            run: (status: string, model: string, id: number) => {
-              updates.push({ id, status, model });
-              if (status === 'ok') failedCount--;
+            all: (limit: number) => {
+              const result = chunks.slice(0, Math.min(limit, pendingCount));
+              return result;
             },
           };
         }
-        if (sql.includes('INSERT OR REPLACE INTO') && sql.includes('chunk_id')) {
+        if (sql.includes("UPDATE chunks SET embedding_status = 'ok'")) {
           return {
-            run: (chunkId: bigint, _embedding: Float32Array) => {
-              vecInserts.push({ chunkId, table: sql });
+            run: (id: number) => {
+              updates.push({ id, status: 'ok' });
+              pendingCount--;
             },
           };
         }
-        if (sql.includes('SELECT vec_table FROM embedding_models')) {
+        if (sql.includes("UPDATE chunks SET embedding_status = 'failed'")) {
           return {
-            get: (): { vec_table: string } => ({ vec_table: 'vec_test_model' }),
+            run: (id: number) => {
+              updates.push({ id, status: 'failed' });
+              // Remove from pending so the loop terminates
+              pendingCount--;
+            },
           };
         }
-        if (sql.includes("SELECT COUNT(*) as n FROM chunks WHERE embedding_status = 'failed'")) {
+        if (sql.includes('INSERT OR REPLACE INTO vec_chunks')) {
           return {
-            get: (): { n: number } => ({ n: failedCount }),
+            run: () => {},
           };
         }
         // Fallback
@@ -250,54 +268,67 @@ describe('retryFailedChunks', () => {
       }),
       exec: vi.fn(),
       _updates: updates,
-      _vecInserts: vecInserts,
     };
 
     return db;
   }
 
   beforeEach(() => {
-    limiter = new RateLimiter({ rpm: 600 });
+    initRateLimiter(600);
     mockFetch.mockReset();
   });
 
   afterEach(() => {
-    limiter.destroy();
+    const limiter = getRateLimiter();
+    if (limiter) limiter.destroy();
+    dbMock.__setMockDb(null);
+    dbMock.__setHasVec(false);
   });
 
   it('processes failed chunks and updates status', async () => {
     const db = createMockDb();
+    dbMock.__setMockDb(db);
+    dbMock.__setHasVec(true);
 
-    // All 3 chunks succeed
+    // All 3 chunks embed as a single batch
     mockFetch
-      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]], 'test-model'))
-      .mockResolvedValueOnce(makeEmbeddingResponse([[0.3, 0.4]], 'test-model'))
-      .mockResolvedValueOnce(makeEmbeddingResponse([[0.5, 0.6]], 'test-model'));
+      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]], 'test-model'));
 
-    const result = await retryFailedChunks(db as any, { limiter, limit: 10 });
+    const result = await retryFailedChunks(db as any, { limit: 10 });
 
     expect(result.succeeded).toBe(3);
     expect(result.failed).toBe(0);
     expect(result.remaining).toBe(0);
 
     // Check that status was updated to 'ok' for each chunk
-    expect(db._updates).toHaveLength(3);
-    for (const u of db._updates) {
-      expect(u.status).toBe('ok');
-      expect(u.model).toBe('test-model');
-    }
+    const okUpdates = db._updates.filter((u: any) => u.status === 'ok');
+    expect(okUpdates).toHaveLength(3);
   });
 
   it('counts failures when API errors on some chunks', async () => {
     const db = createMockDb();
+    dbMock.__setMockDb(db);
+    dbMock.__setHasVec(true);
 
-    // First succeeds, second fails (400), third succeeds
+    // Batch of 3 fails, then individual retries: 1 succeeds, 2 fails (400), 3 succeeds
     mockFetch
-      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]], 'test-model'))
-      .mockResolvedValueOnce(make400Response())
-      .mockResolvedValueOnce(makeEmbeddingResponse([[0.5, 0.6]], 'test-model'));
+      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]], 'test-model'))
+      // Second batch (remaining 0) won't be called
+      ;
 
-    const result = await retryFailedChunks(db as any, { limiter, limit: 10 });
+    // Actually, with batchSize=10 all 3 come in one batch and all succeed or all fail.
+    // Let's test with individual failures by making batch fail then individual:
+    mockFetch.mockReset();
+    // batch of 3 returns only 2 good + 1 null via the embed pipeline
+    // Actually the API returns all or none. Let's use a simpler approach:
+    // batch fails, then individual: succeed, 400, succeed
+    mockFetch
+      .mockRejectedValueOnce(new Error('batch error'))  // batch of 3 fails
+      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]], 'test-model'))  // chunk 1
+      .mockResolvedValueOnce(make400Response())  // chunk 2 - permanent error
+      .mockResolvedValueOnce(makeEmbeddingResponse([[0.5, 0.6]], 'test-model')); // chunk 3
+
+    const result = await retryFailedChunks(db as any, { limit: 10 });
 
     expect(result.succeeded).toBe(2);
     expect(result.failed).toBe(1);

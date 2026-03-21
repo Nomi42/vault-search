@@ -1,7 +1,9 @@
 import os from 'node:os';
 import path from 'node:path';
 import { config } from './config.js';
+import { getRateLimiter } from './rate-limiter.js';
 import type { RateLimiter } from './rate-limiter.js';
+import { getDb, hasVecTable } from './db.js';
 import type Database from 'better-sqlite3';
 
 export const LOCAL_MODEL = 'Xenova/multilingual-e5-small';
@@ -292,6 +294,7 @@ export interface EmbedResult {
 
 export interface EmbedOptions {
   type?: 'query' | 'document';
+  /** @deprecated — ignored, global singleton rate limiter is always used */
   limiter?: RateLimiter;
 }
 
@@ -325,7 +328,7 @@ export async function embedWithModel(
   const type = opts.type ?? 'document';
 
   if (useApiMode()) {
-    return embedViaApi(texts, type, opts.limiter);
+    return embedViaApi(texts, type);
   }
   return embedLocal(texts, type);
 }
@@ -336,15 +339,14 @@ const TRANSIENT_RETRY_DELAYS = [5_000, 10_000, 20_000]; // 3 retries: 5s, 10s, 2
 
 async function embedViaApi(
   texts: string[],
-  _type: 'query' | 'document',
-  limiter?: RateLimiter,
+  type: 'query' | 'document',
 ): Promise<EmbedResult[]> {
   const results: EmbedResult[] = [];
   const batchSize = isOllamaEndpoint() ? 1 : config.batchSize;
 
   for (let i = 0; i < texts.length; i += batchSize) {
     const batch = texts.slice(i, i + batchSize);
-    const batchResults = await embedApiBatchWithFallback(batch, limiter);
+    const batchResults = await embedApiBatchWithFallback(batch, type);
     results.push(...batchResults);
   }
 
@@ -353,11 +355,12 @@ async function embedViaApi(
 
 async function embedApiBatch(
   texts: string[],
-  limiter?: RateLimiter,
+  type: 'query' | 'document' = 'document',
 ): Promise<{ embeddings: Float32Array[]; model: string }> {
   // Acquire rate limiter token before making the API call
+  const limiter = getRateLimiter();
   if (limiter) {
-    await limiter.acquire();
+    await limiter.acquire(type === 'query' ? { priority: true } : undefined);
   }
 
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -404,14 +407,15 @@ async function embedApiBatch(
 
 async function embedApiBatchWithFallback(
   texts: string[],
-  limiter?: RateLimiter,
+  type: 'query' | 'document' = 'document',
 ): Promise<EmbedResult[]> {
   try {
-    const { embeddings, model } = await embedApiBatch(texts, limiter);
+    const { embeddings, model } = await embedApiBatch(texts, type);
     return embeddings.map((emb) => ({ embedding: emb, model }));
   } catch (batchErr) {
     if (texts.length === 1) {
       const status = parseHttpStatus(batchErr);
+      const limiter = getRateLimiter();
 
       // Permanent client errors (4xx except 429) — mark as failed, don't retry
       if (status >= 400 && status < 500 && status !== 429) {
@@ -432,7 +436,7 @@ async function embedApiBatchWithFallback(
             await sleep(backoff);
           }
           try {
-            const { embeddings, model } = await embedApiBatch(texts, limiter);
+            const { embeddings, model } = await embedApiBatch(texts, type);
             return embeddings.map((emb) => ({ embedding: emb, model }));
           } catch {
             // continue retry loop
@@ -452,7 +456,7 @@ async function embedApiBatchWithFallback(
           );
           await sleep(delay);
           try {
-            const { embeddings, model } = await embedApiBatch(texts, limiter);
+            const { embeddings, model } = await embedApiBatch(texts, type);
             return embeddings.map((emb) => ({ embedding: emb, model }));
           } catch {
             // try next attempt
@@ -470,7 +474,7 @@ async function embedApiBatchWithFallback(
     console.warn('[embedder] batch failed, retrying one by one:', (batchErr as Error).message);
     const results: EmbedResult[] = [];
     for (const text of texts) {
-      const [result] = await embedApiBatchWithFallback([text], limiter);
+      const [result] = await embedApiBatchWithFallback([text], type);
       results.push(result!);
     }
     return results;
@@ -504,74 +508,74 @@ async function embedLocal(
   return results;
 }
 
-// ── Retry sweep ───────────────────────────────────────────────
+// ── Phase 2 embedding engine ──────────────────────────────────
 
-type DB = InstanceType<typeof Database>;
+export async function embedPendingChunks(opts?: {
+  batchSize?: number;
+  onProgress?: (embedded: number, total: number) => void;
+}): Promise<{ embedded: number; failed: number; remaining: number }> {
+  const db = getDb();
+  const batchSize = opts?.batchSize ?? config.batchSize;
 
-export async function retryFailedChunks(
-  db: DB,
-  opts: {
-    limiter?: RateLimiter;
-    limit?: number;
-  } = {},
-): Promise<{ succeeded: number; failed: number; remaining: number }> {
-  const limit = opts.limit ?? 50;
+  const totalPending = (db.prepare(
+    "SELECT COUNT(*) as n FROM chunks WHERE embedding_status IN ('pending', 'failed')"
+  ).get() as { n: number }).n;
 
-  const failedChunks = db.prepare(
-    'SELECT id, text FROM chunks WHERE embedding_status = ? LIMIT ?',
-  ).all('failed', limit) as { id: number; text: string }[];
+  if (totalPending === 0) return { embedded: 0, failed: 0, remaining: 0 };
 
-  let succeeded = 0;
-  let stillFailed = 0;
+  let embedded = 0;
+  let failed = 0;
 
-  for (const chunk of failedChunks) {
-    try {
-      const [result] = await embedWithModel([chunk.text], { limiter: opts.limiter });
-      if (result?.embedding && result.model) {
-        // Find or register the model's vec table
-        const vecTable = getOrCreateVecTable(db, result.model, result.embedding.length);
+  while (true) {
+    const chunks = db.prepare(
+      "SELECT id, text FROM chunks WHERE embedding_status IN ('pending', 'failed') LIMIT ?"
+    ).all(batchSize) as { id: number; text: string }[];
 
-        // Update chunk status
-        db.prepare(
-          'UPDATE chunks SET embedding_status = ?, embedding_model = ? WHERE id = ?',
-        ).run('ok', result.model, chunk.id);
+    if (chunks.length === 0) break;
 
-        // Insert embedding into the model-specific vec table
-        db.prepare(
-          `INSERT OR REPLACE INTO ${vecTable} (chunk_id, embedding) VALUES (?, ?)`,
-        ).run(BigInt(chunk.id), result.embedding);
+    const texts = chunks.map(c => c.text);
+    const embeddings = await embed(texts, 'document');
 
-        succeeded++;
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i]!;
+      const emb = embeddings[i];
+      if (emb) {
+        db.prepare("UPDATE chunks SET embedding_status = 'ok' WHERE id = ?").run(chunk.id);
+        if (hasVecTable()) {
+          db.prepare('INSERT OR REPLACE INTO vec_chunks (chunk_id, embedding) VALUES (?, ?)').run(BigInt(chunk.id), emb);
+        }
+        embedded++;
       } else {
-        stillFailed++;
+        db.prepare("UPDATE chunks SET embedding_status = 'failed' WHERE id = ?").run(chunk.id);
+        failed++;
       }
-    } catch {
-      stillFailed++;
     }
+
+    opts?.onProgress?.(embedded, totalPending);
   }
 
   const remaining = (db.prepare(
-    "SELECT COUNT(*) as n FROM chunks WHERE embedding_status = 'failed'",
+    "SELECT COUNT(*) as n FROM chunks WHERE embedding_status IN ('pending', 'failed')"
   ).get() as { n: number }).n;
 
-  return { succeeded, failed: stillFailed, remaining };
+  return { embedded, failed, remaining };
 }
 
-function getOrCreateVecTable(db: DB, modelName: string, dim: number): string {
-  // Check if model already registered
-  const existing = db.prepare(
-    'SELECT vec_table FROM embedding_models WHERE name = ?',
-  ).get(modelName) as { vec_table: string } | undefined;
+// ── Retry sweep (backward-compatible wrapper) ─────────────────
 
-  if (existing) return existing.vec_table;
+type DB = InstanceType<typeof Database>;
 
-  // Register new model
-  const vecTable = `vec_${modelName.replace(/[^a-zA-Z0-9]/g, '_')}`;
-  db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS ${vecTable} USING vec0(
-    chunk_id INTEGER PRIMARY KEY, embedding float[${dim}]
-  )`);
-  db.prepare(
-    'INSERT OR IGNORE INTO embedding_models (name, dim, vec_table) VALUES (?, ?, ?)',
-  ).run(modelName, dim, vecTable);
-  return vecTable;
+/** @deprecated signature — db param ignored (uses singleton), limiter param ignored (uses global) */
+export async function retryFailedChunks(
+  _db?: DB | unknown,
+  _opts?: { limiter?: RateLimiter; limit?: number } | unknown,
+): Promise<{ succeeded: number; failed: number; remaining: number }> {
+  // Extract limit from opts if provided (backward compat with callers passing { limit })
+  let limit = 50;
+  if (_opts && typeof _opts === 'object' && 'limit' in _opts) {
+    const optsLimit = (_opts as { limit?: number }).limit;
+    if (typeof optsLimit === 'number') limit = optsLimit;
+  }
+  const r = await embedPendingChunks({ batchSize: limit });
+  return { succeeded: r.embedded, failed: r.failed, remaining: r.remaining };
 }
