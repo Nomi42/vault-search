@@ -467,7 +467,10 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
         transports.delete(transport.sessionId);
       };
 
-      await mcpServer.connect(transport);
+      // Each SSE connection gets its own MCP server instance
+      // (MCP SDK Server can only be connected to one transport at a time)
+      const sessionServer = createMcpServer(contextLength, modelName, embeddingDim);
+      await sessionServer.connect(transport);
     });
 
     httpApp.post('/message', express.json(), async (req, res) => {
