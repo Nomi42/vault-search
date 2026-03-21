@@ -63,9 +63,11 @@ export interface SearchOptions {
    * When length ≤ 1, falls back to single-query behaviour.
    */
   queries?: string[];
-  /** Filter by subreddit (structured metadata) */
+  /** Generic frontmatter filter: key=value pairs matched against note_metadata JSON */
+  filter?: Record<string, string>;
+  /** Filter by subreddit (structured metadata) — deprecated, use filter.sub */
   sub?: string;
-  /** Filter by note type (reddit-save, research, etc.) */
+  /** Filter by note type (reddit-save, research, etc.) — deprecated, use filter.type */
   noteType?: string;
   /** Only notes created after date (YYYY-MM-DD) */
   after?: string;
@@ -848,7 +850,8 @@ function cacheKey(input: string, options: SearchOptions): string {
   //   getDbVersion() — shared via SQLite settings; any process that modifies the DB
   //                    bumps it, invalidating caches in all other processes.
   //   localVersion   — in-process counter; bumpIndexVersion() for test-suite isolation.
-  return `v${getDbVersion()}_${localVersion}\0${input}\0${options.mode ?? ''}\0${scopeStr}\0${options.limit ?? ''}\0${options.threshold ?? ''}\0${tagStr}\0${options.snippetLength ?? ''}\0${options.notePath ?? ''}\0${rerankStr}\0${queriesStr}\0${options.sub ?? ''}\0${options.noteType ?? ''}\0${options.after ?? ''}\0${options.before ?? ''}`;
+  const filterStr = options.filter ? Object.entries(options.filter).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join(',') : '';
+  return `v${getDbVersion()}_${localVersion}\0${input}\0${options.mode ?? ''}\0${scopeStr}\0${options.limit ?? ''}\0${options.threshold ?? ''}\0${tagStr}\0${options.snippetLength ?? ''}\0${options.notePath ?? ''}\0${rerankStr}\0${queriesStr}\0${options.sub ?? ''}\0${options.noteType ?? ''}\0${options.after ?? ''}\0${options.before ?? ''}\0${filterStr}`;
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity -- primary search entry-point; complexity is inherent in the multi-mode, multi-filter pipeline
@@ -912,6 +915,7 @@ export async function search(input: string, options: SearchOptions = {}): Promis
   // When non-null, scope/tag/sub/noteType/date filters are already applied in SQL,
   // so post-filter calls to applyScope/applyTagFilter can be skipped.
   const candidatePaths = getCandidateNotePaths(getDb(), {
+    filter: options.filter,
     sub: options.sub,
     noteType: options.noteType,
     tag: options.tag,

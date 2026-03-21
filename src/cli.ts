@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import pc from 'picocolors';
-import { config } from './core/config.js';
+import { config, initConfig, getConfig } from './core/config.js';
 import {
   getDb,
   getStats,
@@ -298,6 +298,7 @@ interface SearchOpts {
   open?: boolean;
   extended?: boolean;
   rerank?: boolean;
+  filter: string[];
   sub?: string;
   type?: string;
   after?: string;
@@ -308,6 +309,7 @@ const program = new Command()
   .name('vault-search')
   .description('Hybrid search for your Obsidian vault')
   .version(version)
+  .option('--vault <path>', 'Path to Obsidian vault')
   .option(
     '--db <path>',
     'Path to .vault-search.db (auto-discovered from CWD by default)',
@@ -315,6 +317,12 @@ const program = new Command()
 
 program.hook('preAction', async (thisCommand) => {
   const opts = thisCommand.opts();
+  // Initialize layered config: CLI flags > VS_* env > config file > defaults
+  const cliOverrides: Partial<{ vaultPath: string; dbPath: string }> = {};
+  if (opts.vault) cliOverrides.vaultPath = opts.vault as string;
+  if (opts.db) cliOverrides.dbPath = opts.db as string;
+  initConfig({ cliOverrides: Object.keys(cliOverrides).length > 0 ? cliOverrides : undefined });
+  // Legacy discovery fallback — fills env vars from .vault-search.db settings table
   discoverConfig(opts.db as string | undefined);
 });
 
@@ -362,8 +370,12 @@ program
     '--rerank',
     'Enable cross-encoder re-ranking (downloads ~32MB model on first use, hybrid mode only)',
   )
-  .option('--sub <subreddit>', 'Filter by subreddit')
-  .option('--type <noteType>', 'Filter by note type (reddit-save, research, etc.)')
+  .option('--filter <key=value>', 'Filter by frontmatter field (repeatable)', (val: string, acc: string[]) => {
+    acc.push(val);
+    return acc;
+  }, [] as string[])
+  .option('--sub <subreddit>', '[deprecated: use --filter sub=X] Filter by subreddit')
+  .option('--type <noteType>', '[deprecated: use --filter type=X] Filter by note type')
   .option('--after <date>', 'Only notes created after date (YYYY-MM-DD)')
   .option('--before <date>', 'Only notes created before date (YYYY-MM-DD)')
   .action(async (queries: string[], opts: SearchOpts) => {
@@ -385,10 +397,25 @@ program
 
     init();
 
+    // Parse --filter key=value pairs into a Record
+    const filterObj: Record<string, string> = {};
+    for (const f of opts.filter) {
+      const [key, ...rest] = f.split('=');
+      if (key && rest.length > 0) filterObj[key] = rest.join('=');
+    }
+    // Map deprecated --sub/--type to filter
+    if (opts.sub) filterObj.sub = opts.sub;
+    if (opts.type) filterObj.type = opts.type;
+
+    // Use config defaults for mode and limit when not explicitly set
+    const cfg = getConfig();
+    const effectiveMode = opts.mode ?? cfg.search.defaultMode;
+    const effectiveLimit = parseInt(opts.limit) || cfg.search.defaultLimit;
+
     const results = await search(effectiveInput, {
-      mode: opts.mode,
+      mode: effectiveMode,
       scope: opts.scope.length > 0 ? opts.scope : undefined,
-      limit: parseInt(opts.limit),
+      limit: effectiveLimit,
       threshold: parseFloat(opts.threshold),
       tag: opts.tag.length > 0 ? opts.tag : undefined,
       related: opts.related ?? false,
@@ -398,6 +425,7 @@ program
       notePath: opts.path,
       rerank: opts.rerank ?? false,
       queries: !opts.path && queries.length > 1 ? queries : undefined,
+      filter: Object.keys(filterObj).length > 0 ? filterObj : undefined,
       sub: opts.sub,
       noteType: opts.type,
       after: opts.after,
@@ -716,39 +744,45 @@ modelsCmd
 
 program
   .command('config')
-  .description('Print effective configuration')
+  .description('Print effective configuration (all layers merged)')
   .option('--json', 'Output as JSON')
   .action((opts: { json?: boolean }) => {
-    // Don't need full init — just discover config and print
-    const effectiveConfig: Record<string, unknown> = {
-      vaultPath: config.vaultPath,
-      dbPath: config.dbPath,
-      apiBaseUrl: config.apiBaseUrl,
-      apiModel: config.apiModel,
-      apiKey: config.apiKey ? '***' : undefined,
-      embeddingRpm: config.embeddingRpm,
-      embeddingRetryInterval: config.embeddingRetryInterval,
-      chunkingMode: config.chunkingMode,
-      chunkWholeDocThreshold: config.chunkWholeDocThreshold,
-      chunkFrontmatterFields: config.chunkFrontmatterFields,
-      ignorePatterns: config.ignorePatterns,
-      rerankerModel: config.rerankerModel,
-      chunkContextFallback: config.chunkContextFallback,
-      chunkOverlap: config.chunkOverlap,
-      chunkMinLength: config.chunkMinLength,
-      batchSize: config.batchSize,
-      debounce: config.debounce,
+    const cfg = getConfig();
+    // Mask API key for display
+    const display = {
+      ...cfg,
+      embedding: {
+        ...cfg.embedding,
+        apiKey: cfg.embedding.apiKey ? '***' : null,
+      },
     };
 
     if (opts.json) {
-      console.log(JSON.stringify(effectiveConfig, null, 2));
+      console.log(JSON.stringify(display, null, 2));
     } else {
       const table = new Table({ style: { head: [] } });
-      for (const [key, value] of Object.entries(effectiveConfig)) {
-        if (value === undefined) continue;
-        const display = Array.isArray(value) ? value.join(', ') : String(value);
-        table.push({ [key]: display });
-      }
+      table.push(
+        { vaultPath: String(cfg.vaultPath ?? '(not set)') },
+        { dbPath: cfg.dbPath },
+        { configDir: cfg.configDir },
+        { modelsPath: cfg.modelsPath },
+        { 'embedding.provider': cfg.embedding.provider },
+        { 'embedding.model': cfg.embedding.model },
+        { 'embedding.quantization': cfg.embedding.quantization },
+        { 'embedding.baseUrl': String(cfg.embedding.baseUrl ?? '(not set)') },
+        { 'embedding.apiKey': cfg.embedding.apiKey ? '***' : '(not set)' },
+        { 'embedding.rpm': String(cfg.embedding.rpm) },
+        { 'search.defaultMode': cfg.search.defaultMode },
+        { 'search.defaultLimit': String(cfg.search.defaultLimit) },
+        { 'filters.fields': cfg.filters.fields.length > 0 ? cfg.filters.fields.join(', ') : '(none)' },
+        { 'chunking.mode': cfg.chunking.mode },
+        { 'chunking.frontmatterFields': cfg.chunking.frontmatterFields.join(', ') },
+        { ignorePatterns: cfg.ignorePatterns.join(', ') },
+        { rerankerModel: cfg.rerankerModel },
+        { batchSize: String(cfg.batchSize) },
+        { debounce: String(cfg.debounce) },
+        { embeddingRetryInterval: String(cfg.embeddingRetryInterval) },
+      );
       console.log(table.toString());
     }
   });
