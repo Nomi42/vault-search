@@ -1,22 +1,26 @@
 # vault-search
 
-Container-native hybrid search MCP server for Obsidian vaults. Combines BM25 keyword matching, fuzzy title search, and vector semantic search with Reciprocal Rank Fusion (RRF) into a single ranked result set. Features rate-limited embeddings (token bucket + adaptive backoff), multi-model support, full CLI, dual MCP transport (stdio for Claude Desktop/Cursor, HTTP/SSE for Docker), and smart chunking strategies. Works with any OpenAI-compatible embedding API — OpenAI, LiteLLM, Ollama, OpenRouter.
+Hybrid search MCP server for Obsidian vaults. Combines BM25 keyword matching, fuzzy title search, and vector semantic search with Reciprocal Rank Fusion (RRF) into a single ranked result set. Embeddings run locally in-process via ONNX (no API key needed) or via any OpenAI-compatible API. Features layered config (`~/.vault-search/config.json`, `VS_` env vars, CLI flags), rate-limited embeddings, full CLI, dual MCP transport (stdio for Claude Desktop/Cursor, HTTP/SSE for Docker), and smart chunking strategies.
 
 ---
 
 ## Features
 
 - **Hybrid search with RRF fusion** — BM25 + fuzzy title + vector semantic search merged via Reciprocal Rank Fusion
+- **ONNX embeddings by default** — runs `nomic-ai/modernbert-embed-base` in-process via ONNX Runtime; no API key needed
+- **API embedding support** — works with any OpenAI-compatible API: Ollama, LiteLLM, OpenAI, OpenRouter
+- **Layered config system** — `~/.vault-search/config.json`, `VS_*` env vars, and CLI flags with full precedence control
+- **Generic frontmatter filter** — `--filter key=value` filters by any indexed frontmatter field (configured via `VS_FILTER_FIELDS`)
 - **Rate-limited embeddings** — token bucket rate limiter with adaptive backoff; never hammers the embedding API
 - **Multi-model embedding support** — switch models at any time; per-model vector tables in a single SQLite DB
 - **Container-native** — Dockerfile with multi-stage build, Docker health endpoint (`/healthz`), and JSON status endpoint (`/status`)
-- **Full CLI** — search, read, reindex, status, embedding management, model management, config inspection
+- **Full CLI** — search, read, reindex, status, embedding management, config inspection
 - **Dual MCP transport** — stdio for local clients (Claude Desktop, Cursor), HTTP/SSE for remote/Docker deployments
 - **Smart chunking** — auto mode selects whole-doc or heading-based chunking per note; sliding window fallback
 - **Frontmatter injection** — configurable frontmatter fields prepended to each chunk for richer embeddings
 - **Query embedding cache** — repeated queries skip the embedding API entirely
 - **Failed chunk retry** — `embeddings retry` command and automatic background retry on startup
-- **Portable SQLite database** — single `.vault-search.db` file, stores inside the vault or at a custom path
+- **Portable SQLite database** — single `vault-search.db` file under `~/.vault-search/data/` or at a custom path
 - **Knowledge graph traversal** — `--related` mode walks outgoing links and backlinks up to configurable depth
 - **Cross-encoder re-ranking** — optional `--rerank` flag downloads a ~32MB ONNX model for higher precision
 - **Multi-query fan-out** — pass multiple query reformulations for better recall via RRF merge
@@ -30,12 +34,14 @@ Container-native hybrid search MCP server for Obsidian vaults. Combines BM25 key
 ```bash
 npm install -g vault-search
 
-# Set your vault path and run a search
-VAULT_PATH=~/vault vault-search search "topic"
+# Index your vault (no API key needed — runs ONNX embeddings locally)
+vault-search reindex --vault ~/vault    # indexes text (~30s), then embeds (~3-5min)
 
-# First-time: build the index
-VAULT_PATH=~/vault OPENAI_API_KEY=sk-... vault-search reindex
+# Search
+vault-search search "docker networking"
 ```
+
+The first `reindex` downloads the default ONNX model (~90MB) to `~/.vault-search/models/` automatically.
 
 ### Option 2 — MCP stdio (Claude Desktop, Cursor)
 
@@ -48,14 +54,14 @@ Add to your MCP client config (`claude_desktop_config.json` or similar):
       "command": "npx",
       "args": ["-y", "vault-search", "mcp"],
       "env": {
-        "VAULT_PATH": "/Users/you/vault",
-        "OPENAI_API_KEY": "sk-...",
-        "OPENAI_EMBEDDING_MODEL": "text-embedding-3-small"
+        "VS_VAULT_PATH": "~/vault"
       }
     }
   }
 }
 ```
+
+No API key required with the default ONNX provider. For API-based embeddings, add `VS_EMBEDDING_PROVIDER=api`, `VS_EMBEDDING_BASE_URL`, and `VS_EMBEDDING_API_KEY`.
 
 ### Option 3 — Docker
 
@@ -77,7 +83,7 @@ curl http://localhost:11236/status
 
 The binary is `vault-search` (or `vault-search-mcp` — both are identical).
 
-Global flag: `--db <path>` overrides the auto-discovered `.vault-search.db` location. Without it, the CLI walks up from `$CWD` looking for `.vault-search.db`, then for `.obsidian/`, then falls back to `VAULT_PATH`.
+Global flags: `--vault <path>` overrides the vault path; `--db <path>` overrides the database path. Without them, the CLI walks up from `$CWD` looking for `.vault-search.db`, then for `.obsidian/`, then falls back to `VS_VAULT_PATH` / `VAULT_PATH`.
 
 ### `search`
 
@@ -91,6 +97,8 @@ vault-search search "topic" --scope "Sources/Reddit/"
 vault-search search "topic" --scope "-notes/archive/"       # exclude folder
 vault-search search "topic" --tag "selfhosted"
 vault-search search "topic" --tag "-category/cs"            # exclude tag
+vault-search search "topic" --filter "sub=selfhosted"       # frontmatter field filter
+vault-search search "topic" --filter "type=research" --filter "category=devops"  # repeatable
 vault-search search "topic" --limit 20 --threshold 0.2
 vault-search search "topic" --json
 vault-search search "topic" --extended                      # show tags/aliases column
@@ -108,6 +116,7 @@ vault-search search --path "notes/foo.md" --related --depth 2 --direction outgoi
 | `--mode <mode>` | `hybrid` | `hybrid`, `semantic`, `fulltext`, or `title` |
 | `--path <path>` | — | Note path for semantic similarity; combines with `--related` for graph traversal |
 | `--scope <folder>` | — | Limit to subfolder. Repeatable. Prefix with `-` to exclude. |
+| `--filter <key=value>` | — | Filter by frontmatter field. Repeatable. Fields must be configured in `VS_FILTER_FIELDS` or `filters.fields` in config. |
 | `--limit <n>` | `10` | Maximum results |
 | `--threshold <n>` | `0` | Minimum score 0..1; use `0.2` to filter low-relevance results |
 | `--tag <tag>` | — | Filter by tag. Repeatable. Prefix with `-` to exclude. |
@@ -152,14 +161,15 @@ Output includes: vault path, total notes, indexed count, pending, chunks, links,
 Build or rebuild the search index. Incremental by default — only changed files are re-indexed.
 
 ```bash
-vault-search reindex               # incremental reindex
+vault-search reindex --vault ~/vault    # index from scratch with explicit vault path
+vault-search reindex               # incremental reindex (uses config/env for vault path)
 vault-search reindex --force       # wipe database and rebuild from scratch
 vault-search reindex "notes/foo.md"          # reindex a single file
 vault-search reindex "notes/foo.md" --force  # force-reindex a single file
 vault-search reindex --json
 ```
 
-On first run (no DB file exists), `reindex` automatically performs a full rebuild.
+Reindex runs in two phases: **text indexing** (BM25 + chunking, ~30s for a large vault) completes first, then **embedding** runs in the background. Search is available immediately after text indexing. On first run (no DB file exists), `reindex` automatically performs a full rebuild.
 
 ### `embeddings status`
 
@@ -189,23 +199,16 @@ vault-search models list
 vault-search models list --json
 ```
 
-### `models gc`
-
-Garbage-collect orphaned model vector tables (leftover from previous model switches).
-
-```bash
-vault-search models gc
-vault-search models gc --json
-```
-
 ### `config`
 
-Print the effective configuration resolved from environment variables and database defaults.
+Print the effective configuration resolved from all sources (config file, env vars, CLI flags). Useful for debugging which values are active.
 
 ```bash
 vault-search config
 vault-search config --json
 ```
+
+Output includes the full resolved config with the API key masked (`***`).
 
 ### `serve`
 
@@ -246,6 +249,7 @@ Search the Obsidian vault using hybrid BM25 + fuzzy + vector semantic search.
 | `queries` | string[] | Multi-query fan-out: 2–4 reformulations merged via RRF |
 | `path` | string | Note path for semantic similarity search |
 | `mode` | enum | `hybrid` (default), `semantic`, `fulltext`, `title` |
+| `filter` | object | Filter by frontmatter fields. Keys are field names, values are exact matches. E.g. `{"sub": "selfhosted", "type": "research"}` |
 | `scope` | string \| string[] | Limit to folder(s). Prefix with `-` to exclude. |
 | `limit` | number | Max results (default: 10) |
 | `threshold` | number | Min score 0..1 (default: 0) |
@@ -297,22 +301,95 @@ Returns JSON with: total, indexed, pending, chunks, links, last_indexed, db_size
 
 ## Configuration Reference
 
-All configuration is via environment variables. Settings are also persisted to the database and reloaded automatically when the CLI auto-discovers `.vault-search.db`.
+Configuration is resolved in layers, highest priority first:
+
+1. **CLI flags** — `--vault`, `--db`, `--filter`, etc.
+2. **`VS_*` environment variables** — preferred env var prefix
+3. **`~/.vault-search/config.json`** — persistent config file
+4. **Legacy environment variables** — `VAULT_PATH`, `OPENAI_*`, `EMBEDDING_*` (still supported)
+5. **Defaults** — safe defaults, ONNX provider, hybrid search
+
+### Home Directory
+
+vault-search stores all state under `~/.vault-search/`:
+
+```
+~/.vault-search/
+├── config.json          # optional config file
+├── data/
+│   └── vault-search.db  # SQLite database (default location)
+└── models/              # ONNX model cache (downloaded automatically)
+```
+
+### Config File
+
+Create `~/.vault-search/config.json` to set persistent defaults:
+
+```json
+{
+  "vaultPath": "~/vault",
+  "embedding": {
+    "provider": "onnx",
+    "model": "nomic-ai/modernbert-embed-base"
+  },
+  "search": {
+    "defaultMode": "hybrid",
+    "defaultLimit": 10
+  },
+  "filters": {
+    "fields": ["sub", "type", "category"]
+  },
+  "ignorePatterns": [".obsidian/**", "templates/**", "*.canvas"]
+}
+```
+
+For API-based embeddings:
+
+```json
+{
+  "vaultPath": "~/vault",
+  "embedding": {
+    "provider": "api",
+    "model": "nomic-embed-text",
+    "baseUrl": "http://localhost:11434/v1",
+    "rpm": 60
+  }
+}
+```
+
+### VS_ Environment Variables
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `VAULT_PATH` | **required** | Absolute path to your Obsidian vault directory |
-| `DB_PATH` | `$VAULT_PATH/.vault-search.db` | Path to the SQLite database file |
-| `OPENAI_API_KEY` | — | API key for the embedding provider |
-| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Base URL for the embedding API (supports LiteLLM, Ollama, OpenRouter) |
-| `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding model name |
-| `EMBEDDING_RPM` | `60` | Embedding requests per minute (token bucket rate limiter) |
-| `EMBEDDING_RETRY_INTERVAL` | `30` | Seconds between automatic background retry of failed chunks |
-| `CHUNKING_MODE` | `auto` | Chunking strategy: `auto`, `whole-doc`, `heading`, `sliding` |
-| `CHUNK_WHOLE_DOC_THRESHOLD` | `800` | Notes shorter than this (in estimated tokens) are indexed as a single chunk |
-| `CHUNK_FRONTMATTER_FIELDS` | `sub,tags,keywords` | Frontmatter fields prepended to each chunk to enrich embeddings |
-| `OBSIDIAN_IGNORE_PATTERNS` | `.obsidian/**,templates/**,*.canvas` | Comma-separated glob patterns to exclude from indexing |
-| `RERANKER_MODEL` | `onnx-community/bge-reranker-v2-m3-ONNX` | Hugging Face ONNX model for cross-encoder re-ranking |
+| `VS_VAULT_PATH` | — | Absolute path to your Obsidian vault |
+| `VS_DB_PATH` | `~/.vault-search/data/vault-search.db` | Path to the SQLite database |
+| `VS_EMBEDDING_PROVIDER` | `onnx` | `onnx` (local in-process) or `api` (OpenAI-compatible HTTP) |
+| `VS_MODEL` | `nomic-ai/modernbert-embed-base` | Embedding model name (ONNX model ID or API model name) |
+| `VS_EMBEDDING_BASE_URL` | — | Base URL for API provider (e.g., `http://localhost:11434/v1`) |
+| `VS_EMBEDDING_API_KEY` | — | API key for the embedding provider |
+| `VS_RPM` | `0` | Embedding requests per minute (`0` = unlimited) |
+| `VS_FILTER_FIELDS` | — | Comma-separated frontmatter fields to index for `--filter` (e.g., `sub,type,category`) |
+| `VS_CHUNKING_MODE` | `auto` | Chunking strategy: `auto`, `whole-doc`, `heading`, `sliding` |
+| `VS_IGNORE_PATTERNS` | `.obsidian/**,templates/**,*.canvas` | Comma-separated glob patterns to exclude from indexing |
+| `VS_EMBEDDING_RETRY_INTERVAL` | `30` | Seconds between background retry of failed embedding chunks |
+
+### Legacy Environment Variables
+
+The following variables from earlier versions are still supported as fallbacks:
+
+| Legacy Variable | Equivalent `VS_` Variable |
+|----------------|--------------------------|
+| `VAULT_PATH` | `VS_VAULT_PATH` |
+| `DB_PATH` | `VS_DB_PATH` |
+| `OPENAI_API_KEY` | `VS_EMBEDDING_API_KEY` |
+| `OPENAI_BASE_URL` | `VS_EMBEDDING_BASE_URL` |
+| `OPENAI_EMBEDDING_MODEL` | `VS_MODEL` |
+| `EMBEDDING_RPM` | `VS_RPM` |
+| `EMBEDDING_RETRY_INTERVAL` | `VS_EMBEDDING_RETRY_INTERVAL` |
+| `CHUNKING_MODE` | `VS_CHUNKING_MODE` |
+| `OBSIDIAN_IGNORE_PATTERNS` | `VS_IGNORE_PATTERNS` |
+
+`VS_*` variables always take priority over legacy variables when both are set.
 
 ---
 
@@ -351,17 +428,21 @@ volumes:
 
 ### Environment File
 
-Create a `.env` file next to `docker-compose.yml`:
+Create a `.env` file next to `docker-compose.yml` (use `VS_*` prefix):
 
 ```env
-VAULT_PATH=/vault
-DB_PATH=/data/.vault-search.db
-OPENAI_API_KEY=sk-...
-OPENAI_BASE_URL=http://localhost:4000/v1   # e.g., LiteLLM gateway
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
-EMBEDDING_RPM=60
-OBSIDIAN_IGNORE_PATTERNS=.obsidian/**,templates/**,*.canvas
+VS_VAULT_PATH=/vault
+VS_DB_PATH=/data/vault-search.db
+VS_EMBEDDING_PROVIDER=api
+VS_EMBEDDING_BASE_URL=http://localhost:4000/v1   # e.g., LiteLLM gateway
+VS_MODEL=nomic-embed-text
+VS_EMBEDDING_API_KEY=sk-...
+VS_RPM=60
+VS_FILTER_FIELDS=sub,type,category
+VS_IGNORE_PATTERNS=.obsidian/**,templates/**,*.canvas
 ```
+
+For ONNX (no external API), omit `VS_EMBEDDING_PROVIDER` or set it to `onnx`. Note that the container must have enough CPU/memory to run inference (~500MB for the default model).
 
 ### First-time Index Build
 
@@ -374,7 +455,7 @@ docker exec vault-search node dist/src/cli.js reindex --force
 Or from the host if the CLI is installed:
 
 ```bash
-VAULT_PATH=/path/to/vault DB_PATH=/path/to/data/.vault-search.db vault-search reindex --force
+VS_VAULT_PATH=/path/to/vault VS_DB_PATH=/path/to/data/vault-search.db vault-search reindex --force
 ```
 
 ### Health Check
@@ -461,15 +542,16 @@ Entry Points
 └── stdio-server.ts — Legacy JSON-over-stdin/stdout transport (Obsidian plugin IPC)
 
 Core Library (src/core/)
-├── config.ts       — All configuration; reads from env vars, lazy getters
-├── db.ts           — SQLite schema, FTS5 tables, sqlite-vec tables, settings persistence
-├── embedder.ts     — OpenAI-compatible embeddings, token bucket rate limiter, retry logic
-├── rate-limiter.ts — Generic token bucket rate limiter with adaptive backoff
-├── chunker.ts      — Smart chunking: auto/whole-doc/heading-based/sliding window
-├── indexer.ts      — File indexer, watcher, background indexing queue, link extraction
-├── searcher.ts     — Hybrid search engine: BM25 + fuzzy title + vector + RRF fusion
-├── reranker.ts     — Cross-encoder re-ranking via Hugging Face ONNX model
-└── ignore.ts       — Glob-based ignore pattern matching
+├── config-loader.ts — Layered config resolution: CLI flags > VS_ env > config file > defaults
+├── config.ts        — Singleton wrapper around config-loader; backward-compatible proxy
+├── db.ts            — SQLite schema, FTS5 tables, sqlite-vec tables, settings persistence
+├── embedder.ts      — ONNX in-process + API embeddings, token bucket rate limiter, retry logic
+├── rate-limiter.ts  — Generic token bucket rate limiter with adaptive backoff
+├── chunker.ts       — Smart chunking: auto/whole-doc/heading-based/sliding window
+├── indexer.ts       — File indexer, watcher, background indexing queue, link extraction
+├── searcher.ts      — Hybrid search engine: BM25 + fuzzy title + vector + RRF fusion
+├── reranker.ts      — Cross-encoder re-ranking via Hugging Face ONNX model
+└── ignore.ts        — Glob-based ignore pattern matching
 ```
 
 The **lifecycle module** (`lifecycle.ts`) handles application startup in phases: open DB, probe embedding API for dimension, initialize vector tables, start background indexer, start file watcher, start retry timer. Both the CLI and MCP server use `createApp()` / `startServices()` / `stopServices()` from this module.
@@ -508,38 +590,59 @@ Fields listed in `CHUNK_FRONTMATTER_FIELDS` (default: `sub,tags,keywords`) are e
 
 ## Embedding Model Notes
 
-vault-search works with **any OpenAI-compatible embedding API** by setting `OPENAI_BASE_URL` and `OPENAI_EMBEDDING_MODEL`.
+### Default: ONNX (in-process, no API key)
 
-**OpenAI (default):**
+By default vault-search runs embeddings locally using `@huggingface/transformers` with ONNX Runtime. No API key or external service needed.
+
+**Default model:** `nomic-ai/modernbert-embed-base` (8192 token context, ~90MB int8 quantized)
+
+Models are downloaded once to `~/.vault-search/models/` and cached for all future runs.
+
 ```env
-OPENAI_API_KEY=sk-...
-OPENAI_EMBEDDING_MODEL=text-embedding-3-small
+VS_EMBEDDING_PROVIDER=onnx
+VS_MODEL=nomic-ai/modernbert-embed-base   # or any HuggingFace ONNX-compatible model
 ```
 
-**LiteLLM gateway (e.g., pointing to Gemini, Cohere, etc.):**
-```env
-OPENAI_BASE_URL=http://localhost:4000/v1
-OPENAI_API_KEY=<litellm-master-key>
-OPENAI_EMBEDDING_MODEL=gemini-embedding-2
-```
+Other ONNX-compatible models: `nomic-ai/nomic-embed-text-v1.5`, `Alibaba-NLP/gte-modernbert-base`, `ibm-granite/granite-embedding-125m-english`.
+
+### Alternative: API (Ollama, OpenAI, LiteLLM)
+
+Switch to API-based embeddings by setting `VS_EMBEDDING_PROVIDER=api` and a base URL:
 
 **Ollama (local):**
 ```env
-OPENAI_BASE_URL=http://localhost:11434/v1
-OPENAI_API_KEY=ollama
-OPENAI_EMBEDDING_MODEL=nomic-embed-text
+VS_EMBEDDING_PROVIDER=api
+VS_EMBEDDING_BASE_URL=http://localhost:11434/v1
+VS_EMBEDDING_API_KEY=ollama
+VS_MODEL=nomic-embed-text
+```
+
+**LiteLLM gateway (e.g., Gemini, Cohere, etc.):**
+```env
+VS_EMBEDDING_PROVIDER=api
+VS_EMBEDDING_BASE_URL=http://localhost:4000/v1
+VS_EMBEDDING_API_KEY=<litellm-master-key>
+VS_MODEL=gemini-embedding-2
+```
+
+**OpenAI:**
+```env
+VS_EMBEDDING_PROVIDER=api
+VS_EMBEDDING_API_KEY=sk-...
+VS_MODEL=text-embedding-3-small
 ```
 
 **OpenRouter:**
 ```env
-OPENAI_BASE_URL=https://openrouter.ai/api/v1
-OPENAI_API_KEY=sk-or-...
-OPENAI_EMBEDDING_MODEL=openai/text-embedding-3-small
+VS_EMBEDDING_PROVIDER=api
+VS_EMBEDDING_BASE_URL=https://openrouter.ai/api/v1
+VS_EMBEDDING_API_KEY=sk-or-...
+VS_MODEL=openai/text-embedding-3-small
 ```
 
-**Switching models:** vault-search stores a separate vector table per model in the same SQLite database. If you switch `OPENAI_EMBEDDING_MODEL`, the old vectors are preserved and a new table is created. Run `vault-search reindex --force` to rebuild vectors for the new model, then `vault-search models gc` to clean up orphaned tables.
+**Switching models:** vault-search stores a separate vector table per model in the same SQLite database. If you switch `VS_MODEL`, the old vectors are preserved and a new table is created. Run `vault-search reindex --force` to rebuild vectors for the new model.
 
-**Rate limiting:** Set `EMBEDDING_RPM` to match your API tier. The token bucket rate limiter ensures requests stay within quota. On 429 errors, exponential backoff is applied automatically. Failed chunks are retried on the next startup and via `vault-search embeddings retry`.
+**Rate limiting:** Set `VS_RPM` to match your API tier. The token bucket rate limiter ensures requests stay within quota. On 429 errors, exponential backoff is applied automatically. Failed chunks are retried on the next startup and via `vault-search embeddings retry`.
 
 ---
 
