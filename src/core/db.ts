@@ -153,18 +153,18 @@ function logEvent(action: 'added' | 'updated' | 'deleted', notePath: string): vo
 }
 
 function cleanupNfcPaths(db: DB): void {
-  const vecExists = !!db
-    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='vec_chunks'")
-    .get();
+  const models = getRegisteredModels(db);
   const nfcNotes = db.prepare('SELECT id, path FROM notes').all() as { id: number; path: string }[];
   for (const note of nfcNotes) {
     if (note.path !== note.path.normalize('NFD')) {
-      if (vecExists) {
+      if (models.length > 0) {
         const chunkIds = db.prepare('SELECT id FROM chunks WHERE note_id = ?').all(note.id) as {
           id: number;
         }[];
         for (const { id } of chunkIds) {
-          db.prepare('DELETE FROM vec_chunks WHERE chunk_id = ?').run(id);
+          for (const model of models) {
+            try { db.prepare(`DELETE FROM ${model.vec_table} WHERE chunk_id = ?`).run(id); } catch { /* */ }
+          }
         }
       }
       db.prepare('DELETE FROM links WHERE from_path = ?').run(note.path);
@@ -347,12 +347,15 @@ export function upsertNote(note: {
     | undefined;
 
   if (existing) {
-    // Delete existing chunk vectors before cascade-deleting chunks
+    // Delete existing chunk vectors from all model vec tables before cascade-deleting chunks
     const chunkIds = db.prepare('SELECT id FROM chunks WHERE note_id = ?').all(existing.id) as {
       id: number;
     }[];
+    const models = getRegisteredModels(db);
     for (const { id } of chunkIds) {
-      db.prepare('DELETE FROM vec_chunks WHERE chunk_id = ?').run(id);
+      for (const model of models) {
+        try { db.prepare(`DELETE FROM ${model.vec_table} WHERE chunk_id = ?`).run(id); } catch { /* table may not exist */ }
+      }
     }
 
     db.prepare(
@@ -409,15 +412,22 @@ function insertChunks(
   chunks: { text: string; headingPath?: string | null; embedding: Float32Array | null }[],
 ): void {
   const insertChunk = db.prepare(
-    'INSERT INTO chunks (note_id, chunk_index, text, heading_path, embedding_status) VALUES (?, ?, ?, ?, ?)',
+    'INSERT INTO chunks (note_id, chunk_index, text, heading_path, embedding_status, embedding_model) VALUES (?, ?, ?, ?, ?, ?)',
   );
-  const insertVec = db.prepare('INSERT INTO vec_chunks (chunk_id, embedding) VALUES (?, ?)');
+
+  // Find the active model's vec table (if any)
+  const models = getRegisteredModels(db);
+  const activeModel = models.length > 0 ? models[models.length - 1]! : null;
+  const insertVec = activeModel
+    ? db.prepare(`INSERT INTO ${activeModel.vec_table} (chunk_id, embedding) VALUES (?, ?)`)
+    : null;
 
   for (let i = 0; i < chunks.length; i++) {
     const { text, headingPath, embedding } = chunks[i]!;
-    const status = embedding !== null ? 'ok' : 'failed';
-    const result = insertChunk.run(noteId, i, text, headingPath ?? null, status);
-    if (embedding !== null) {
+    const status = embedding !== null ? 'ok' : 'pending';
+    const modelName = embedding !== null && activeModel ? activeModel.name : null;
+    const result = insertChunk.run(noteId, i, text, headingPath ?? null, status, modelName);
+    if (embedding !== null && insertVec) {
       // sqlite-vec vec0 requires INTEGER (BigInt), not REAL (JS number)
       const chunkId = BigInt(result.lastInsertRowid);
       insertVec.run(chunkId, embedding);
@@ -440,8 +450,11 @@ export function deleteNote(notePath: string, keepLinks = false): void {
   const chunkIds = db.prepare('SELECT id FROM chunks WHERE note_id = ?').all(note.id) as {
     id: number;
   }[];
+  const models = getRegisteredModels(db);
   for (const { id } of chunkIds) {
-    db.prepare('DELETE FROM vec_chunks WHERE chunk_id = ?').run(id);
+    for (const model of models) {
+      try { db.prepare(`DELETE FROM ${model.vec_table} WHERE chunk_id = ?`).run(id); } catch { /* table may not exist */ }
+    }
   }
   db.prepare('DELETE FROM chunks WHERE note_id = ?').run(note.id);
 
