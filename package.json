@@ -1,6 +1,6 @@
 {
   "name": "vault-search",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Container-native hybrid search MCP server for Obsidian vaults — BM25 + fuzzy + vector with rate-limited embeddings",
   "type": "module",
   "license": "MIT",
