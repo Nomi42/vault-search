@@ -644,6 +644,46 @@ VS_MODEL=openai/text-embedding-3-small
 
 **Rate limiting:** Set `VS_RPM` to match your API tier. The token bucket rate limiter ensures requests stay within quota. On 429 errors, exponential backoff is applied automatically. Failed chunks are retried on the next startup and via `vault-search embeddings retry`.
 
+### Tip: Use Ollama for Initial Bulk Embedding
+
+For large vaults (5000+ notes), the default ONNX in-process provider can be slow during initial indexing because the model competes with Node.js for CPU and memory. A faster approach:
+
+1. **Use Ollama for the initial bulk embedding** — Ollama runs the model in a dedicated process with optimized memory management:
+   ```bash
+   # Start Ollama and pull the model
+   docker run -d --name ollama -p 11434:11434 ollama/ollama
+   docker exec ollama ollama pull nomic-embed-text
+
+   # Configure vault-search to use Ollama
+   VS_EMBEDDING_PROVIDER=api VS_EMBEDDING_BASE_URL=http://localhost:11434/v1 \
+     VS_EMBEDDING_MODEL=nomic-embed-text vault-search reindex --vault ~/vault
+   ```
+
+2. **Switch to ONNX for steady-state** — once the initial embedding is done, switch back to ONNX for zero-dependency operation. Daily note changes (10-20 files) embed instantly in-process:
+   ```bash
+   # In config.json or env vars
+   VS_EMBEDDING_PROVIDER=onnx
+   ```
+
+**Why this matters:** ONNX in-process loads the entire model into the Node.js heap. For the i7-6700 with 16GB RAM, this caused 16GB memory usage and heavy swap thrashing (0.5 chunks/sec). Ollama keeps the model in its own process (~540MB) while vault-search stays lean (~240MB), avoiding swap entirely and embedding at full CPU speed.
+
+### Apple Silicon (M1/M2/M3)
+
+vault-search works excellently on Apple Silicon:
+
+- **ONNX Runtime** has CoreML/ANE optimized kernels — embeddings run on the Neural Engine, not just CPU
+- **Unified memory** means no swap thrashing — the model + working set fits easily in 16-18GB
+- **Initial bulk embedding** is ~10x faster than Intel i7 (estimate: 5-15 minutes for 7800 chunks vs 4+ hours)
+- **Ollama on Apple Silicon** is even faster — uses Metal GPU acceleration for inference
+- All native modules (`better-sqlite3`, `sqlite-vec`) compile cleanly with Xcode command line tools
+
+```bash
+# Install on macOS
+xcode-select --install  # if needed
+npm install -g vault-search
+vault-search reindex --vault ~/vault
+```
+
 ---
 
 ## Acknowledgments
