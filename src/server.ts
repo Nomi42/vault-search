@@ -5,7 +5,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprot
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config } from './config.js';
+import { config } from './core/config.js';
 import {
   getDb,
   getStats,
@@ -15,8 +15,8 @@ import {
   openDb,
   saveConfigMeta,
   wipeDatabaseFiles,
-} from './db.js';
-import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './embedder.js';
+} from './core/db.js';
+import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './core/embedder.js';
 import {
   getIndexingStatus,
   indexFile,
@@ -24,8 +24,8 @@ import {
   populateMissingLinks,
   startBackgroundIndexing,
   startWatcher,
-} from './indexer.js';
-import { readNotes, search } from './searcher.js';
+} from './core/indexer.js';
+import { readNotes, search } from './core/searcher.js';
 
 const _dir = dirname(fileURLToPath(import.meta.url));
 // Resolve package.json whether running from src/ (tsx) or compiled dist/src/ (node)

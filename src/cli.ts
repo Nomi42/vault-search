@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import pc from 'picocolors';
-import { config } from './config.js';
+import { config } from './core/config.js';
 import {
   applyDbConfigDefaults,
   checkModelChanged,
@@ -19,16 +19,16 @@ import {
   openDb,
   saveConfigMeta,
   wipeDatabaseFiles,
-} from './db.js';
-import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './embedder.js';
+} from './core/db.js';
+import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './core/embedder.js';
 import {
   getIndexingStatus,
   indexFile,
   indexVaultSync,
   startBackgroundIndexing,
   startWatcher,
-} from './indexer.js';
-import { readNotes, search } from './searcher.js';
+} from './core/indexer.js';
+import { readNotes, search } from './core/searcher.js';
 import { handleStdioLine } from './stdio-server.js';
 
 const execAsync = promisify(exec);
@@ -248,7 +248,7 @@ function formatMeta(r: { tags: string[]; aliases: string[] }): string {
 
 /** Build and print the related-mode depth table. */
 function printRelatedTable(
-  results: Awaited<ReturnType<typeof import('./searcher.js').search>>,
+  results: Awaited<ReturnType<typeof import('./core/searcher.js').search>>,
   extended: boolean,
 ): void {
   const table = extended
@@ -281,7 +281,7 @@ function printRelatedTable(
 
 /** Build and print the normal search results table. */
 function printSearchTable(
-  results: Awaited<ReturnType<typeof import('./searcher.js').search>>,
+  results: Awaited<ReturnType<typeof import('./core/searcher.js').search>>,
   extended: boolean,
 ): void {
   const hasSnippets = results.some((r) => (r.snippet ?? '').trim().length > 0);

@@ -1,4 +1,4 @@
-import type { SearchOptions, SearchResult } from './searcher.js';
+import type { SearchOptions, SearchResult } from './core/searcher.js';
 
 export type SearchFunction = (query: string, options?: SearchOptions) => Promise<SearchResult[]>;
 
