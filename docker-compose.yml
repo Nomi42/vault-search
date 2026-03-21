@@ -5,9 +5,6 @@ services:
     network_mode: host
     volumes:
       - /home/mzazon/vault:/vault:ro
-      - vault-search-data:/data
+      - /home/mzazon/vault-search/data:/data
     env_file: .env
     restart: unless-stopped
-
-volumes:
-  vault-search-data:
