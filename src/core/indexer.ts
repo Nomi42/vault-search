@@ -14,7 +14,7 @@ import {
   upsertLinks,
   upsertNote,
 } from './db.js';
-import { embed, getContextLength } from './embedder.js';
+import { getContextLength } from './embedder.js';
 import { isIgnored } from './ignore.js';
 import { bumpIndexVersion } from './searcher.js';
 
@@ -56,6 +56,19 @@ function scanVault(): string[] {
     }
   }
   return files;
+}
+
+function inferNoteType(relPath: string, frontmatter: Record<string, unknown>): string | null {
+  if (frontmatter.type) return String(frontmatter.type);
+  if (relPath.startsWith('Sources/Reddit/')) return 'reddit-save';
+  if (relPath.startsWith('Sources/Research/')) return 'research';
+  return null;
+}
+
+function resolveCreatedDate(frontmatter: Record<string, unknown>, stat: { mtimeMs: number }): string | null {
+  if (frontmatter.date) return String(frontmatter.date);
+  if (frontmatter.created) return String(frontmatter.created);
+  return new Date(stat.mtimeMs).toISOString().split('T')[0] ?? null;
 }
 
 export async function indexFile(
@@ -102,16 +115,9 @@ export async function indexFile(
       return 'skipped';
     }
 
-    // Prepend title + heading chain to every chunk so embeddings carry document context.
-    // Heading markers (# / ## / ###) are stripped for readability in the prefix.
-    // Chunks with no headings get just the title. This improves semantic recall for
-    // non-first chunks that would otherwise be context-free.
-    const textsToEmbed = chunks.map((c) => {
-      const cleanChain = c.headingChain.map((h) => h.replace(/^#{1,6}\s+/, ''));
-      const prefix = cleanChain.length > 0 ? `${title} > ${cleanChain.join(' > ')}` : title;
-      return prefix ? `${prefix}\n${c.text}` : c.text;
-    });
-    const embeddings = await embed(textsToEmbed, 'document');
+    const sub = (frontmatter.sub as string | undefined) ?? null;
+    const noteType = inferNoteType(relPath, frontmatter as Record<string, unknown>);
+    const createdDate = resolveCreatedDate(frontmatter as Record<string, unknown>, stat);
 
     upsertNote({
       path: relPath,
@@ -122,10 +128,13 @@ export async function indexFile(
       frontmatter: frontmatterRaw,
       mtime: stat.mtimeMs,
       hash,
-      chunks: chunks.map((c, i) => ({
+      sub,
+      noteType,
+      createdDate,
+      chunks: chunks.map((c) => ({
         text: c.text,
         headingPath: c.headingChain.length > 0 ? c.headingChain.join(' > ') : null,
-        embedding: embeddings[i] ?? null,
+        embedding: null,  // Phase 2 handles embedding
       })),
     });
 

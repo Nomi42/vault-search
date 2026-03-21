@@ -326,6 +326,9 @@ export function upsertNote(note: {
   frontmatter?: string;
   mtime: number;
   hash: string;
+  sub?: string | null;
+  noteType?: string | null;
+  createdDate?: string | null;
   chunks: { text: string; headingPath?: string | null; embedding: Float32Array | null }[];
 }): void {
   const db = getDb();
@@ -348,7 +351,8 @@ export function upsertNote(note: {
 
     db.prepare(
       `
-      UPDATE notes SET title = ?, tags = ?, aliases = ?, content = ?, frontmatter = ?, mtime = ?, hash = ?
+      UPDATE notes SET title = ?, tags = ?, aliases = ?, content = ?, frontmatter = ?, mtime = ?, hash = ?,
+        sub = ?, note_type = ?, created_date = ?
       WHERE path = ?
     `,
     ).run(
@@ -359,6 +363,9 @@ export function upsertNote(note: {
       note.frontmatter ?? '',
       note.mtime,
       note.hash,
+      note.sub ?? null,
+      note.noteType ?? null,
+      note.createdDate ?? null,
       note.path,
     );
 
@@ -372,8 +379,8 @@ export function upsertNote(note: {
     const result = db
       .prepare(
         `
-      INSERT INTO notes (path, title, tags, aliases, content, frontmatter, mtime, hash)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO notes (path, title, tags, aliases, content, frontmatter, mtime, hash, sub, note_type, created_date)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `,
       )
       .run(
@@ -385,6 +392,9 @@ export function upsertNote(note: {
         note.frontmatter ?? '',
         note.mtime,
         note.hash,
+        note.sub ?? null,
+        note.noteType ?? null,
+        note.createdDate ?? null,
       );
 
     const noteId = result.lastInsertRowid as number;
