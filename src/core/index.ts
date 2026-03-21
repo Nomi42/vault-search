@@ -6,3 +6,4 @@ export * from './chunker.js';
 export * from './searcher.js';
 export * from './reranker.js';
 export * from './ignore.js';
+export * from './rate-limiter.js';
