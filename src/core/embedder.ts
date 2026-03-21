@@ -1,6 +1,8 @@
 import os from 'node:os';
 import path from 'node:path';
 import { config } from './config.js';
+import type { RateLimiter } from './rate-limiter.js';
+import type Database from 'better-sqlite3';
 
 export const LOCAL_MODEL = 'Xenova/multilingual-e5-small';
 
@@ -13,7 +15,6 @@ let cachedContextLength: number | null = null;
 let cachedDim: number | null = null;
 
 // Known context lengths for embedding models across all providers.
-// Used to avoid an API roundtrip on startup and ensure correct chunking.
 // Sources: OpenRouter /api/v1/embeddings/models, Ollama library,
 //          Voyage AI docs, Cohere docs, OpenAI docs.
 const KNOWN_CONTEXT_LENGTHS: Record<string, number> = {
@@ -34,7 +35,7 @@ const KNOWN_CONTEXT_LENGTHS: Record<string, number> = {
   // ── Google ────────────────────────────────────────────────
   'google/gemini-embedding-001': 20000,
   'gemini-embedding-001': 20000,
-  'text-embedding-004': 2048, // Google AI direct
+  'text-embedding-004': 2048,
   'text-multilingual-embedding-002': 2048,
 
   // ── Qwen ─────────────────────────────────────────────────
@@ -107,20 +108,77 @@ const KNOWN_CONTEXT_LENGTHS: Record<string, number> = {
   'snowflake-arctic-embed': 512,
   'paraphrase-multilingual': 512,
 
-  // ── Xenova-prefix models (compatible with @huggingface/transformers v3) ────────────────────
+  // ── Xenova-prefix models (compatible with @huggingface/transformers v3) ──
   'Xenova/multilingual-e5-small': 512,
   'Xenova/multilingual-e5-base': 512,
   'Xenova/nomic-embed-text-v1.5': 8192,
-  'Xenova/all-MiniLM-L6-v2': 256, // real tokenizer limit, not max_position_embeddings
+  'Xenova/all-MiniLM-L6-v2': 256,
   'Xenova/all-MiniLM-L12-v2': 256,
   'Xenova/bge-small-en-v1.5': 512,
 };
+
+export { KNOWN_CONTEXT_LENGTHS };
+
+// ── Helper functions ──────────────────────────────────────────
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Ollama queues requests internally — parallel batches don't help and can crash
+// buggy versions (v0.12.5+ bug: requests >2KB crash the server).
+export function isOllamaEndpoint(): boolean {
+  const url = config.apiBaseUrl.toLowerCase();
+  return url.includes('11434') || url.includes('ollama');
+}
+
+// Use API mode when an API key is set OR when a custom base URL is configured
+// (e.g. Ollama, LM Studio, local OpenAI-compatible servers — no key required)
+export function useApiMode(): boolean {
+  return !!(config.apiKey || process.env.OPENAI_BASE_URL);
+}
+
+function parseHttpStatus(err: unknown): number {
+  if (!(err instanceof Error)) return 0;
+  const match = /Embedding API error (\d{3})/.exec(err.message);
+  return match ? parseInt(match[1]!, 10) : 0;
+}
+
+async function getLocalPipeline() {
+  if (!localPipeline) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- optional dependency, may not be installed
+    let hf: any;
+    try {
+      hf = await import('@huggingface/transformers');
+    } catch {
+      throw new Error(
+        '[embedder] @huggingface/transformers is not installed (optional dependency missing).\n' +
+          'To use the built-in local model, reinstall without --no-optional:\n' +
+          '  npm install -g vault-search-mcp\n' +
+          'To use an external embedding provider instead (Ollama, OpenAI, OpenRouter), set:\n' +
+          '  OPENAI_BASE_URL=http://localhost:11434/v1  # Ollama example\n' +
+          '  OPENAI_EMBEDDING_MODEL=bge-m3',
+      );
+    }
+    // Redirect cache to ~/.cache/huggingface so models survive npm install / node_modules wipes.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    hf.env.cacheDir = getCacheDir();
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment
+    localPipeline = await hf.pipeline('feature-extraction', LOCAL_MODEL, {
+      device: 'cpu',
+      dtype: 'q8',
+    });
+  }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
+  return localPipeline;
+}
+
+// ── Context length ────────────────────────────────────────────
 
 export async function getContextLength(): Promise<number> {
   if (cachedContextLength !== null) return cachedContextLength;
 
   if (useApiMode()) {
-    // Check known models first — avoids an API roundtrip
     if (KNOWN_CONTEXT_LENGTHS[config.apiModel]) {
       cachedContextLength = KNOWN_CONTEXT_LENGTHS[config.apiModel]!;
       return cachedContextLength;
@@ -137,16 +195,14 @@ export async function getContextLength(): Promise<number> {
       // fall through to default
     }
   } else {
-    // Local model: check known table first (avoids loading the pipeline just for this)
     if (KNOWN_CONTEXT_LENGTHS[LOCAL_MODEL]) {
       cachedContextLength = KNOWN_CONTEXT_LENGTHS[LOCAL_MODEL]!;
       return cachedContextLength;
     }
-    // Fallback: read from pipeline config
     try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- @huggingface/transformers has no TypeScript types
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const pipeline = await getLocalPipeline();
-      /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- @huggingface/transformers has no TypeScript types */
+      /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
       const tokenizerMax: number | undefined = pipeline.tokenizer?.model_max_length;
       const modelMax: number | undefined = pipeline.model?.config?.max_position_embeddings;
       const maxLen: number | undefined = tokenizerMax ?? modelMax;
@@ -164,112 +220,146 @@ export async function getContextLength(): Promise<number> {
   return cachedContextLength;
 }
 
-export async function getEmbeddingDim(): Promise<number> {
-  if (cachedDim !== null) return cachedDim;
-  const [embedding] = await embed(['dimension probe']);
-  if (!embedding) throw new Error('[embedder] dimension probe failed — embedding returned null');
-  cachedDim = embedding.length;
-  return cachedDim;
-}
+// ── Dimension probing / caching ───────────────────────────────
 
 /**
  * Pre-seed the in-memory embedding dimension cache from a value read out of the
- * DB settings table.  Call this instead of getEmbeddingDim() when the dimension
+ * DB settings table. Call this instead of probeEmbeddingApi() when the dimension
  * is already stored so we avoid an unnecessary API round-trip on startup.
- * Also ensures the null fallback in embedApiBatchWithFallback does not trigger
- * for an already-known dim, since the dim is cached before any embedding call.
  */
 export function primeEmbeddingDim(dim: number): void {
   if (cachedDim === null) cachedDim = dim;
 }
 
-async function getLocalPipeline() {
-  if (!localPipeline) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- optional dependency, may not be installed
-    let hf: any;
-    try {
-      hf = await import('@huggingface/transformers');
-    } catch {
-      throw new Error(
-        '[embedder] @huggingface/transformers is not installed (optional dependency missing).\n' +
-          'To use the built-in local model, reinstall without --no-optional:\n' +
-          '  npm install -g obsidian-hybrid-search\n' +
-          'To use an external embedding provider instead (Ollama, OpenAI, OpenRouter), set:\n' +
-          '  OPENAI_BASE_URL=http://localhost:11434/v1  # Ollama example\n' +
-          '  OPENAI_EMBEDDING_MODEL=bge-m3',
-      );
-    }
-    // Redirect cache to ~/.cache/huggingface so models survive npm install / node_modules wipes.
-    // @huggingface/transformers v3 does not read HF_HOME — env.cacheDir must be set explicitly.
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- @huggingface/transformers has no TypeScript types
-    hf.env.cacheDir = getCacheDir();
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-assignment -- @huggingface/transformers has no TypeScript types
-    localPipeline = await hf.pipeline('feature-extraction', LOCAL_MODEL, {
-      // device:'cpu' avoids silent fp32 fallback that occurs when 'auto' selects
-      // an EP (CoreML/CUDA) that doesn't support the model's ONNX opsets.
-      device: 'cpu',
-      // dtype:'q8' loads model_quantized.onnx (~30 MB) instead of the fp32
-      // model.onnx (~470 MB), halving RSS with no meaningful quality drop.
-      dtype: 'q8',
-    });
+/**
+ * Get the embedding dimension by probing the API with a test input.
+ * Caches the result in memory.
+ */
+export async function getEmbeddingDim(): Promise<number> {
+  if (cachedDim !== null) return cachedDim;
+  const [emb] = await embed(['dimension probe']);
+  if (!emb) throw new Error('[embedder] dimension probe failed — embedding returned null');
+  cachedDim = emb.length;
+  return cachedDim;
+}
+
+/**
+ * Probe the embedding API with a tiny test input to discover the model name
+ * and embedding dimension. Returns { name, dim }. The result is cached in the
+ * `embedding_models` table for offline startups.
+ */
+export async function probeEmbeddingApi(
+  cfg: { apiBaseUrl: string; apiKey?: string; apiModel: string },
+): Promise<{ name: string; dim: number }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (cfg.apiKey) headers['Authorization'] = `Bearer ${cfg.apiKey}`;
+
+  const res = await fetch(`${cfg.apiBaseUrl}/embeddings`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ model: cfg.apiModel, input: ['dimension probe'] }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Embedding API probe error ${res.status}: ${text}`);
   }
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- @huggingface/transformers has no TypeScript types
-  return localPipeline;
+
+  const data = (await res.json()) as {
+    model?: string;
+    data?: { embedding: number[] }[];
+  };
+
+  if (!data.data?.[0]) {
+    throw new Error('[embedder] probe failed — no embedding data in response');
+  }
+
+  const name = data.model ?? cfg.apiModel;
+  const dim = data.data[0].embedding.length;
+
+  // Cache dimension in memory
+  cachedDim = dim;
+
+  return { name, dim };
 }
 
-function parseHttpStatus(err: unknown): number {
-  if (!(err instanceof Error)) return 0;
-  const match = /Embedding API error (\d{3})/.exec(err.message);
-  return match ? parseInt(match[1]!, 10) : 0;
+// ── Embed function (rate-limited) ─────────────────────────────
+
+export interface EmbedResult {
+  embedding: Float32Array | null;
+  model: string | null;
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+export interface EmbedOptions {
+  type?: 'query' | 'document';
+  limiter?: RateLimiter;
 }
 
-// Ollama queues requests internally — parallel batches don't help and can crash
-// buggy versions (v0.12.5+ bug: requests >2KB crash the server).
-function isOllamaEndpoint(): boolean {
-  const url = config.apiBaseUrl.toLowerCase();
-  return url.includes('11434') || url.includes('ollama');
-}
-
-// Use API mode when an API key is set OR when a custom base URL is configured
-// (e.g. Ollama, LM Studio, local OpenAI-compatible servers — no key required)
-function useApiMode(): boolean {
-  return !!(config.apiKey || process.env.OPENAI_BASE_URL);
-}
-
+/**
+ * Embed an array of texts, returning just the embeddings (backward-compatible).
+ *
+ * Overloads:
+ *   embed(texts)                     — document mode, no rate limiter
+ *   embed(texts, 'query'|'document') — explicit type, no rate limiter (legacy)
+ *   embed(texts, { type, limiter })  — full options
+ */
 export async function embed(
   texts: string[],
-  type: 'query' | 'document' = 'document',
+  optsOrType?: EmbedOptions | 'query' | 'document',
 ): Promise<(Float32Array | null)[]> {
+  const results = await embedWithModel(texts, optsOrType);
+  return results.map((r) => r.embedding);
+}
+
+/**
+ * Embed an array of texts, returning embeddings + model info per item.
+ * When a RateLimiter is provided, acquires a token before each API call and
+ * reports success/failure for adaptive backoff.
+ */
+export async function embedWithModel(
+  texts: string[],
+  optsOrType?: EmbedOptions | 'query' | 'document',
+): Promise<EmbedResult[]> {
+  const opts: EmbedOptions =
+    typeof optsOrType === 'string' ? { type: optsOrType } : (optsOrType ?? {});
+  const type = opts.type ?? 'document';
+
   if (useApiMode()) {
-    return embedViaApi(texts, type);
+    return embedViaApi(texts, type, opts.limiter);
   }
   return embedLocal(texts, type);
 }
 
+// ── API embedding pipeline ────────────────────────────────────
+
+const TRANSIENT_RETRY_DELAYS = [5_000, 10_000, 20_000]; // 3 retries: 5s, 10s, 20s
+
 async function embedViaApi(
   texts: string[],
   _type: 'query' | 'document',
-): Promise<(Float32Array | null)[]> {
-  const results: (Float32Array | null)[] = [];
-
-  // Ollama: send one at a time to avoid the >2KB crash bug in v0.12.5+
-  // and because Ollama queues internally anyway (batching gives no speedup)
+  limiter?: RateLimiter,
+): Promise<EmbedResult[]> {
+  const results: EmbedResult[] = [];
   const batchSize = isOllamaEndpoint() ? 1 : config.batchSize;
 
   for (let i = 0; i < texts.length; i += batchSize) {
     const batch = texts.slice(i, i + batchSize);
-    const batchResults = await embedApiBatchWithFallback(batch);
+    const batchResults = await embedApiBatchWithFallback(batch, limiter);
     results.push(...batchResults);
   }
 
   return results;
 }
 
-async function embedApiBatch(texts: string[]): Promise<Float32Array[]> {
+async function embedApiBatch(
+  texts: string[],
+  limiter?: RateLimiter,
+): Promise<{ embeddings: Float32Array[]; model: string }> {
+  // Acquire rate limiter token before making the API call
+  if (limiter) {
+    await limiter.acquire();
+  }
+
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (config.apiKey) headers['Authorization'] = `Bearer ${config.apiKey}`;
 
@@ -281,10 +371,22 @@ async function embedApiBatch(texts: string[]): Promise<Float32Array[]> {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Embedding API error ${res.status}: ${text}`);
+    const err = new Error(`Embedding API error ${res.status}: ${text}`);
+
+    if (res.status === 429 && limiter) {
+      limiter.recordError(429);
+    }
+
+    throw err;
+  }
+
+  // Success — record it
+  if (limiter) {
+    limiter.recordSuccess();
   }
 
   const data = (await res.json()) as {
+    model?: string;
     data?: { embedding: number[]; index: number }[];
     error?: { message: string };
   };
@@ -292,70 +394,184 @@ async function embedApiBatch(texts: string[]): Promise<Float32Array[]> {
     throw new Error(`Embedding API error: ${data.error?.message ?? 'unexpected response format'}`);
   }
 
-  return [...data.data]
+  const model = data.model ?? config.apiModel;
+  const embeddings = [...data.data]
     .sort((a, b) => a.index - b.index)
     .map((item) => new Float32Array(item.embedding));
+
+  return { embeddings, model };
 }
 
-async function embedApiBatchWithFallback(texts: string[]): Promise<(Float32Array | null)[]> {
+async function embedApiBatchWithFallback(
+  texts: string[],
+  limiter?: RateLimiter,
+): Promise<EmbedResult[]> {
   try {
-    return await embedApiBatch(texts);
+    const { embeddings, model } = await embedApiBatch(texts, limiter);
+    return embeddings.map((emb) => ({ embedding: emb, model }));
   } catch (batchErr) {
     if (texts.length === 1) {
       const status = parseHttpStatus(batchErr);
-      const isTransient =
-        status === 0 || status === 429 || status === 503 || status === 502 || status >= 500;
+
+      // Permanent client errors (4xx except 429) — mark as failed, don't retry
+      if (status >= 400 && status < 500 && status !== 429) {
+        console.warn(
+          `[embedder] permanent error (HTTP ${status}), marking chunk as failed`,
+        );
+        return [{ embedding: null, model: null }];
+      }
+
+      // 429: wait for adaptive backoff, then retry
+      if (status === 429 && limiter) {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const backoff = limiter.backoffMs;
+          if (backoff > 0) {
+            console.warn(
+              `[embedder] rate limited (429), waiting ${backoff}ms (attempt ${attempt + 1}/3)`,
+            );
+            await sleep(backoff);
+          }
+          try {
+            const { embeddings, model } = await embedApiBatch(texts, limiter);
+            return embeddings.map((emb) => ({ embedding: emb, model }));
+          } catch {
+            // continue retry loop
+          }
+        }
+        console.warn('[embedder] chunk failed after 429 retries, skipping');
+        return [{ embedding: null, model: null }];
+      }
+
+      // Transient errors (5xx, network): 3 retries with 5s/10s/20s backoff
+      const isTransient = status === 0 || status >= 500;
       if (isTransient) {
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          const delay = Math.pow(2, attempt) * 1000; // 2s, 4s
+        for (let attempt = 0; attempt < TRANSIENT_RETRY_DELAYS.length; attempt++) {
+          const delay = TRANSIENT_RETRY_DELAYS[attempt]!;
           console.warn(
-            `[embedder] chunk failing (HTTP ${status}), retrying in ${delay}ms (attempt ${attempt}/2)`,
+            `[embedder] transient error (HTTP ${status}), retrying in ${delay}ms (attempt ${attempt + 1}/3)`,
           );
           await sleep(delay);
           try {
-            return await embedApiBatch(texts);
+            const { embeddings, model } = await embedApiBatch(texts, limiter);
+            return embeddings.map((emb) => ({ embedding: emb, model }));
           } catch {
             // try next attempt
           }
         }
       }
+
       console.warn(
-        '[embedder] chunk unembeddable, skipping embedding (note still indexed for text search)',
+        '[embedder] chunk unembeddable, skipping (note still indexed for text search)',
       );
-      return [null];
+      return [{ embedding: null, model: null }];
     }
+
     // Batch failed — retry each item individually
     console.warn('[embedder] batch failed, retrying one by one:', (batchErr as Error).message);
-    const results: (Float32Array | null)[] = [];
+    const results: EmbedResult[] = [];
     for (const text of texts) {
-      const [emb] = await embedApiBatchWithFallback([text]);
-      results.push(emb ?? null);
+      const [result] = await embedApiBatchWithFallback([text], limiter);
+      results.push(result!);
     }
     return results;
   }
 }
 
+// ── Local model embedding ─────────────────────────────────────
+
 async function embedLocal(
   texts: string[],
   type: 'query' | 'document',
-): Promise<(Float32Array | null)[]> {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- @huggingface/transformers has no TypeScript types
+): Promise<EmbedResult[]> {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const pipeline = await getLocalPipeline();
-  const results: (Float32Array | null)[] = [];
+  const results: EmbedResult[] = [];
   const prefix = type === 'query' ? 'query: ' : 'passage: ';
 
   for (let i = 0; i < texts.length; i += config.batchSize) {
     const batch = texts.slice(i, i + config.batchSize);
     const batchResults = await Promise.all(
       batch.map(async (text) => {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call -- @huggingface/transformers has no TypeScript types for pipeline output
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
         const output = await pipeline(prefix + text, { pooling: 'mean', normalize: true });
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        return new Float32Array(output.data);
+        return { embedding: new Float32Array(output.data) as Float32Array, model: LOCAL_MODEL };
       }),
     );
     results.push(...batchResults);
   }
 
   return results;
+}
+
+// ── Retry sweep ───────────────────────────────────────────────
+
+type DB = InstanceType<typeof Database>;
+
+export async function retryFailedChunks(
+  db: DB,
+  opts: {
+    limiter?: RateLimiter;
+    limit?: number;
+  } = {},
+): Promise<{ succeeded: number; failed: number; remaining: number }> {
+  const limit = opts.limit ?? 50;
+
+  const failedChunks = db.prepare(
+    'SELECT id, text FROM chunks WHERE embedding_status = ? LIMIT ?',
+  ).all('failed', limit) as { id: number; text: string }[];
+
+  let succeeded = 0;
+  let stillFailed = 0;
+
+  for (const chunk of failedChunks) {
+    try {
+      const [result] = await embedWithModel([chunk.text], { limiter: opts.limiter });
+      if (result?.embedding && result.model) {
+        // Find or register the model's vec table
+        const vecTable = getOrCreateVecTable(db, result.model, result.embedding.length);
+
+        // Update chunk status
+        db.prepare(
+          'UPDATE chunks SET embedding_status = ?, embedding_model = ? WHERE id = ?',
+        ).run('ok', result.model, chunk.id);
+
+        // Insert embedding into the model-specific vec table
+        db.prepare(
+          `INSERT OR REPLACE INTO ${vecTable} (chunk_id, embedding) VALUES (?, ?)`,
+        ).run(BigInt(chunk.id), result.embedding);
+
+        succeeded++;
+      } else {
+        stillFailed++;
+      }
+    } catch {
+      stillFailed++;
+    }
+  }
+
+  const remaining = (db.prepare(
+    "SELECT COUNT(*) as n FROM chunks WHERE embedding_status = 'failed'",
+  ).get() as { n: number }).n;
+
+  return { succeeded, failed: stillFailed, remaining };
+}
+
+function getOrCreateVecTable(db: DB, modelName: string, dim: number): string {
+  // Check if model already registered
+  const existing = db.prepare(
+    'SELECT vec_table FROM embedding_models WHERE name = ?',
+  ).get(modelName) as { vec_table: string } | undefined;
+
+  if (existing) return existing.vec_table;
+
+  // Register new model
+  const vecTable = `vec_${modelName.replace(/[^a-zA-Z0-9]/g, '_')}`;
+  db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS ${vecTable} USING vec0(
+    chunk_id INTEGER PRIMARY KEY, embedding float[${dim}]
+  )`);
+  db.prepare(
+    'INSERT OR IGNORE INTO embedding_models (name, dim, vec_table) VALUES (?, ?, ?)',
+  ).run(modelName, dim, vecTable);
+  return vecTable;
 }
