@@ -63,6 +63,14 @@ export interface SearchOptions {
    * When length ≤ 1, falls back to single-query behaviour.
    */
   queries?: string[];
+  /** Filter by subreddit (structured metadata) */
+  sub?: string;
+  /** Filter by note type (reddit-save, research, etc.) */
+  noteType?: string;
+  /** Only notes created after date (YYYY-MM-DD) */
+  after?: string;
+  /** Only notes created before date (YYYY-MM-DD) */
+  before?: string;
 }
 
 interface RawResult {

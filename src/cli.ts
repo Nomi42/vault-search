@@ -10,19 +10,13 @@ import { promisify } from 'node:util';
 import pc from 'picocolors';
 import { config } from './core/config.js';
 import {
-  applyDbConfigDefaults,
-  checkModelChanged,
   getDb,
-  getRegisteredModels,
   getStats,
   getStoredEmbeddingDim,
   getStoredModel,
-  initVecTable,
-  openDb,
-  saveConfigMeta,
   wipeDatabaseFiles,
 } from './core/db.js';
-import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim, retryFailedChunks } from './core/embedder.js';
+import { embedPendingChunks, getContextLength, retryFailedChunks } from './core/embedder.js';
 import {
   getIndexingStatus,
   indexFile,
@@ -164,52 +158,24 @@ function discoverConfig(dbPathOpt?: string): void {
 }
 
 // ---------------------------------------------------------------------------
-// Init helper (used by CLI commands that need the old-style DB init)
+// Init helper — staged lifecycle
 // ---------------------------------------------------------------------------
 
-async function init({ allowWipe = false }: { allowWipe?: boolean } = {}) {
-  openDb();
-  applyDbConfigDefaults();
+/**
+ * Stage 1 only: opens DB. Suitable for read-only commands (search, read, status, config).
+ * For write commands (reindex, serve, mcp), call initWriteMode() instead.
+ */
+function init(): void {
+  initCore();
+}
 
-  saveConfigMeta({
-    vaultPath: config.vaultPath,
-    apiBaseUrl: config.apiBaseUrl,
-    apiModel: config.apiModel,
-  });
-
-  const modelName =
-    config.apiKey || process.env.OPENAI_BASE_URL ? config.apiModel : `local:${LOCAL_MODEL}`;
-  if (allowWipe) {
-    checkModelChanged(modelName);
-  } else {
-    const stored = getStoredModel();
-    if (stored && stored !== modelName) {
-      process.stderr.write(
-        `[warn] Embedding model mismatch: DB has "${stored}", current env has "${modelName}". Semantic search may be degraded. Run reindex to rebuild vectors.\n`,
-      );
-    }
-  }
-
-  const storedDim = getStoredEmbeddingDim();
-  const [contextLength, apiDim] = await Promise.all([
-    getContextLength(),
-    storedDim === null
-      ? getEmbeddingDim().catch((err: unknown) => {
-          console.error(
-            '[cli] embedding API unavailable — semantic search and indexing disabled,' +
-              ' fulltext/title search still works:',
-            err instanceof Error ? err.message : String(err),
-          );
-          return null;
-        })
-      : Promise.resolve(null),
-  ]);
-  const embeddingDim = storedDim ?? apiDim;
-  if (embeddingDim !== null) {
-    primeEmbeddingDim(embeddingDim);
-    initVecTable(embeddingDim);
-  }
-  return contextLength;
+/**
+ * Stage 1 + Stage 2: opens DB and sets up embedding pipeline.
+ * Returns true if embedding API is available.
+ */
+async function initWriteMode(): Promise<boolean> {
+  initCore();
+  return initEmbedding();
 }
 
 // ---------------------------------------------------------------------------
@@ -332,6 +298,10 @@ interface SearchOpts {
   open?: boolean;
   extended?: boolean;
   rerank?: boolean;
+  sub?: string;
+  type?: string;
+  after?: string;
+  before?: string;
 }
 
 const program = new Command()
@@ -392,14 +362,28 @@ program
     '--rerank',
     'Enable cross-encoder re-ranking (downloads ~32MB model on first use, hybrid mode only)',
   )
+  .option('--sub <subreddit>', 'Filter by subreddit')
+  .option('--type <noteType>', 'Filter by note type (reddit-save, research, etc.)')
+  .option('--after <date>', 'Only notes created after date (YYYY-MM-DD)')
+  .option('--before <date>', 'Only notes created before date (YYYY-MM-DD)')
   .action(async (queries: string[], opts: SearchOpts) => {
+    // Empty query validation
+    if (!opts.path && (queries.length === 0 || queries.every(q => q.trim() === ''))) {
+      if (opts.json) {
+        console.log('[]');
+      } else {
+        console.log('No results (empty query)');
+      }
+      return;
+    }
+
     const effectiveInput = opts.path ?? queries[0];
     if (!effectiveInput) {
       program.help();
       return;
     }
 
-    await init();
+    init();
 
     const results = await search(effectiveInput, {
       mode: opts.mode,
@@ -414,6 +398,10 @@ program
       notePath: opts.path,
       rerank: opts.rerank ?? false,
       queries: !opts.path && queries.length > 1 ? queries : undefined,
+      sub: opts.sub,
+      noteType: opts.type,
+      after: opts.after,
+      before: opts.before,
     });
 
     if (opts.json) {
@@ -453,7 +441,7 @@ program
   .option('--json', 'Output as JSON')
   .action(
     async (paths: string[], opts: { snippetLength?: string; related: boolean; json?: boolean }) => {
-      await init();
+      init();
       const results = readNotes(paths, {
         snippetLength: opts.snippetLength ? parseInt(opts.snippetLength, 10) : undefined,
         related: opts.related,
@@ -498,7 +486,8 @@ program
   .option('--watch', 'Live refresh (re-prints every 2s)')
   .option('--json', 'Output as JSON')
   .action(async (opts: { recent?: boolean; watch?: boolean; json?: boolean }) => {
-    const contextLength = await init();
+    init();
+    const contextLength = await getContextLength();
     const printStatus = () => {
       const stats = getStats();
       const indexingStatus = getIndexingStatus();
@@ -576,7 +565,8 @@ program
     if (opts.force && !filePath) {
       wipeDatabaseFiles();
     }
-    const contextLength = await init({ allowWipe: true });
+    const embeddingAvailable = await initWriteMode();
+    const contextLength = await getContextLength();
 
     if (filePath) {
       const fullPath = path.join(config.vaultPath, filePath);
@@ -605,8 +595,23 @@ program
         else console.log(pc.red(`Error: ${result.errors[0]?.error ?? 'unknown'}`));
       }
     } else {
-      const header = opts.force ? 'Recreating database and indexing vault...' : 'Indexing vault...';
-      await indexVaultSync(opts.force, header);
+      // Phase 1: text indexing
+      console.error('Phase 1: Indexing text...');
+      const indexResult = await indexVaultSync(opts.force, 'Indexing vault...');
+      console.error(`Phase 1 complete: ${indexResult.indexed} indexed, ${indexResult.skipped} skipped`);
+
+      // Phase 2: embedding
+      if (embeddingAvailable) {
+        console.error('Phase 2: Embedding chunks (Ctrl+C to stop, text search already works)...');
+        const embedResult = await embedPendingChunks({
+          onProgress: (done, total) => {
+            process.stderr.write(`\rEmbedding: ${done}/${total} (${Math.round(done / total * 100)}%)`);
+          },
+        });
+        console.error(`\nPhase 2 complete: ${embedResult.embedded} embedded, ${embedResult.failed} failed`);
+      } else {
+        console.error('Phase 2: Skipped (embedding API unavailable, text search works)');
+      }
     }
   });
 
@@ -623,11 +628,11 @@ embeddingsCmd
   .description('Show embedding status (pending, failed, completed counts)')
   .option('--json', 'Output as JSON')
   .action(async (opts: { json?: boolean }) => {
-    await init();
+    init();
     const db = getDb();
     const total = (db.prepare('SELECT COUNT(*) as c FROM chunks').get() as { c: number }).c;
     const completed = (
-      db.prepare("SELECT COUNT(*) as c FROM chunks WHERE embedding_status = 'done'").get() as { c: number }
+      db.prepare("SELECT COUNT(*) as c FROM chunks WHERE embedding_status = 'ok'").get() as { c: number }
     ).c;
     const pending = (
       db.prepare("SELECT COUNT(*) as c FROM chunks WHERE embedding_status = 'pending'").get() as { c: number }
@@ -658,9 +663,8 @@ embeddingsCmd
   .option('--all', 'Retry all failed chunks (no batch limit)')
   .option('--json', 'Output as JSON')
   .action(async (opts: { all?: boolean; json?: boolean }) => {
-    await init();
-    const db = getDb();
-    const result = await retryFailedChunks(db, {
+    init();
+    const result = await retryFailedChunks(undefined, {
       limit: opts.all ? 999999 : 50,
     });
 
@@ -685,65 +689,26 @@ const modelsCmd = program
 
 modelsCmd
   .command('list')
-  .description('List registered embedding models')
+  .description('Show current embedding model')
   .option('--json', 'Output as JSON')
   .action(async (opts: { json?: boolean }) => {
-    await init();
-    const db = getDb();
-    const models = getRegisteredModels(db);
+    init();
+    const model = getStoredModel();
+    const dim = getStoredEmbeddingDim();
 
     if (opts.json) {
-      console.log(JSON.stringify(models, null, 2));
+      console.log(JSON.stringify({ model, dim }, null, 2));
     } else {
-      if (models.length === 0) {
-        console.log('No models registered yet.');
+      if (!model) {
+        console.log('No model configured yet.');
         return;
       }
-      const table = new Table({
-        head: ['NAME', 'DIM', 'VEC TABLE'],
-        style: { head: [] },
-      });
-      for (const m of models) {
-        table.push([m.name, String(m.dim), m.vec_table]);
-      }
+      const table = new Table({ style: { head: [] } });
+      table.push(
+        { Model: model },
+        { 'Embedding dim': String(dim ?? 'unknown') },
+      );
       console.log(table.toString());
-    }
-  });
-
-modelsCmd
-  .command('gc')
-  .description('Garbage-collect orphaned model vec tables')
-  .option('--json', 'Output as JSON')
-  .action(async (opts: { json?: boolean }) => {
-    await init();
-    const db = getDb();
-    const models = getRegisteredModels(db);
-    const currentModel = getStoredModel();
-    const removed: string[] = [];
-
-    for (const m of models) {
-      if (m.name !== currentModel) {
-        try {
-          db.exec(`DROP TABLE IF EXISTS "${m.vec_table}"`);
-          db.prepare('DELETE FROM embedding_models WHERE name = ?').run(m.name);
-          removed.push(m.name);
-        } catch (err) {
-          console.error(`Failed to remove model ${m.name}:`, err instanceof Error ? err.message : String(err));
-        }
-      }
-    }
-
-    if (opts.json) {
-      console.log(JSON.stringify({ removed, kept: currentModel }, null, 2));
-    } else {
-      if (removed.length === 0) {
-        console.log('No orphaned models to clean up.');
-      } else {
-        console.log(`Removed ${removed.length} orphaned model(s): ${removed.join(', ')}`);
-      }
-      if (currentModel) {
-        console.log(`Current model: ${currentModel}`);
-      }
     }
   });
 
@@ -802,7 +767,7 @@ program
   .action(async (opts: { port: string; stdio?: boolean }) => {
     if (opts.stdio) {
       // Legacy stdio serve mode (for Obsidian plugin IPC)
-      await init();
+      await initWriteMode();
       const contextLength = await getContextLength();
       startBackgroundIndexing(contextLength).catch((err) => {
         process.stderr.write(`[serve] background indexing error: ${String(err)}\n`);
