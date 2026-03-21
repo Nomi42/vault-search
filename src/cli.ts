@@ -12,6 +12,8 @@ import { config } from './core/config.js';
 import {
   applyDbConfigDefaults,
   checkModelChanged,
+  getDb,
+  getRegisteredModels,
   getStats,
   getStoredEmbeddingDim,
   getStoredModel,
@@ -20,7 +22,7 @@ import {
   saveConfigMeta,
   wipeDatabaseFiles,
 } from './core/db.js';
-import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './core/embedder.js';
+import { LOCAL_MODEL, getContextLength, getEmbeddingDim, primeEmbeddingDim, retryFailedChunks } from './core/embedder.js';
 import {
   getIndexingStatus,
   indexFile,
@@ -28,7 +30,9 @@ import {
   startBackgroundIndexing,
   startWatcher,
 } from './core/indexer.js';
+import { createApp, startServices } from './lifecycle.js';
 import { readNotes, search } from './core/searcher.js';
+import { startMcpServer } from './server.js';
 import { handleStdioLine } from './stdio-server.js';
 
 const execAsync = promisify(exec);
@@ -36,6 +40,10 @@ const execAsync = promisify(exec);
 const { version } = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf-8'),
 ) as { version: string };
+
+// ---------------------------------------------------------------------------
+// Utility helpers
+// ---------------------------------------------------------------------------
 
 /** Truncate text at a word boundary, appending '...' if cut */
 function truncateAtWord(text: string, maxLen: number): string {
@@ -69,27 +77,11 @@ async function openInObsidian(vaultPath: string, notePaths: string[]): Promise<v
   }
 }
 
-interface SearchOpts {
-  path?: string;
-  mode?: 'hybrid' | 'semantic' | 'fulltext' | 'title';
-  scope: string[];
-  limit: string;
-  threshold: string;
-  tag: string[];
-  related?: boolean;
-  depth: string;
-  direction?: 'outgoing' | 'backlinks' | 'both';
-  snippetLength?: string;
-  json?: boolean;
-  open?: boolean;
-  extended?: boolean;
-  rerank?: boolean;
-}
+// ---------------------------------------------------------------------------
+// Config discovery
+// ---------------------------------------------------------------------------
 
-interface ReindexOpts {
-  force?: boolean;
-}
-/** Walk up from cwd looking for a file/dir with the given name. Returns the containing dir or undefined. */
+/** Walk up from cwd looking for a file/dir with the given name. */
 function walkUpFind(name: string): string | undefined {
   let dir = process.cwd();
   while (true) {
@@ -101,9 +93,8 @@ function walkUpFind(name: string): string | undefined {
 }
 
 /**
- * Find .vault-search.db by walking up from dir,
- * read vault_path / api_base_url / api_model from its settings table,
- * and inject them into process.env (only if not already set).
+ * Find .vault-search.db by walking up from dir, read vault_path / api_base_url
+ * / api_model from its settings table, and inject them into process.env.
  */
 function discoverConfig(dbPathOpt?: string): void {
   let dbFile: string | undefined = dbPathOpt;
@@ -126,11 +117,10 @@ function discoverConfig(dbPathOpt?: string): void {
         process.exit(1);
       }
     }
-    return; // env vars already set — proceed normally
+    return;
   }
 
   try {
-    // Open read-only without sqlite-vec (settings table needs no vector extension)
     const db = new Database(dbFile, { readonly: true });
     const get = (key: string) =>
       (
@@ -145,13 +135,9 @@ function discoverConfig(dbPathOpt?: string): void {
     const ignorePatternsJson = get('ignore_patterns');
     db.close();
 
-    // Env vars take precedence over DB-stored values
     if (vaultPath && !process.env.VAULT_PATH) {
       process.env.VAULT_PATH = vaultPath;
     }
-    // Only restore a non-default base URL — the default 'https://api.openai.com/v1'
-    // must not be written to process.env, because modelName detection in init()
-    // treats any truthy OPENAI_BASE_URL as "remote API configured" and skips local model.
     if (apiBaseUrl && apiBaseUrl !== 'https://api.openai.com/v1' && !process.env.OPENAI_BASE_URL) {
       process.env.OPENAI_BASE_URL = apiBaseUrl;
     }
@@ -167,7 +153,6 @@ function discoverConfig(dbPathOpt?: string): void {
       }
     }
 
-    // Fallback: infer vault path from DB location if not stored in settings
     if (!process.env.VAULT_PATH) {
       process.env.VAULT_PATH = path.dirname(dbFile);
     }
@@ -176,26 +161,25 @@ function discoverConfig(dbPathOpt?: string): void {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Init helper (used by CLI commands that need the old-style DB init)
+// ---------------------------------------------------------------------------
+
 async function init({ allowWipe = false }: { allowWipe?: boolean } = {}) {
   openDb();
   applyDbConfigDefaults();
 
-  // Persist config metadata so the DB is self-describing (mirrors server.ts)
   saveConfigMeta({
     vaultPath: config.vaultPath,
     apiBaseUrl: config.apiBaseUrl,
     apiModel: config.apiModel,
   });
 
-  // Check if model changed — only wipe during reindex, not during serve/search/status.
-  // Wiping on serve/search would destroy the index whenever env vars are missing (e.g.
-  // when Obsidian launches without shell env vars like OPENAI_BASE_URL).
   const modelName =
     config.apiKey || process.env.OPENAI_BASE_URL ? config.apiModel : `local:${LOCAL_MODEL}`;
   if (allowWipe) {
     checkModelChanged(modelName);
   } else {
-    // Read-only path: warn if model differs but do not wipe
     const stored = getStoredModel();
     if (stored && stored !== modelName) {
       process.stderr.write(
@@ -204,10 +188,6 @@ async function init({ allowWipe = false }: { allowWipe?: boolean } = {}) {
     }
   }
 
-  // Read stored dim from DB first — avoids an API round-trip when the vault was
-  // already indexed.  This is the common case and ensures that fulltext / title
-  // searches (which never need the embedding API) keep working when offline.
-  // Only fall back to getEmbeddingDim() on a fresh install where no dim is stored yet.
   const storedDim = getStoredEmbeddingDim();
   const [contextLength, apiDim] = await Promise.all([
     getContextLength(),
@@ -224,13 +204,15 @@ async function init({ allowWipe = false }: { allowWipe?: boolean } = {}) {
   ]);
   const embeddingDim = storedDim ?? apiDim;
   if (embeddingDim !== null) {
-    // Seed in-memory dim cache so the zero-vector fallback in the indexer works
-    // even if getEmbeddingDim() was never called this session.
     primeEmbeddingDim(embeddingDim);
     initVecTable(embeddingDim);
   }
   return contextLength;
 }
+
+// ---------------------------------------------------------------------------
+// Output formatting
+// ---------------------------------------------------------------------------
 
 /** Color-code a score value based on relevance thresholds. */
 function colorScore(score: number): string {
@@ -248,7 +230,7 @@ function formatMeta(r: { tags: string[]; aliases: string[] }): string {
 
 /** Build and print the related-mode depth table. */
 function printRelatedTable(
-  results: Awaited<ReturnType<typeof import('./core/searcher.js').search>>,
+  results: Awaited<ReturnType<typeof search>>,
   extended: boolean,
 ): void {
   const table = extended
@@ -281,7 +263,7 @@ function printRelatedTable(
 
 /** Build and print the normal search results table. */
 function printSearchTable(
-  results: Awaited<ReturnType<typeof import('./core/searcher.js').search>>,
+  results: Awaited<ReturnType<typeof search>>,
   extended: boolean,
 ): void {
   const hasSnippets = results.some((r) => (r.snippet ?? '').trim().length > 0);
@@ -329,8 +311,29 @@ function printSearchTable(
   console.log(table.toString());
 }
 
+// ---------------------------------------------------------------------------
+// CLI program
+// ---------------------------------------------------------------------------
+
+interface SearchOpts {
+  path?: string;
+  mode?: 'hybrid' | 'semantic' | 'fulltext' | 'title';
+  scope: string[];
+  limit: string;
+  threshold: string;
+  tag: string[];
+  related?: boolean;
+  depth: string;
+  direction?: 'outgoing' | 'backlinks' | 'both';
+  snippetLength?: string;
+  json?: boolean;
+  open?: boolean;
+  extended?: boolean;
+  rerank?: boolean;
+}
+
 const program = new Command()
-  .name('obsidian-hybrid-search')
+  .name('vault-search')
   .description('Hybrid search for your Obsidian vault')
   .version(version)
   .option(
@@ -342,6 +345,10 @@ program.hook('preAction', async (thisCommand) => {
   const opts = thisCommand.opts();
   discoverConfig(opts.db as string | undefined);
 });
+
+// ---------------------------------------------------------------------------
+// search (default command)
+// ---------------------------------------------------------------------------
 
 program
   .command('search [queries...]', { isDefault: true })
@@ -420,10 +427,7 @@ program
     if (opts.related) {
       printRelatedTable(results, opts.extended ?? false);
       if (opts.open) {
-        await openInObsidian(
-          config.vaultPath,
-          results.map((r) => r.path),
-        );
+        await openInObsidian(config.vaultPath, results.map((r) => r.path));
       }
       return;
     }
@@ -431,90 +435,13 @@ program
     printSearchTable(results, opts.extended ?? false);
 
     if (opts.open) {
-      await openInObsidian(
-        config.vaultPath,
-        results.map((r) => r.path),
-      );
+      await openInObsidian(config.vaultPath, results.map((r) => r.path));
     }
   });
 
-program
-  .command('reindex [path]')
-  .description('Reindex the vault or a specific file')
-  .option('--force', 'Force reindex even if unchanged')
-  .action(async (filePath: string | undefined, opts: ReindexOpts) => {
-    // On a fresh install (no DB yet), always do a full reindex
-    if (!filePath && !existsSync(config.dbPath)) {
-      opts.force = true;
-    }
-    if (opts.force && !filePath) {
-      wipeDatabaseFiles();
-    }
-    const contextLength = await init({ allowWipe: true });
-
-    if (filePath) {
-      const fullPath = path.join(config.vaultPath, filePath);
-      const status = await indexFile(fullPath, contextLength, opts.force);
-      console.log(
-        JSON.stringify(
-          status === 'indexed'
-            ? { indexed: 1, skipped: 0, errors: [] }
-            : status === 'skipped'
-              ? { indexed: 0, skipped: 1, errors: [] }
-              : {
-                  indexed: 0,
-                  skipped: 0,
-                  errors: [
-                    {
-                      path: filePath,
-                      error: typeof status === 'object' ? status.error : 'indexing failed',
-                    },
-                  ],
-                },
-          null,
-          2,
-        ),
-      );
-    } else {
-      const header = opts.force ? 'Recreating database and indexing vault...' : 'Indexing vault...';
-      await indexVaultSync(opts.force, header);
-    }
-  });
-
-program
-  .command('status')
-  .description('Show indexing status and configuration')
-  .option('--recent', 'Include recent activity log')
-  .action(async (opts: { recent?: boolean }) => {
-    const contextLength = await init();
-    const stats = getStats();
-    const indexingStatus = getIndexingStatus();
-    const output: Record<string, unknown> = {
-      vault: config.vaultPath,
-      total: stats.total,
-      indexed: stats.indexed,
-      pending: stats.pending + indexingStatus.queued,
-      chunks: stats.chunks,
-      links: stats.links,
-      last_indexed: stats.lastIndexed,
-      db_size_mb:
-        stats.dbSizeBytes !== null ? Math.round((stats.dbSizeBytes / 1024 / 1024) * 10) / 10 : null,
-      model: stats.embeddingModel,
-      embedding_dim: stats.embeddingDim,
-      context_length: contextLength,
-      version,
-      ignore_patterns: config.ignorePatterns,
-    };
-    if (opts.recent) {
-      output.recent_activity = stats.recentActivity;
-    }
-    console.log(JSON.stringify(output, null, 2));
-    if (stats.failedChunks > 0) {
-      console.warn(
-        `⚠️  ${stats.failedChunks} chunk(s) have no embeddings (text search still works)`,
-      );
-    }
-  });
+// ---------------------------------------------------------------------------
+// read
+// ---------------------------------------------------------------------------
 
 program
   .command('read <paths...>')
@@ -558,34 +485,354 @@ program
     },
   );
 
+// ---------------------------------------------------------------------------
+// status
+// ---------------------------------------------------------------------------
+
+program
+  .command('status')
+  .description('Show indexing status and configuration')
+  .option('--recent', 'Include recent activity log')
+  .option('--watch', 'Live refresh (re-prints every 2s)')
+  .option('--json', 'Output as JSON')
+  .action(async (opts: { recent?: boolean; watch?: boolean; json?: boolean }) => {
+    const contextLength = await init();
+    const printStatus = () => {
+      const stats = getStats();
+      const indexingStatus = getIndexingStatus();
+      const output: Record<string, unknown> = {
+        vault: config.vaultPath,
+        total: stats.total,
+        indexed: stats.indexed,
+        pending: stats.pending + indexingStatus.queued,
+        chunks: stats.chunks,
+        links: stats.links,
+        last_indexed: stats.lastIndexed,
+        db_size_mb:
+          stats.dbSizeBytes !== null ? Math.round((stats.dbSizeBytes / 1024 / 1024) * 10) / 10 : null,
+        model: stats.embeddingModel,
+        embedding_dim: stats.embeddingDim,
+        context_length: contextLength,
+        version,
+        ignore_patterns: config.ignorePatterns,
+      };
+      if (opts.recent) {
+        output.recent_activity = stats.recentActivity;
+      }
+
+      if (opts.json) {
+        console.log(JSON.stringify(output, null, 2));
+      } else {
+        const table = new Table({ style: { head: [] } });
+        table.push(
+          { Vault: String(output.vault) },
+          { 'Total notes': String(output.total) },
+          { Indexed: String(output.indexed) },
+          { Pending: String(output.pending) },
+          { Chunks: String(output.chunks) },
+          { Links: String(output.links) },
+          { 'Last indexed': String(output.last_indexed ?? 'never') },
+          { 'DB size': output.db_size_mb !== null ? `${output.db_size_mb} MB` : 'n/a' },
+          { Model: String(output.model ?? 'none') },
+          { 'Embedding dim': String(output.embedding_dim ?? 'n/a') },
+          { 'Context length': String(output.context_length) },
+          { Version: String(output.version) },
+        );
+        console.log(table.toString());
+        if (stats.failedChunks > 0) {
+          console.warn(
+            `Warning: ${stats.failedChunks} chunk(s) have no embeddings (text search still works)`,
+          );
+        }
+      }
+    };
+
+    printStatus();
+
+    if (opts.watch) {
+      setInterval(() => {
+        process.stdout.write('\x1B[2J\x1B[H'); // clear screen
+        printStatus();
+      }, 2000);
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// reindex
+// ---------------------------------------------------------------------------
+
+program
+  .command('reindex [path]')
+  .description('Reindex the vault or a specific file')
+  .option('--force', 'Force full rebuild (wipe and re-create database)')
+  .option('--json', 'Output as JSON')
+  .action(async (filePath: string | undefined, opts: { force?: boolean; json?: boolean }) => {
+    // On a fresh install (no DB yet), always do a full reindex
+    if (!filePath && !existsSync(config.dbPath)) {
+      opts.force = true;
+    }
+    if (opts.force && !filePath) {
+      wipeDatabaseFiles();
+    }
+    const contextLength = await init({ allowWipe: true });
+
+    if (filePath) {
+      const fullPath = path.join(config.vaultPath, filePath);
+      const status = await indexFile(fullPath, contextLength, opts.force);
+      const result =
+        status === 'indexed'
+          ? { indexed: 1, skipped: 0, errors: [] }
+          : status === 'skipped'
+            ? { indexed: 0, skipped: 1, errors: [] }
+            : {
+                indexed: 0,
+                skipped: 0,
+                errors: [
+                  {
+                    path: filePath,
+                    error: typeof status === 'object' ? status.error : 'indexing failed',
+                  },
+                ],
+              };
+
+      if (opts.json) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        if (result.indexed > 0) console.log(pc.green(`Indexed: ${filePath}`));
+        else if (result.skipped > 0) console.log(pc.yellow(`Skipped (unchanged): ${filePath}`));
+        else console.log(pc.red(`Error: ${result.errors[0]?.error ?? 'unknown'}`));
+      }
+    } else {
+      const header = opts.force ? 'Recreating database and indexing vault...' : 'Indexing vault...';
+      await indexVaultSync(opts.force, header);
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// embeddings (subcommand group)
+// ---------------------------------------------------------------------------
+
+const embeddingsCmd = program
+  .command('embeddings')
+  .description('Manage embedding vectors');
+
+embeddingsCmd
+  .command('status')
+  .description('Show embedding status (pending, failed, completed counts)')
+  .option('--json', 'Output as JSON')
+  .action(async (opts: { json?: boolean }) => {
+    await init();
+    const db = getDb();
+    const total = (db.prepare('SELECT COUNT(*) as c FROM chunks').get() as { c: number }).c;
+    const completed = (
+      db.prepare("SELECT COUNT(*) as c FROM chunks WHERE embedding_status = 'done'").get() as { c: number }
+    ).c;
+    const pending = (
+      db.prepare("SELECT COUNT(*) as c FROM chunks WHERE embedding_status = 'pending'").get() as { c: number }
+    ).c;
+    const failed = (
+      db.prepare("SELECT COUNT(*) as c FROM chunks WHERE embedding_status = 'failed'").get() as { c: number }
+    ).c;
+
+    const result = { total, completed, pending, failed };
+
+    if (opts.json) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      const table = new Table({ style: { head: [] } });
+      table.push(
+        { 'Total chunks': String(total) },
+        { Completed: pc.green(String(completed)) },
+        { Pending: pending > 0 ? pc.yellow(String(pending)) : String(pending) },
+        { Failed: failed > 0 ? pc.red(String(failed)) : String(failed) },
+      );
+      console.log(table.toString());
+    }
+  });
+
+embeddingsCmd
+  .command('retry')
+  .description('Retry failed embedding chunks')
+  .option('--all', 'Retry all failed chunks (no batch limit)')
+  .option('--json', 'Output as JSON')
+  .action(async (opts: { all?: boolean; json?: boolean }) => {
+    await init();
+    const db = getDb();
+    const result = await retryFailedChunks(db, {
+      limit: opts.all ? 999999 : 50,
+    });
+
+    if (opts.json) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log(
+        `Retry complete: ${pc.green(String(result.succeeded))} succeeded, ` +
+          `${result.failed > 0 ? pc.red(String(result.failed)) : String(result.failed)} failed, ` +
+          `${result.remaining} remaining`,
+      );
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// models (subcommand group)
+// ---------------------------------------------------------------------------
+
+const modelsCmd = program
+  .command('models')
+  .description('Manage embedding models');
+
+modelsCmd
+  .command('list')
+  .description('List registered embedding models')
+  .option('--json', 'Output as JSON')
+  .action(async (opts: { json?: boolean }) => {
+    await init();
+    const db = getDb();
+    const models = getRegisteredModels(db);
+
+    if (opts.json) {
+      console.log(JSON.stringify(models, null, 2));
+    } else {
+      if (models.length === 0) {
+        console.log('No models registered yet.');
+        return;
+      }
+      const table = new Table({
+        head: ['NAME', 'DIM', 'VEC TABLE'],
+        style: { head: [] },
+      });
+      for (const m of models) {
+        table.push([m.name, String(m.dim), m.vec_table]);
+      }
+      console.log(table.toString());
+    }
+  });
+
+modelsCmd
+  .command('gc')
+  .description('Garbage-collect orphaned model vec tables')
+  .option('--json', 'Output as JSON')
+  .action(async (opts: { json?: boolean }) => {
+    await init();
+    const db = getDb();
+    const models = getRegisteredModels(db);
+    const currentModel = getStoredModel();
+    const removed: string[] = [];
+
+    for (const m of models) {
+      if (m.name !== currentModel) {
+        try {
+          db.exec(`DROP TABLE IF EXISTS "${m.vec_table}"`);
+          db.prepare('DELETE FROM embedding_models WHERE name = ?').run(m.name);
+          removed.push(m.name);
+        } catch (err) {
+          console.error(`Failed to remove model ${m.name}:`, err instanceof Error ? err.message : String(err));
+        }
+      }
+    }
+
+    if (opts.json) {
+      console.log(JSON.stringify({ removed, kept: currentModel }, null, 2));
+    } else {
+      if (removed.length === 0) {
+        console.log('No orphaned models to clean up.');
+      } else {
+        console.log(`Removed ${removed.length} orphaned model(s): ${removed.join(', ')}`);
+      }
+      if (currentModel) {
+        console.log(`Current model: ${currentModel}`);
+      }
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// config
+// ---------------------------------------------------------------------------
+
+program
+  .command('config')
+  .description('Print effective configuration')
+  .option('--json', 'Output as JSON')
+  .action((opts: { json?: boolean }) => {
+    // Don't need full init — just discover config and print
+    const effectiveConfig: Record<string, unknown> = {
+      vaultPath: config.vaultPath,
+      dbPath: config.dbPath,
+      apiBaseUrl: config.apiBaseUrl,
+      apiModel: config.apiModel,
+      apiKey: config.apiKey ? '***' : undefined,
+      embeddingRpm: config.embeddingRpm,
+      embeddingRetryInterval: config.embeddingRetryInterval,
+      chunkingMode: config.chunkingMode,
+      chunkWholeDocThreshold: config.chunkWholeDocThreshold,
+      chunkFrontmatterFields: config.chunkFrontmatterFields,
+      ignorePatterns: config.ignorePatterns,
+      rerankerModel: config.rerankerModel,
+      chunkContextFallback: config.chunkContextFallback,
+      chunkOverlap: config.chunkOverlap,
+      chunkMinLength: config.chunkMinLength,
+      batchSize: config.batchSize,
+      debounce: config.debounce,
+    };
+
+    if (opts.json) {
+      console.log(JSON.stringify(effectiveConfig, null, 2));
+    } else {
+      const table = new Table({ style: { head: [] } });
+      for (const [key, value] of Object.entries(effectiveConfig)) {
+        if (value === undefined) continue;
+        const display = Array.isArray(value) ? value.join(', ') : String(value);
+        table.push({ [key]: display });
+      }
+      console.log(table.toString());
+    }
+  });
+
+// ---------------------------------------------------------------------------
+// serve (HTTP mode — MCP server with SSE transport + health/status endpoints)
+// ---------------------------------------------------------------------------
+
 program
   .command('serve')
-  .description('Start a persistent search server')
-  .option('--stdio', 'Use JSON-over-stdin/stdout transport (LSP-style, for Obsidian plugin IPC)')
-  .action(async (opts: { stdio?: boolean }) => {
-    if (!opts.stdio) {
-      console.error('Error: specify a transport. Available: --stdio');
-      process.exit(1);
+  .description('Start MCP server with HTTP/SSE transport')
+  .option('--port <n>', 'HTTP port', '11236')
+  .option('--stdio', 'Use JSON-over-stdin/stdout transport (legacy, prefer "mcp" command)')
+  .action(async (opts: { port: string; stdio?: boolean }) => {
+    if (opts.stdio) {
+      // Legacy stdio serve mode (for Obsidian plugin IPC)
+      await init();
+      const contextLength = await getContextLength();
+      startBackgroundIndexing(contextLength).catch((err) => {
+        process.stderr.write(`[serve] background indexing error: ${String(err)}\n`);
+      });
+      startWatcher(contextLength);
+      process.stdout.write(JSON.stringify({ ready: true }) + '\n');
+
+      const { createInterface } = await import('node:readline');
+      const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
+      for await (const line of rl) {
+        await handleStdioLine(line, search, (s) => process.stdout.write(s + '\n'));
+      }
+      return;
     }
 
-    await init();
-
-    const contextLength = await getContextLength();
-    startBackgroundIndexing(contextLength).catch((err) => {
-      process.stderr.write(`[serve] background indexing error: ${String(err)}\n`);
-    });
-    startWatcher(contextLength);
-
-    process.stdout.write(JSON.stringify({ ready: true }) + '\n');
-
-    const { createInterface } = await import('node:readline');
-    const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
-
-    for await (const line of rl) {
-      await handleStdioLine(line, search, (s) => process.stdout.write(s + '\n'));
-    }
-    // stdin closed — let Node.js exit naturally to avoid native module teardown crashes
+    await startMcpServer('http', parseInt(opts.port));
   });
+
+// ---------------------------------------------------------------------------
+// mcp (stdio mode — standard MCP transport for Claude Desktop, Cursor, etc.)
+// ---------------------------------------------------------------------------
+
+program
+  .command('mcp')
+  .description('Start MCP server with stdio transport (for Claude Desktop, Cursor, etc.)')
+  .action(async () => {
+    await startMcpServer('stdio');
+  });
+
+// ---------------------------------------------------------------------------
+// Parse
+// ---------------------------------------------------------------------------
 
 program.parseAsync(process.argv).catch((err) => {
   console.error('Error:', err instanceof Error ? err.message : String(err));
