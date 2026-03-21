@@ -126,15 +126,49 @@ export function slidingWindow(
   return chunks.length > 0 ? chunks : [{ text: text.trim(), headingChain }];
 }
 
-export function chunkNote(content: string, contextLength: number): Chunk[] {
-  if (estimateTokens(content) <= contextLength) {
-    return [{ text: content.trim(), headingChain: [] }];
+export function countHeadings(content: string): number {
+  let count = 0;
+  let insideCodeFence = false;
+  for (const line of content.split('\n')) {
+    if (/^(`{3,}|~{3,})/.test(line)) {
+      insideCodeFence = !insideCodeFence;
+      continue;
+    }
+    if (!insideCodeFence && /^#{1,6}\s+/.test(line)) {
+      count++;
+    }
   }
+  return count;
+}
 
+export function buildFrontmatterPrefix(frontmatter: Record<string, unknown>): string {
+  const fields = config.chunkFrontmatterFields;
+  const parts = fields
+    .filter(f => frontmatter[f] != null)
+    .map(f => {
+      const val = Array.isArray(frontmatter[f]) ? (frontmatter[f] as unknown[]).join(', ') : frontmatter[f];
+      return `${f}: ${val}`;
+    });
+  return parts.length > 0 ? parts.join(' | ') + '\n\n' : '';
+}
+
+function wholeDocChunk(content: string, frontmatter: Record<string, unknown>): Chunk {
+  const prefix = buildFrontmatterPrefix(frontmatter);
+  return { text: (prefix + content).trim(), headingChain: [] };
+}
+
+function headingBasedChunks(content: string, contextLength: number, frontmatter: Record<string, unknown>): Chunk[] {
   const sections = splitBySections(content);
 
   if (sections.length <= 1) {
-    return slidingWindow(content, contextLength, config.chunkOverlap, []);
+    const chunks = slidingWindow(content, contextLength, config.chunkOverlap, []);
+    if (chunks.length > 0) {
+      const prefix = buildFrontmatterPrefix(frontmatter);
+      if (prefix) {
+        chunks[0] = { ...chunks[0]!, text: (prefix + chunks[0]!.text).trim(), headingChain: chunks[0]!.headingChain };
+      }
+    }
+    return chunks;
   }
 
   const chunks: Chunk[] = [];
@@ -149,7 +183,35 @@ export function chunkNote(content: string, contextLength: number): Chunk[] {
     }
   }
 
-  return chunks.length > 0
+  const result = chunks.length > 0
     ? chunks
     : slidingWindow(content, contextLength, config.chunkOverlap, []);
+
+  // Inject frontmatter prefix into first chunk only
+  if (result.length > 0) {
+    const prefix = buildFrontmatterPrefix(frontmatter);
+    if (prefix) {
+      result[0] = { ...result[0]!, text: (prefix + result[0]!.text).trim(), headingChain: result[0]!.headingChain };
+    }
+  }
+
+  return result;
+}
+
+function slidingWindowChunks(content: string, contextLength: number): Chunk[] {
+  return slidingWindow(content, contextLength, config.chunkOverlap, []);
+}
+
+export function chunkNote(content: string, contextLength: number, frontmatter: Record<string, unknown> = {}): Chunk[] {
+  const mode = config.chunkingMode;
+  const tokens = estimateTokens(content);
+  const headings = countHeadings(content);
+
+  if (mode === 'whole-doc' || (mode === 'auto' && tokens < config.chunkWholeDocThreshold && headings < 3)) {
+    return [wholeDocChunk(content, frontmatter)];
+  }
+  if (mode === 'heading' || (mode === 'auto' && headings >= 3)) {
+    return headingBasedChunks(content, contextLength, frontmatter);
+  }
+  return slidingWindowChunks(content, contextLength);
 }

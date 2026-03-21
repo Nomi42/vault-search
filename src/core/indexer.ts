@@ -96,7 +96,7 @@ export async function indexFile(
     const aliases = parseAliasField(frontmatter.aliases as unknown);
 
     const ctxLen = contextLength ?? (await getContextLength());
-    const chunks = chunkNote(content, ctxLen).filter((c) => c.text.trim().length > 0);
+    const chunks = chunkNote(content, ctxLen, frontmatter).filter((c) => c.text.trim().length > 0);
 
     if (chunks.length === 0) {
       return 'skipped';
