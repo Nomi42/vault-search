@@ -27,8 +27,7 @@ function runMigrations(db: DB): void {
       chunk_index      INTEGER NOT NULL,
       text             TEXT NOT NULL,
       heading_path     TEXT,
-      embedding_status TEXT NOT NULL DEFAULT 'pending',
-      embedding_model  TEXT
+      embedding_status TEXT NOT NULL DEFAULT 'pending'
     );
 
     CREATE TABLE IF NOT EXISTS links (
@@ -49,12 +48,6 @@ function runMigrations(db: DB): void {
       timestamp TEXT NOT NULL
     );
 
-    CREATE TABLE IF NOT EXISTS embedding_models (
-      name TEXT PRIMARY KEY,
-      dim INTEGER NOT NULL,
-      vec_table TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
   `);
 
   // Ensure db_version counter exists (cross-process cache invalidation)
@@ -73,9 +66,16 @@ function runMigrations(db: DB): void {
   if (!chunkCols.some((c) => c.name === 'embedding_status')) {
     db.exec("ALTER TABLE chunks ADD COLUMN embedding_status TEXT NOT NULL DEFAULT 'pending'");
   }
-  if (!chunkCols.some((c) => c.name === 'embedding_model')) {
-    db.exec('ALTER TABLE chunks ADD COLUMN embedding_model TEXT');
-  }
+
+  try {
+    db.exec("ALTER TABLE notes ADD COLUMN sub TEXT");
+  } catch { /* already exists */ }
+  try {
+    db.exec("ALTER TABLE notes ADD COLUMN note_type TEXT");
+  } catch { /* already exists */ }
+  try {
+    db.exec("ALTER TABLE notes ADD COLUMN created_date TEXT");
+  } catch { /* already exists */ }
 
   // FTS schema v3: unicode61 tokenchars '+#' so C++/C# are full tokens.
   // Drop and recreate whenever the stored version doesn't match — the FTS
@@ -153,18 +153,15 @@ function logEvent(action: 'added' | 'updated' | 'deleted', notePath: string): vo
 }
 
 function cleanupNfcPaths(db: DB): void {
-  const models = getRegisteredModels(db);
   const nfcNotes = db.prepare('SELECT id, path FROM notes').all() as { id: number; path: string }[];
   for (const note of nfcNotes) {
     if (note.path !== note.path.normalize('NFD')) {
-      if (models.length > 0) {
+      if (hasVecTable()) {
         const chunkIds = db.prepare('SELECT id FROM chunks WHERE note_id = ?').all(note.id) as {
           id: number;
         }[];
         for (const { id } of chunkIds) {
-          for (const model of models) {
-            try { db.prepare(`DELETE FROM ${model.vec_table} WHERE chunk_id = ?`).run(id); } catch { /* */ }
-          }
+          db.prepare('DELETE FROM vec_chunks WHERE chunk_id = ?').run(id);
         }
       }
       db.prepare('DELETE FROM links WHERE from_path = ?').run(note.path);
@@ -278,25 +275,17 @@ export function hasVecTable(): boolean {
     .get();
 }
 
-export function registerModel(db: DB, name: string, dim: number): string {
-  const vecTable = `vec_${name.replace(/[^a-zA-Z0-9]/g, '_')}`;
-  db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS ${vecTable} USING vec0(
-    chunk_id INTEGER PRIMARY KEY, embedding float[${dim}]
-  )`);
-  db.prepare(
-    'INSERT OR IGNORE INTO embedding_models (name, dim, vec_table) VALUES (?, ?, ?)',
-  ).run(name, dim, vecTable);
-  return vecTable;
+/** @deprecated — v2 uses single vec_chunks table. Kept for caller compatibility until Task 12. */
+export function registerModel(_db: DB, _name: string, _dim: number): string {
+  return 'vec_chunks';
 }
 
-export function getRegisteredModels(
-  db: DB,
-): Array<{ name: string; dim: number; vec_table: string }> {
-  return db.prepare('SELECT name, dim, vec_table FROM embedding_models').all() as Array<{
-    name: string;
-    dim: number;
-    vec_table: string;
-  }>;
+/** @deprecated — v2 uses single vec_chunks table. Kept for caller compatibility until Task 12. */
+export function getRegisteredModels(_db: DB): Array<{name: string, dim: number, vec_table: string}> {
+  const model = getStoredModel();
+  const dim = getStoredEmbeddingDim();
+  if (!model || !dim) return [];
+  return [{ name: model, dim, vec_table: 'vec_chunks' }];
 }
 
 interface NoteMeta {
@@ -347,14 +336,13 @@ export function upsertNote(note: {
     | undefined;
 
   if (existing) {
-    // Delete existing chunk vectors from all model vec tables before cascade-deleting chunks
+    // Delete existing chunk vectors before cascade-deleting chunks
     const chunkIds = db.prepare('SELECT id FROM chunks WHERE note_id = ?').all(existing.id) as {
       id: number;
     }[];
-    const models = getRegisteredModels(db);
-    for (const { id } of chunkIds) {
-      for (const model of models) {
-        try { db.prepare(`DELETE FROM ${model.vec_table} WHERE chunk_id = ?`).run(id); } catch { /* table may not exist */ }
+    if (hasVecTable()) {
+      for (const { id } of chunkIds) {
+        db.prepare('DELETE FROM vec_chunks WHERE chunk_id = ?').run(id);
       }
     }
 
@@ -412,23 +400,18 @@ function insertChunks(
   chunks: { text: string; headingPath?: string | null; embedding: Float32Array | null }[],
 ): void {
   const insertChunk = db.prepare(
-    'INSERT INTO chunks (note_id, chunk_index, text, heading_path, embedding_status, embedding_model) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO chunks (note_id, chunk_index, text, heading_path, embedding_status) VALUES (?, ?, ?, ?, ?)',
   );
-
-  // Find the active model's vec table (if any)
-  const models = getRegisteredModels(db);
-  const activeModel = models.length > 0 ? models[models.length - 1]! : null;
-  const insertVec = activeModel
-    ? db.prepare(`INSERT INTO ${activeModel.vec_table} (chunk_id, embedding) VALUES (?, ?)`)
+  const hasVec = hasVecTable();
+  const insertVec = hasVec
+    ? db.prepare('INSERT INTO vec_chunks (chunk_id, embedding) VALUES (?, ?)')
     : null;
 
   for (let i = 0; i < chunks.length; i++) {
     const { text, headingPath, embedding } = chunks[i]!;
     const status = embedding !== null ? 'ok' : 'pending';
-    const modelName = embedding !== null && activeModel ? activeModel.name : null;
-    const result = insertChunk.run(noteId, i, text, headingPath ?? null, status, modelName);
+    const result = insertChunk.run(noteId, i, text, headingPath ?? null, status);
     if (embedding !== null && insertVec) {
-      // sqlite-vec vec0 requires INTEGER (BigInt), not REAL (JS number)
       const chunkId = BigInt(result.lastInsertRowid);
       insertVec.run(chunkId, embedding);
     }
@@ -450,10 +433,9 @@ export function deleteNote(notePath: string, keepLinks = false): void {
   const chunkIds = db.prepare('SELECT id FROM chunks WHERE note_id = ?').all(note.id) as {
     id: number;
   }[];
-  const models = getRegisteredModels(db);
-  for (const { id } of chunkIds) {
-    for (const model of models) {
-      try { db.prepare(`DELETE FROM ${model.vec_table} WHERE chunk_id = ?`).run(id); } catch { /* table may not exist */ }
+  if (hasVecTable()) {
+    for (const { id } of chunkIds) {
+      db.prepare('DELETE FROM vec_chunks WHERE chunk_id = ?').run(id);
     }
   }
   db.prepare('DELETE FROM chunks WHERE note_id = ?').run(note.id);
@@ -540,6 +522,8 @@ export function getStats(): {
   indexed: number;
   pending: number;
   chunks: number;
+  embedded: number;
+  pendingChunks: number;
   failedChunks: number;
   links: number;
   lastIndexed: string | null;
@@ -554,6 +538,8 @@ export function getStats(): {
     db.prepare('SELECT COUNT(DISTINCT note_id) as c FROM chunks').get() as { c: number }
   ).c;
   const chunks = (db.prepare('SELECT COUNT(*) as c FROM chunks').get() as { c: number }).c;
+  const embedded = (db.prepare("SELECT COUNT(*) as n FROM chunks WHERE embedding_status = 'ok'").get() as { n: number }).n;
+  const pendingChunks = (db.prepare("SELECT COUNT(*) as n FROM chunks WHERE embedding_status = 'pending'").get() as { n: number }).n;
   const failedChunks = (
     db.prepare("SELECT COUNT(*) as c FROM chunks WHERE embedding_status = 'failed'").get() as {
       c: number;
@@ -594,6 +580,8 @@ export function getStats(): {
     indexed,
     pending: total - indexed,
     chunks,
+    embedded,
+    pendingChunks,
     failedChunks,
     links,
     lastIndexed,
@@ -728,4 +716,71 @@ export function checkModelChanged(model: string): boolean {
     .prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('embedding_model', ?)")
     .run(model);
   return true;
+}
+
+export function getCandidateNoteIds(db: DB, filters: {
+  sub?: string;
+  noteType?: string;
+  tag?: string | string[];
+  after?: string;
+  before?: string;
+  scope?: string | string[];
+}): Set<number> | null {
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  if (!filters.sub && !filters.noteType && !filters.tag && !filters.after && !filters.before && !filters.scope) {
+    return null; // no filters → search all
+  }
+
+  if (filters.sub) {
+    conditions.push('sub = ?');
+    params.push(filters.sub);
+  }
+  if (filters.noteType) {
+    conditions.push('note_type = ?');
+    params.push(filters.noteType);
+  }
+  if (filters.after) {
+    // Include notes with null created_date (spec: null-inclusive)
+    conditions.push('(created_date >= ? OR created_date IS NULL)');
+    params.push(filters.after);
+  }
+  if (filters.before) {
+    conditions.push('(created_date <= ? OR created_date IS NULL)');
+    params.push(filters.before);
+  }
+  if (filters.scope) {
+    const scopes = Array.isArray(filters.scope) ? filters.scope : [filters.scope];
+    const includes = scopes.filter(s => !s.startsWith('-'));
+    const excludes = scopes.filter(s => s.startsWith('-')).map(s => s.slice(1));
+    if (includes.length > 0) {
+      conditions.push(`(${includes.map(() => 'path LIKE ?').join(' OR ')})`);
+      params.push(...includes.map(s => s + '%'));
+    }
+    for (const ex of excludes) {
+      conditions.push('path NOT LIKE ?');
+      params.push(ex + '%');
+    }
+  }
+  if (filters.tag) {
+    // Tags stored as JSON array in notes.tags column
+    const tags = Array.isArray(filters.tag) ? filters.tag : [filters.tag];
+    const includes = tags.filter(t => !t.startsWith('-'));
+    const excludes = tags.filter(t => t.startsWith('-')).map(t => t.slice(1));
+    for (const inc of includes) {
+      conditions.push("tags LIKE ?");
+      params.push(`%${inc}%`);
+    }
+    for (const ex of excludes) {
+      conditions.push("tags NOT LIKE ?");
+      params.push(`%${ex}%`);
+    }
+  }
+
+  if (conditions.length === 0) return null;
+
+  const sql = `SELECT id FROM notes WHERE ${conditions.join(' AND ')}`;
+  const rows = db.prepare(sql).all(...params) as { id: number }[];
+  return new Set(rows.map(r => r.id));
 }
