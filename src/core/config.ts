@@ -1,17 +1,19 @@
 import path from 'node:path';
 
 export const config = {
+  // Vault
   get vaultPath(): string {
-    const v = process.env.OBSIDIAN_VAULT_PATH;
-    if (!v) throw new Error('OBSIDIAN_VAULT_PATH environment variable is required');
+    const v = process.env.VAULT_PATH;
+    if (!v) throw new Error('VAULT_PATH environment variable is required');
     return v;
   },
-  get ignorePatterns(): string[] {
-    return (process.env.OBSIDIAN_IGNORE_PATTERNS ?? '.obsidian/**,templates/**,*.canvas')
-      .split(',')
-      .map((p) => p.trim())
-      .filter(Boolean);
+
+  // Database — separate from vault
+  get dbPath(): string {
+    return process.env.DB_PATH ?? path.join(this.vaultPath, '.vault-search.db');
   },
+
+  // Embedding API
   get apiKey(): string | undefined {
     return process.env.OPENAI_API_KEY;
   },
@@ -21,19 +23,43 @@ export const config = {
   get apiModel(): string {
     return process.env.OPENAI_EMBEDDING_MODEL ?? 'text-embedding-3-small';
   },
+
+  // Rate limiting
+  get embeddingRpm(): number {
+    return parseInt(process.env.EMBEDDING_RPM ?? '60', 10);
+  },
+  get embeddingRetryInterval(): number {
+    return parseInt(process.env.EMBEDDING_RETRY_INTERVAL ?? '30', 10);
+  },
+
+  // Chunking
+  get chunkingMode(): 'auto' | 'whole-doc' | 'heading' | 'sliding' {
+    return (process.env.CHUNKING_MODE as any) ?? 'auto';
+  },
+  get chunkWholeDocThreshold(): number {
+    return parseInt(process.env.CHUNK_WHOLE_DOC_THRESHOLD ?? '800', 10);
+  },
+  get chunkFrontmatterFields(): string[] {
+    return (process.env.CHUNK_FRONTMATTER_FIELDS ?? 'sub,tags,keywords')
+      .split(',').map(s => s.trim()).filter(Boolean);
+  },
+
+  // Ignore patterns
+  get ignorePatterns(): string[] {
+    return (process.env.OBSIDIAN_IGNORE_PATTERNS ?? '.obsidian/**,templates/**,*.canvas')
+      .split(',').map(s => s.trim()).filter(Boolean);
+  },
+
+  // Reranker
   get rerankerModel(): string {
     return process.env.RERANKER_MODEL ?? 'onnx-community/bge-reranker-v2-m3-ONNX';
   },
-  get dbPath(): string {
-    const v = process.env.OBSIDIAN_VAULT_PATH;
-    if (!v) throw new Error('OBSIDIAN_VAULT_PATH environment variable is required');
-    return path.join(v, '.obsidian-hybrid-search.db');
-  },
-  // internal defaults
+
+  // Internal defaults
   chunkContextFallback: 512,
   chunkOverlap: 64,
   chunkMinLength: 50,
   chunkHeadingLevel: 0,
   batchSize: 10,
-  debounce: 2_000,
+  debounce: 30_000,
 };

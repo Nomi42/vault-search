@@ -101,7 +101,7 @@ function walkUpFind(name: string): string | undefined {
 }
 
 /**
- * Find .obsidian-hybrid-search.db by walking up from dir,
+ * Find .vault-search.db by walking up from dir,
  * read vault_path / api_base_url / api_model from its settings table,
  * and inject them into process.env (only if not already set).
  */
@@ -109,19 +109,19 @@ function discoverConfig(dbPathOpt?: string): void {
   let dbFile: string | undefined = dbPathOpt;
 
   if (!dbFile) {
-    const vaultDir = walkUpFind('.obsidian-hybrid-search.db');
-    if (vaultDir) dbFile = path.join(vaultDir, '.obsidian-hybrid-search.db');
+    const vaultDir = walkUpFind('.vault-search.db');
+    if (vaultDir) dbFile = path.join(vaultDir, '.vault-search.db');
   }
 
   if (!dbFile) {
-    if (!process.env.OBSIDIAN_VAULT_PATH) {
+    if (!process.env.VAULT_PATH) {
       const inferredVault = walkUpFind('.obsidian');
       if (inferredVault) {
-        process.env.OBSIDIAN_VAULT_PATH = inferredVault;
+        process.env.VAULT_PATH = inferredVault;
       } else {
         console.error(
-          'Error: Could not find .obsidian-hybrid-search.db\n' +
-            'Run this command from inside your Obsidian vault, use --db <path>, or set OBSIDIAN_VAULT_PATH.',
+          'Error: Could not find .vault-search.db\n' +
+            'Run this command from inside your Obsidian vault, use --db <path>, or set VAULT_PATH.',
         );
         process.exit(1);
       }
@@ -146,8 +146,8 @@ function discoverConfig(dbPathOpt?: string): void {
     db.close();
 
     // Env vars take precedence over DB-stored values
-    if (vaultPath && !process.env.OBSIDIAN_VAULT_PATH) {
-      process.env.OBSIDIAN_VAULT_PATH = vaultPath;
+    if (vaultPath && !process.env.VAULT_PATH) {
+      process.env.VAULT_PATH = vaultPath;
     }
     // Only restore a non-default base URL — the default 'https://api.openai.com/v1'
     // must not be written to process.env, because modelName detection in init()
@@ -168,8 +168,8 @@ function discoverConfig(dbPathOpt?: string): void {
     }
 
     // Fallback: infer vault path from DB location if not stored in settings
-    if (!process.env.OBSIDIAN_VAULT_PATH) {
-      process.env.OBSIDIAN_VAULT_PATH = path.dirname(dbFile);
+    if (!process.env.VAULT_PATH) {
+      process.env.VAULT_PATH = path.dirname(dbFile);
     }
   } catch {
     // DB unreadable — let normal startup errors surface
@@ -335,7 +335,7 @@ const program = new Command()
   .version(version)
   .option(
     '--db <path>',
-    'Path to .obsidian-hybrid-search.db (auto-discovered from CWD by default)',
+    'Path to .vault-search.db (auto-discovered from CWD by default)',
   );
 
 program.hook('preAction', async (thisCommand) => {
