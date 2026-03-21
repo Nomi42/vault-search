@@ -529,7 +529,7 @@ export async function embedPendingChunks(opts?: {
   const batchSize = opts?.batchSize ?? config.batchSize;
 
   const totalPending = (db.prepare(
-    "SELECT COUNT(*) as n FROM chunks WHERE embedding_status IN ('pending', 'failed')"
+    "SELECT COUNT(*) as n FROM chunks WHERE embedding_status = 'pending'"
   ).get() as { n: number }).n;
 
   if (totalPending === 0) return { embedded: 0, failed: 0, remaining: 0 };
@@ -539,7 +539,7 @@ export async function embedPendingChunks(opts?: {
 
   while (true) {
     const chunks = db.prepare(
-      "SELECT id, text FROM chunks WHERE embedding_status IN ('pending', 'failed') LIMIT ?"
+      "SELECT id, text FROM chunks WHERE embedding_status = 'pending' LIMIT ?"
     ).all(batchSize) as { id: number; text: string }[];
 
     if (chunks.length === 0) break;
@@ -566,7 +566,7 @@ export async function embedPendingChunks(opts?: {
   }
 
   const remaining = (db.prepare(
-    "SELECT COUNT(*) as n FROM chunks WHERE embedding_status IN ('pending', 'failed')"
+    "SELECT COUNT(*) as n FROM chunks WHERE embedding_status = 'pending'"
   ).get() as { n: number }).n;
 
   return { embedded, failed, remaining };
