@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { config, getConfig } from './core/config.js';
 import { openDb, initVecTable, getStoredEmbeddingDim } from './core/db.js';
 import { initRateLimiter } from './core/rate-limiter.js';
-import { getContextLength, primeEmbeddingDim, probeEmbeddingApi, embedPendingChunks, retryFailedChunks } from './core/embedder.js';
+import { getContextLength, getEmbeddingDim, primeEmbeddingDim, probeEmbeddingApi, embedPendingChunks, retryFailedChunks } from './core/embedder.js';
 import { startBackgroundIndexing, startWatcher } from './core/indexer.js';
 
 export interface App {
@@ -31,12 +31,22 @@ export async function initEmbedding(): Promise<boolean> {
   }
 
   try {
-    const { dim } = await probeEmbeddingApi(config);
+    const cfg = getConfig();
+    let dim: number;
+    if (cfg.embedding.provider === 'onnx') {
+      // ONNX: load model in-process and probe dimension
+      console.error(`[lifecycle] Loading ONNX model: ${cfg.embedding.model}...`);
+      dim = await getEmbeddingDim();
+    } else {
+      // API: probe remote endpoint
+      const result = await probeEmbeddingApi(config);
+      dim = result.dim;
+    }
     primeEmbeddingDim(dim);
     initVecTable(dim);
     return true;
-  } catch {
-    console.warn('[lifecycle] Embedding API unreachable, starting in text-search-only mode');
+  } catch (err) {
+    console.warn('[lifecycle] Embedding unavailable, starting in text-search-only mode:', err instanceof Error ? err.message : String(err));
     return false;
   }
 }
