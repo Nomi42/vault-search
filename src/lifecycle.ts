@@ -1,4 +1,6 @@
-import { config } from './core/config.js';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { config, getConfig } from './core/config.js';
 import { openDb, initVecTable, getStoredEmbeddingDim } from './core/db.js';
 import { initRateLimiter } from './core/rate-limiter.js';
 import { getContextLength, primeEmbeddingDim, probeEmbeddingApi, embedPendingChunks, retryFailedChunks } from './core/embedder.js';
@@ -11,12 +13,15 @@ export interface App {
 
 /** Stage 1: config + DB. Required by all commands except `config`. */
 export function initCore(): void {
+  const cfg = getConfig();
+  mkdirSync(join(cfg.configDir, 'data'), { recursive: true });
+  mkdirSync(cfg.modelsPath, { recursive: true });
   openDb();
 }
 
 /** Stage 2: rate limiter + embedding setup. Required by reindex/serve/mcp. */
 export async function initEmbedding(): Promise<boolean> {
-  initRateLimiter(config.embeddingRpm);
+  initRateLimiter(getConfig().embedding.rpm);
 
   const storedDim = getStoredEmbeddingDim();
   if (storedDim !== null) {
