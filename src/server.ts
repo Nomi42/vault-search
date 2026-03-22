@@ -493,7 +493,7 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
       await sessionServer.connect(transport);
     });
 
-    httpApp.post('/message', express.json(), async (req, res) => {
+    httpApp.post('/message', async (req, res) => {
       const sessionId = req.query.sessionId as string;
       const transport = transports.get(sessionId);
       if (!transport) {
