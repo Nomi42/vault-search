@@ -332,13 +332,12 @@ export async function embed(
  */
 /**
  * Truncate text to fit within the model's context window.
- * Uses a conservative estimate: ~3.5 chars per token for ASCII-heavy text.
- * This prevents 400 errors from models that reject oversized inputs.
+ * Uses worst-case estimate: ~2.9 chars per token (handles markdown-heavy,
+ * URL-rich, and code-heavy notes where chars-per-token is lower than average).
+ * This prevents 400 errors from API providers that reject oversized inputs.
  */
 function truncateToContext(text: string, contextLength: number): string {
-  // Conservative: 3.5 chars/token for ASCII, 1 char/token for non-ASCII
-  // Use 85% of context to leave margin for tokenizer differences
-  const safeCharLimit = Math.floor(contextLength * 3.5 * 0.85);
+  const safeCharLimit = Math.floor(contextLength * 2.9);
   if (text.length <= safeCharLimit) return text;
   return text.slice(0, safeCharLimit);
 }
