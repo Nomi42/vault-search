@@ -29,19 +29,27 @@ Hybrid search MCP server for Obsidian vaults. Combines BM25 keyword matching, fu
 
 ## Quick Start
 
-### Option 1 — CLI (global install)
+### Option 1 — CLI (from source)
 
 ```bash
-npm install -g vault-search
+git clone https://github.com/mzazon/vault-search.git
+cd vault-search
+npm install && npm run build
 
 # Index your vault (no API key needed — runs ONNX embeddings locally)
-vault-search reindex --vault ~/vault    # indexes text (~30s), then embeds (~3-5min)
+node dist/src/cli.js reindex --vault ~/vault    # indexes text (~30s), then embeds
 
 # Search
+node dist/src/cli.js search "docker networking"
+
+# Optional: link globally for `vault-search` command
+npm link
 vault-search search "docker networking"
 ```
 
 The first `reindex` downloads the default ONNX model (~90MB) to `~/.vault-search/models/` automatically.
+
+> **npm registry:** Not yet published to npm. Install from source or use Docker.
 
 ### Option 2 — MCP stdio (Claude Desktop, Cursor)
 
@@ -51,8 +59,8 @@ Add to your MCP client config (`claude_desktop_config.json` or similar):
 {
   "mcpServers": {
     "vault-search": {
-      "command": "npx",
-      "args": ["-y", "vault-search", "mcp"],
+      "command": "node",
+      "args": ["/path/to/vault-search/dist/src/cli.js", "mcp"],
       "env": {
         "VS_VAULT_PATH": "~/vault"
       }
@@ -680,7 +688,8 @@ vault-search works excellently on Apple Silicon:
 ```bash
 # Install on macOS
 xcode-select --install  # if needed
-npm install -g vault-search
+git clone https://github.com/mzazon/vault-search.git
+cd vault-search && npm install && npm run build && npm link
 vault-search reindex --vault ~/vault
 ```
 
