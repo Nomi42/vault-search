@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { config, getConfig } from './core/config.js';
-import { openDb, initVecTable, getStoredEmbeddingDim } from './core/db.js';
+import { openDb, getDb, initVecTable, getStoredEmbeddingDim } from './core/db.js';
 import { initRateLimiter } from './core/rate-limiter.js';
 import { getContextLength, getEmbeddingDim, primeEmbeddingDim, probeEmbeddingApi, embedPendingChunks, retryFailedChunks } from './core/embedder.js';
 import { startBackgroundIndexing, startWatcher } from './core/indexer.js';
@@ -27,6 +27,8 @@ export async function initEmbedding(): Promise<boolean> {
   if (storedDim !== null) {
     primeEmbeddingDim(storedDim);
     initVecTable(storedDim);
+    // Ensure model name is always written (fixes status showing null)
+    getDb().prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('embedding_model', ?)").run(getConfig().embedding.model);
     return true;
   }
 
@@ -44,6 +46,7 @@ export async function initEmbedding(): Promise<boolean> {
     }
     primeEmbeddingDim(dim);
     initVecTable(dim);
+    getDb().prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('embedding_model', ?)").run(cfg.embedding.model);
     return true;
   } catch (err) {
     console.warn('[lifecycle] Embedding unavailable, starting in text-search-only mode:', err instanceof Error ? err.message : String(err));
