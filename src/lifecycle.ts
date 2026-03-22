@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { config, getConfig } from './core/config.js';
 import { openDb, getDb, initVecTable, getStoredEmbeddingDim } from './core/db.js';
+import { log, progress, progressDone } from './core/logger.js';
 import { initRateLimiter } from './core/rate-limiter.js';
 import { getContextLength, getEmbeddingDim, primeEmbeddingDim, probeEmbeddingApi, embedPendingChunks, retryFailedChunks } from './core/embedder.js';
 import { startBackgroundIndexing, startWatcher } from './core/indexer.js';
@@ -37,7 +38,7 @@ export async function initEmbedding(): Promise<boolean> {
     let dim: number;
     if (cfg.embedding.provider === 'onnx') {
       // ONNX: load model in-process and probe dimension
-      console.error(`[lifecycle] Loading ONNX model: ${cfg.embedding.model}...`);
+      log('info', 'lifecycle', `Loading ONNX model: ${cfg.embedding.model}...`);
       dim = await getEmbeddingDim();
     } else {
       // API: probe remote endpoint
@@ -49,7 +50,7 @@ export async function initEmbedding(): Promise<boolean> {
     getDb().prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('embedding_model', ?)").run(cfg.embedding.model);
     return true;
   } catch (err) {
-    console.warn('[lifecycle] Embedding unavailable, starting in text-search-only mode:', err instanceof Error ? err.message : String(err));
+    log('warn', 'lifecycle', `Embedding unavailable, starting in text-search-only mode: ${err instanceof Error ? err.message : String(err)}`);
     return false;
   }
 }
@@ -82,10 +83,10 @@ export async function startServices(embeddingAvailable = true): Promise<App> {
   // Phase 2: embed pending chunks in background (skip if no embedding API)
   if (embeddingAvailable) waitForIndexing().then(() => embedPendingChunks({
     onProgress: (done, total) => {
-      process.stderr.write(`\r[embedding] ${done}/${total} (${Math.round(done/total*100)}%)`);
+      progress('embedding', `${done}/${total} (${Math.round(done/total*100)}%)`);
     },
   })).catch(err => {
-    console.warn('[lifecycle] background embedding error:', err);
+    log('warn', 'lifecycle', `background embedding error: ${err instanceof Error ? err.message : String(err)}`);
   });
 
   // File watcher

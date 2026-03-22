@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, initConfig } from './core/config.js';
+import { log } from './core/logger.js';
 import {
   getDb,
   getStats,
@@ -454,9 +455,7 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
     config.apiKey || process.env.OPENAI_BASE_URL ? config.apiModel : `local:${getLocalModel()}`;
   const storedModel = getStoredModel();
   if (storedModel && storedModel !== modelName) {
-    console.error(
-      `[server] embedding model mismatch: DB has "${storedModel}", current env has "${modelName}". Semantic search may be degraded. Run reindex to rebuild vectors.`,
-    );
+    log('warn', 'server', `embedding model mismatch: DB has "${storedModel}", current env has "${modelName}". Semantic search may be degraded. Run reindex to rebuild vectors.`);
   }
 
   const embeddingDim = getStoredEmbeddingDim();
@@ -521,10 +520,10 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
     });
 
     httpApp.listen(effectivePort, () => {
-      console.error(`[server] HTTP server listening on port ${effectivePort}`);
-      console.error(`[server] SSE endpoint: http://localhost:${effectivePort}/sse`);
-      console.error(`[server] Health check: http://localhost:${effectivePort}/healthz`);
-      console.error(`[server] Status: http://localhost:${effectivePort}/status`);
+      log('info', 'server', `HTTP server listening on port ${effectivePort}`);
+      log('info', 'server', `SSE endpoint: http://localhost:${effectivePort}/sse`);
+      log('info', 'server', `Health check: http://localhost:${effectivePort}/healthz`);
+      log('info', 'server', `Status: http://localhost:${effectivePort}/status`);
     });
   }
 
@@ -533,7 +532,7 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
 
   // Phase 5: Graceful shutdown
   const shutdown = async () => {
-    console.error('[server] shutting down...');
+    log('info', 'server', 'shutting down...');
     await stopServices(app);
     await mcpServer.close();
     process.exit(0);

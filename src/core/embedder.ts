@@ -1,6 +1,7 @@
 import { config, getConfig } from './config.js';
 import { getRateLimiter } from './rate-limiter.js';
 import { getDb, hasVecTable } from './db.js';
+import { log } from './logger.js';
 
 /** @deprecated Use `getLocalModel()` instead. */
 export const LOCAL_MODEL = 'Xenova/multilingual-e5-small';
@@ -173,7 +174,7 @@ async function getLocalPipeline() {
     }
     const model = getLocalModel();
     const cfg = getConfig();
-    console.error(`[embedder] Loading ${model} (ONNX ${cfg.embedding.quantization})...`);
+    log('info', 'embedder', `Loading ${model} (ONNX ${cfg.embedding.quantization})...`);
     // Redirect cache to ~/.vault-search/models/ so models survive npm install / node_modules wipes.
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     hf.env.cacheDir = cfg.modelsPath;
@@ -456,9 +457,7 @@ async function embedApiBatchWithFallback(
           if (halvedText.length === 0) break;
           try {
             const { embeddings, model } = await embedApiBatch([halvedText], type);
-            console.warn(
-              `[embedder] chunk succeeded after truncating to ${halvedText.length} chars (attempt ${attempt + 1})`,
-            );
+            log('warn', 'embedder', `chunk succeeded after truncating to ${halvedText.length} chars (attempt ${attempt + 1})`);
             return embeddings.map((emb) => ({ embedding: emb, model }));
           } catch (retryErr) {
             const retryStatus = parseHttpStatus(retryErr);
@@ -468,7 +467,7 @@ async function embedApiBatchWithFallback(
             break; // different error type, stop
           }
         }
-        console.warn('[embedder] permanent error after halving attempts, marking chunk as failed');
+        log('warn', 'embedder', 'permanent error after halving attempts, marking chunk as failed');
         return [{ embedding: null, model: null }];
       }
 
@@ -477,9 +476,7 @@ async function embedApiBatchWithFallback(
         for (let attempt = 0; attempt < 3; attempt++) {
           const backoff = limiter.backoffMs;
           if (backoff > 0) {
-            console.warn(
-              `[embedder] rate limited (429), waiting ${backoff}ms (attempt ${attempt + 1}/3)`,
-            );
+            log('warn', 'embedder', `rate limited (429), waiting ${backoff}ms (attempt ${attempt + 1}/3)`);
             await sleep(backoff);
           }
           try {
@@ -489,7 +486,7 @@ async function embedApiBatchWithFallback(
             // continue retry loop
           }
         }
-        console.warn('[embedder] chunk failed after 429 retries, skipping');
+        log('warn', 'embedder', 'chunk failed after 429 retries, skipping');
         return [{ embedding: null, model: null }];
       }
 
@@ -498,9 +495,7 @@ async function embedApiBatchWithFallback(
       if (isTransient) {
         for (let attempt = 0; attempt < TRANSIENT_RETRY_DELAYS.length; attempt++) {
           const delay = TRANSIENT_RETRY_DELAYS[attempt]!;
-          console.warn(
-            `[embedder] transient error (HTTP ${status}), retrying in ${delay}ms (attempt ${attempt + 1}/3)`,
-          );
+          log('warn', 'embedder', `transient error (HTTP ${status}), retrying in ${delay}ms (attempt ${attempt + 1}/3)`);
           await sleep(delay);
           try {
             const { embeddings, model } = await embedApiBatch(texts, type);
@@ -511,14 +506,12 @@ async function embedApiBatchWithFallback(
         }
       }
 
-      console.warn(
-        '[embedder] chunk unembeddable, skipping (note still indexed for text search)',
-      );
+      log('warn', 'embedder', 'chunk unembeddable, skipping (note still indexed for text search)');
       return [{ embedding: null, model: null }];
     }
 
     // Batch failed — retry each item individually
-    console.warn('[embedder] batch failed, retrying one by one:', (batchErr as Error).message);
+    log('warn', 'embedder', `batch failed, retrying one by one: ${(batchErr as Error).message}`);
     const results: EmbedResult[] = [];
     for (const text of texts) {
       const [result] = await embedApiBatchWithFallback([text], type);

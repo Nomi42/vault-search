@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chunkNote } from './chunker.js';
 import { config, getConfig } from './config.js';
+import { log } from './logger.js';
 import {
   deleteNote,
   getDb,
@@ -168,7 +169,7 @@ export async function indexFile(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (process.env.LOG_LEVEL === 'debug') {
-      console.error('[indexer] error indexing', fullPath, err);
+      log('error', 'indexer', `error indexing ${fullPath}: ${err instanceof Error ? err.message : String(err)}`);
     }
     return { error: msg };
   }
@@ -436,7 +437,7 @@ export async function startBackgroundIndexing(contextLength: number): Promise<vo
   _processedCount = 0;
   _indexQueue.push(...files);
   processQueue(contextLength).catch((err) => {
-    console.warn('[indexer] background indexing error:', err);
+    log('warn', 'indexer', `background indexing error: ${err instanceof Error ? err.message : String(err)}`);
   });
 }
 
@@ -474,22 +475,29 @@ export function startWatcher(contextLength: number): void {
         const timer = setTimeout(() => {
           debounceTimers.delete(filePath);
           indexFile(filePath, contextLength).catch((err) => {
-            console.warn('[watcher] error indexing', filePath, err);
+            log('warn', 'watcher', `error indexing ${filePath}: ${err instanceof Error ? err.message : String(err)}`);
           });
         }, config.debounce);
         debounceTimers.set(filePath, timer);
       };
 
-      watcher.on('add', handleChange);
-      watcher.on('change', handleChange);
+      watcher.on('add', (filePath: string) => {
+        log('info', 'watcher', `file added: ${path.relative(config.vaultPath, filePath)}`);
+        handleChange(filePath);
+      });
+      watcher.on('change', (filePath: string) => {
+        log('info', 'watcher', `file changed: ${path.relative(config.vaultPath, filePath)}`);
+        handleChange(filePath);
+      });
       watcher.on('unlink', (filePath: string) => {
         const rel = path.relative(config.vaultPath, filePath).normalize('NFD');
+        log('info', 'watcher', `file deleted: ${rel}`);
         deleteNote(rel);
         bumpIndexVersion();
       });
     })
     .catch((err) => {
-      console.warn('[watcher] chokidar load error:', err);
+      log('error', 'watcher', `chokidar load error: ${err instanceof Error ? err.message : String(err)}`);
     });
 }
 
