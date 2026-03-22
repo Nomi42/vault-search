@@ -12,13 +12,13 @@ Hybrid search MCP server for Obsidian vaults. Combines BM25 keyword matching, fu
 - **Layered config system** — `~/.vault-search/config.json`, `VS_*` env vars, and CLI flags with full precedence control
 - **Generic frontmatter filter** — `--filter key=value` filters by any indexed frontmatter field (configured via `VS_FILTER_FIELDS`)
 - **Rate-limited embeddings** — token bucket rate limiter with adaptive backoff; never hammers the embedding API
-- **Multi-model embedding support** — switch models at any time; per-model vector tables in a single SQLite DB
-- **Container-native** — Dockerfile with multi-stage build, Docker health endpoint (`/healthz`), and JSON status endpoint (`/status`)
+- **Docker-ready** — Dockerfile with multi-stage build, health endpoint (`/healthz`), JSON status endpoint (`/status`)
 - **Full CLI** — search, read, reindex, status, embedding management, config inspection
 - **Dual MCP transport** — stdio for local clients (Claude Desktop, Cursor), HTTP/SSE for remote/Docker deployments
 - **Smart chunking** — auto mode selects whole-doc or heading-based chunking per note; sliding window fallback
 - **Frontmatter injection** — configurable frontmatter fields prepended to each chunk for richer embeddings
 - **Query embedding cache** — repeated queries skip the embedding API entirely
+- **Live file watcher** — automatically indexes new, modified, and deleted notes within ~30 seconds (server/MCP modes)
 - **Failed chunk retry** — `embeddings retry` command and automatic background retry on startup
 - **Portable SQLite database** — single `vault-search.db` file under `~/.vault-search/data/` or at a custom path
 - **Knowledge graph traversal** — `--related` mode walks outgoing links and backlinks up to configurable depth
@@ -565,6 +565,23 @@ Core Library (src/core/)
 The **lifecycle module** (`lifecycle.ts`) handles application startup in phases: open DB, probe embedding API for dimension, initialize vector tables, start background indexer, start file watcher, start retry timer. Both the CLI and MCP server use `createApp()` / `startServices()` / `stopServices()` from this module.
 
 The **core library** has no dependency on CLI or transport layers — it is a pure search library. CLI and server are thin adapters over the core.
+
+---
+
+## Live File Watching
+
+When running in server mode (`vault-search serve` or `vault-search mcp`), the file watcher monitors your vault for changes in real time:
+
+| Event | What happens | Search available |
+|-------|-------------|-----------------|
+| **New file** | Indexed within ~30s (debounced). Chunks created with `status=pending`. | BM25 + fuzzy: immediately. Semantic: after next embedding cycle (~30 min or on retry timer). |
+| **Modified file** | Re-indexed. Old chunks + vectors deleted, new chunks created as pending. | BM25 + fuzzy: immediately with updated content. Semantic: after re-embedding. |
+| **Deleted file** | Note, chunks, and vectors removed from DB. | Removed from all search results immediately. |
+| **Renamed file** | Handled as delete + add. Old path removed, new path indexed fresh. | Seamless — content is re-embedded under the new path. |
+
+The watcher uses `chokidar` with `inotify` on Linux. It works on read-only vault mounts (inotify is a read operation — it observes filesystem events without needing write access). Changes from Obsidian Sync, iCloud, or any external process are detected automatically.
+
+**One-shot CLI commands** (`search`, `read`, `status`) do not start the watcher — they query the DB and exit. Use `vault-search reindex` to manually re-index when not running a persistent server.
 
 ---
 
