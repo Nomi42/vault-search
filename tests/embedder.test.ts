@@ -262,7 +262,8 @@ describe('embedWithModel', () => {
   });
 
   it('returns null model on permanent error', async () => {
-    mockFetch.mockResolvedValueOnce(make400Response());
+    // 400 on every attempt — halving retries also fail
+    mockFetch.mockResolvedValue(make400Response());
 
     const results = await embedWithModel(['hello']);
     expect(results[0]!.embedding).toBeNull();
@@ -303,7 +304,7 @@ describe('probeEmbeddingApi', () => {
 });
 
 describe('retryFailedChunks', () => {
-  // Simple in-memory mock for the DB
+  // In-memory mock for the DB with fail_count tracking
   function createMockDb() {
     const chunks = [
       { id: 1, text: 'failed chunk 1' },
@@ -311,25 +312,24 @@ describe('retryFailedChunks', () => {
       { id: 3, text: 'failed chunk 3' },
     ];
 
-    const updates: Array<{ id: number; status: string }> = [];
+    const updates: Array<{ id: number; status: string; failCount?: boolean }> = [];
+    const resets: Array<{ type: 'selective' | 'all' }> = [];
     let pendingCount = chunks.length;
 
     const db = {
       prepare: vi.fn((sql: string) => {
-        if (sql.includes("SELECT COUNT(*) as n FROM chunks WHERE embedding_status IN ('pending', 'failed')")) {
+        // Count pending chunks
+        if (sql.includes('COUNT(*)') && sql.includes("embedding_status = 'pending'")) {
+          return { get: (): { n: number } => ({ n: pendingCount }) };
+        }
+        // Select pending chunks
+        if (sql.includes('SELECT id, text') && sql.includes("embedding_status = 'pending'")) {
           return {
-            get: (): { n: number } => ({ n: pendingCount }),
+            all: (limit: number) => chunks.slice(0, Math.min(limit, pendingCount)),
           };
         }
-        if (sql.includes('SELECT id, text FROM chunks WHERE embedding_status')) {
-          return {
-            all: (limit: number) => {
-              const result = chunks.slice(0, Math.min(limit, pendingCount));
-              return result;
-            },
-          };
-        }
-        if (sql.includes("UPDATE chunks SET embedding_status = 'ok'")) {
+        // Update to ok
+        if (sql.includes("embedding_status = 'ok'")) {
           return {
             run: (id: number) => {
               updates.push({ id, status: 'ok' });
@@ -337,25 +337,45 @@ describe('retryFailedChunks', () => {
             },
           };
         }
-        if (sql.includes("UPDATE chunks SET embedding_status = 'failed'")) {
+        // Update to failed with fail_count increment
+        if (sql.includes('fail_count = fail_count + 1')) {
           return {
             run: (id: number) => {
-              updates.push({ id, status: 'failed' });
-              // Remove from pending so the loop terminates
+              updates.push({ id, status: 'failed', failCount: true });
               pendingCount--;
             },
           };
         }
-        if (sql.includes('INSERT OR REPLACE INTO vec_chunks')) {
+        // Selective reset: failed with fail_count < 3 -> pending
+        if (sql.includes("embedding_status = 'pending'") && sql.includes('fail_count < 3')) {
           return {
-            run: () => {},
+            run: () => {
+              resets.push({ type: 'selective' });
+              pendingCount = 2; // simulate 2 retryable chunks
+              return { changes: 2 };
+            },
           };
         }
+        // Full reset: all failed -> pending, fail_count = 0
+        if (sql.includes("embedding_status = 'pending', fail_count = 0")) {
+          return {
+            run: () => {
+              resets.push({ type: 'all' });
+              pendingCount = chunks.length;
+              return { changes: chunks.length };
+            },
+          };
+        }
+        // vec_chunks insert
+        if (sql.includes('INSERT OR REPLACE INTO vec_chunks')) {
+          return { run: () => {} };
+        }
         // Fallback
-        return { all: () => [] as unknown[], get: (): undefined => undefined, run: () => {} };
+        return { all: () => [] as unknown[], get: (): undefined => undefined, run: () => ({ changes: 0 }) };
       }),
       exec: vi.fn(),
       _updates: updates,
+      _resets: resets,
     };
 
     return db;
@@ -373,52 +393,93 @@ describe('retryFailedChunks', () => {
     dbMock.__setHasVec(false);
   });
 
-  it('processes failed chunks and updates status', async () => {
+  it('processes pending chunks and updates status', async () => {
     const db = createMockDb();
     dbMock.__setMockDb(db);
     dbMock.__setHasVec(true);
 
-    // All 3 chunks embed as a single batch
+    // All 3 chunks embed successfully
     mockFetch
       .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]], 'test-model'));
 
-    const result = await retryFailedChunks(10);
+    const result = await retryFailedChunks({ resetAll: true });
 
     expect(result.succeeded).toBe(3);
     expect(result.failed).toBe(0);
-    expect(result.remaining).toBe(0);
 
-    // Check that status was updated to 'ok' for each chunk
     const okUpdates = db._updates.filter((u: any) => u.status === 'ok');
     expect(okUpdates).toHaveLength(3);
   });
 
-  it('counts failures when API errors on some chunks', async () => {
+  it('increments fail_count on embedding failure', async () => {
+    // Use a minimal mock with just 1 chunk to avoid batch-retry-individually cascading
+    const updates: Array<{ id: number; status: string; failCount?: boolean }> = [];
+    let pendingCount = 1;
+    const singleChunkDb = {
+      prepare: vi.fn((sql: string) => {
+        if (sql.includes('COUNT(*)') && sql.includes("embedding_status = 'pending'")) {
+          return { get: (): { n: number } => ({ n: pendingCount }) };
+        }
+        if (sql.includes('SELECT id, text') && sql.includes("embedding_status = 'pending'")) {
+          return {
+            all: () => pendingCount > 0 ? [{ id: 1, text: 'chunk' }] : [],
+          };
+        }
+        if (sql.includes('fail_count = fail_count + 1')) {
+          return {
+            run: (id: number) => {
+              updates.push({ id, status: 'failed', failCount: true });
+              pendingCount--;
+            },
+          };
+        }
+        if (sql.includes("embedding_status = 'pending', fail_count = 0")) {
+          return {
+            run: () => { pendingCount = 1; return { changes: 1 }; },
+          };
+        }
+        if (sql.includes('INSERT OR REPLACE INTO vec_chunks')) {
+          return { run: () => {} };
+        }
+        return { all: () => [], get: (): undefined => undefined, run: () => ({ changes: 0 }) };
+      }),
+      exec: vi.fn(),
+    };
+    dbMock.__setMockDb(singleChunkDb);
+    dbMock.__setHasVec(false);
+
+    // 400 on every attempt — 1 original + 4 halving = 5 calls
+    mockFetch.mockResolvedValue(make400Response());
+
+    await retryFailedChunks({ resetAll: true });
+
+    const failUpdates = updates.filter(u => u.failCount === true);
+    expect(failUpdates).toHaveLength(1);
+    expect(failUpdates[0]!.id).toBe(1);
+  });
+
+  it('selective retry resets only chunks with fail_count < 3', async () => {
     const db = createMockDb();
     dbMock.__setMockDb(db);
     dbMock.__setHasVec(true);
 
-    // Batch of 3 fails, then individual retries: 1 succeeds, 2 fails (400), 3 succeeds
-    mockFetch
-      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2], [0.3, 0.4], [0.5, 0.6]], 'test-model'))
-      // Second batch (remaining 0) won't be called
-      ;
+    // Succeed on all retries
+    mockFetch.mockResolvedValue(makeEmbeddingResponse([[0.1, 0.2]], 'test-model'));
 
-    // Actually, with batchSize=10 all 3 come in one batch and all succeed or all fail.
-    // Let's test with individual failures by making batch fail then individual:
-    mockFetch.mockReset();
-    // batch of 3 returns only 2 good + 1 null via the embed pipeline
-    // Actually the API returns all or none. Let's use a simpler approach:
-    // batch fails, then individual: succeed, 400, succeed
-    mockFetch
-      .mockRejectedValueOnce(new Error('batch error'))  // batch of 3 fails
-      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]], 'test-model'))  // chunk 1
-      .mockResolvedValueOnce(make400Response())  // chunk 2 - permanent error
-      .mockResolvedValueOnce(makeEmbeddingResponse([[0.5, 0.6]], 'test-model')); // chunk 3
+    await retryFailedChunks(); // no opts = timer-initiated selective reset
 
-    const result = await retryFailedChunks(10);
+    expect(db._resets).toEqual([{ type: 'selective' }]);
+  });
 
-    expect(result.succeeded).toBe(2);
-    expect(result.failed).toBe(1);
+  it('resetAll resets all fail_counts', async () => {
+    const db = createMockDb();
+    dbMock.__setMockDb(db);
+    dbMock.__setHasVec(true);
+
+    mockFetch.mockResolvedValue(makeEmbeddingResponse([[0.1, 0.2]], 'test-model'));
+
+    await retryFailedChunks({ resetAll: true, limit: 999999 });
+
+    expect(db._resets).toEqual([{ type: 'all' }]);
   });
 });

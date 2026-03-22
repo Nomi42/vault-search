@@ -593,7 +593,7 @@ export async function embedPendingChunks(opts?: {
         }
         embedded++;
       } else {
-        db.prepare("UPDATE chunks SET embedding_status = 'failed' WHERE id = ?").run(chunk.id);
+        db.prepare("UPDATE chunks SET embedding_status = 'failed', fail_count = fail_count + 1 WHERE id = ?").run(chunk.id);
         failed++;
       }
     }
@@ -610,7 +610,21 @@ export async function embedPendingChunks(opts?: {
 
 // ── Retry sweep ───────────────────────────────────────────────
 
-export async function retryFailedChunks(limit = 50) {
+export async function retryFailedChunks(opts?: { limit?: number; resetAll?: boolean }) {
+  const db = getDb();
+  const limit = opts?.limit ?? 50;
+
+  if (opts?.resetAll) {
+    // User-initiated: reset ALL failed chunks
+    db.prepare("UPDATE chunks SET embedding_status = 'pending', fail_count = 0 WHERE embedding_status = 'failed'").run();
+  } else {
+    // Timer-initiated: only reset chunks that haven't permanently failed (< 3 attempts)
+    const reset = db.prepare(
+      "UPDATE chunks SET embedding_status = 'pending' WHERE embedding_status = 'failed' AND fail_count < 3"
+    ).run();
+    if (reset.changes === 0) return { succeeded: 0, failed: 0, remaining: 0 };
+  }
+
   const r = await embedPendingChunks({ batchSize: limit });
   return { succeeded: r.embedded, failed: r.failed, remaining: r.remaining };
 }

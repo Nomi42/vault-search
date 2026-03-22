@@ -695,7 +695,7 @@ embeddingsCmd
   .option('--json', 'Output as JSON')
   .action(async (opts: { all?: boolean; json?: boolean }) => {
     init();
-    const result = await retryFailedChunks(opts.all ? 999999 : 50);
+    const result = await retryFailedChunks(opts.all ? { limit: 999999, resetAll: true } : undefined);
 
     if (opts.json) {
       console.log(JSON.stringify(result, null, 2));

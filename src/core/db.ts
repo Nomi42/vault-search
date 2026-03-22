@@ -66,6 +66,9 @@ function runMigrations(db: DB): void {
   if (!chunkCols.some((c) => c.name === 'embedding_status')) {
     db.exec("ALTER TABLE chunks ADD COLUMN embedding_status TEXT NOT NULL DEFAULT 'pending'");
   }
+  if (!chunkCols.some((c) => c.name === 'fail_count')) {
+    db.exec('ALTER TABLE chunks ADD COLUMN fail_count INTEGER NOT NULL DEFAULT 0');
+  }
 
   try {
     db.exec("ALTER TABLE notes ADD COLUMN sub TEXT");
