@@ -159,11 +159,82 @@ describe('embed', () => {
     expect(errorSpy).toHaveBeenCalledWith(429);
   });
 
-  it('permanent 4xx errors (not 429) mark chunk as failed (null)', async () => {
-    mockFetch.mockResolvedValueOnce(make400Response());
-
+  it('permanent 4xx errors (not 429) mark chunk as failed after halving', async () => {
+    // 400 on every attempt — eventually gives up after halving retries
+    mockFetch.mockResolvedValue(make400Response());
     const results = await embed(['hello']);
     expect(results).toHaveLength(1);
+    expect(results[0]).toBeNull();
+  });
+});
+
+describe('adaptive truncation', () => {
+  beforeEach(() => {
+    initRateLimiter(600);
+    mockFetch.mockReset();
+  });
+
+  afterEach(() => {
+    const limiter = getRateLimiter();
+    if (limiter) limiter.destroy();
+  });
+
+  it('passes text under generous limit unchanged', async () => {
+    // chunkContextFallback=512, generous limit = 512 * 3.0 = 1536
+    // Text of 1000 chars should pass through unchanged
+    mockFetch.mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]]));
+    await embed(['a'.repeat(1000)]);
+    const body = JSON.parse(mockFetch.mock.calls[0]![1].body as string) as { input: string[] };
+    expect(body.input[0]!.length).toBe(1000);
+  });
+
+  it('truncates oversized text to conservative limit', async () => {
+    // chunkContextFallback=512, generous limit = 1536, conservative = 512 * 1.8 = 921
+    // Text of 2000 chars should be truncated to 921
+    mockFetch.mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]]));
+    await embed(['a'.repeat(2000)]);
+    const body = JSON.parse(mockFetch.mock.calls[0]![1].body as string) as { input: string[] };
+    expect(body.input[0]!.length).toBe(921);
+  });
+});
+
+describe('catch-400-and-halve', () => {
+  beforeEach(() => {
+    initRateLimiter(600);
+    mockFetch.mockReset();
+  });
+
+  afterEach(() => {
+    const limiter = getRateLimiter();
+    if (limiter) limiter.destroy();
+  });
+
+  it('retries with halved text on 400 error', async () => {
+    // First call: 400 (text too long), second call: success with halved text
+    mockFetch
+      .mockResolvedValueOnce(make400Response())
+      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]]));
+    const results = await embed(['x'.repeat(1000)]);
+    expect(results[0]).toBeInstanceOf(Float32Array);
+    // Verify second call used halved text
+    const secondBody = JSON.parse(mockFetch.mock.calls[1]![1].body as string) as { input: string[] };
+    expect(secondBody.input[0]!.length).toBe(500);
+  });
+
+  it('converges after multiple halving retries', async () => {
+    mockFetch
+      .mockResolvedValueOnce(make400Response())
+      .mockResolvedValueOnce(make400Response())
+      .mockResolvedValueOnce(makeEmbeddingResponse([[0.1, 0.2]]));
+    const results = await embed(['x'.repeat(1000)]);
+    expect(results[0]).toBeInstanceOf(Float32Array);
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('gives up after max halving attempts', async () => {
+    // 400 on every attempt — should give up after 1 original + 4 halving = 5 calls
+    mockFetch.mockResolvedValue(make400Response());
+    const results = await embed(['x'.repeat(1000)]);
     expect(results[0]).toBeNull();
   });
 });

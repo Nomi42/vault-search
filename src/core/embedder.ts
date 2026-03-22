@@ -337,9 +337,12 @@ export async function embed(
  * This prevents 400 errors from API providers that reject oversized inputs.
  */
 function truncateToContext(text: string, contextLength: number): string {
-  const safeCharLimit = Math.floor(contextLength * 2.0);
-  if (text.length <= safeCharLimit) return text;
-  return text.slice(0, safeCharLimit);
+  // First pass: generous limit for normal prose (~3.0 chars/token)
+  const generousLimit = Math.floor(contextLength * 3.0);
+  if (text.length <= generousLimit) return text;
+  // Oversized: use conservative limit (~1.8 chars/token) for URL/code-heavy content
+  const safeLimit = Math.floor(contextLength * 1.8);
+  return text.slice(0, safeLimit);
 }
 
 export async function embedWithModel(
@@ -444,11 +447,28 @@ async function embedApiBatchWithFallback(
       const status = parseHttpStatus(batchErr);
       const limiter = getRateLimiter();
 
-      // Permanent client errors (4xx except 429) — mark as failed, don't retry
+      // 4xx (not 429): try halving the text before giving up
       if (status >= 400 && status < 500 && status !== 429) {
-        console.warn(
-          `[embedder] permanent error (HTTP ${status}), marking chunk as failed`,
-        );
+        const MAX_HALVE_ATTEMPTS = 4;
+        let halvedText = texts[0]!;
+        for (let attempt = 0; attempt < MAX_HALVE_ATTEMPTS; attempt++) {
+          halvedText = halvedText.slice(0, Math.floor(halvedText.length / 2));
+          if (halvedText.length === 0) break;
+          try {
+            const { embeddings, model } = await embedApiBatch([halvedText], type);
+            console.warn(
+              `[embedder] chunk succeeded after truncating to ${halvedText.length} chars (attempt ${attempt + 1})`,
+            );
+            return embeddings.map((emb) => ({ embedding: emb, model }));
+          } catch (retryErr) {
+            const retryStatus = parseHttpStatus(retryErr);
+            if (retryStatus >= 400 && retryStatus < 500 && retryStatus !== 429) {
+              continue; // keep halving
+            }
+            break; // different error type, stop
+          }
+        }
+        console.warn('[embedder] permanent error after halving attempts, marking chunk as failed');
         return [{ embedding: null, model: null }];
       }
 
