@@ -15,8 +15,20 @@
     "dev": "tsc --watch",
     "test": "vitest run"
   },
+  "keywords": [
+    "obsidian",
+    "search",
+    "mcp",
+    "vault",
+    "embedding",
+    "bm25",
+    "vector-search"
+  ],
   "files": [
-    "dist/src"
+    "dist/src",
+    "skills",
+    "README.md",
+    "LICENSE"
   ],
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.27.1",
