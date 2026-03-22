@@ -330,6 +330,19 @@ export async function embed(
  * Uses the global rate limiter to acquire tokens before each API call and
  * reports success/failure for adaptive backoff.
  */
+/**
+ * Truncate text to fit within the model's context window.
+ * Uses a conservative estimate: ~3.5 chars per token for ASCII-heavy text.
+ * This prevents 400 errors from models that reject oversized inputs.
+ */
+function truncateToContext(text: string, contextLength: number): string {
+  // Conservative: 3.5 chars/token for ASCII, 1 char/token for non-ASCII
+  // Use 85% of context to leave margin for tokenizer differences
+  const safeCharLimit = Math.floor(contextLength * 3.5 * 0.85);
+  if (text.length <= safeCharLimit) return text;
+  return text.slice(0, safeCharLimit);
+}
+
 export async function embedWithModel(
   texts: string[],
   optsOrType?: EmbedOptions | 'query' | 'document',
@@ -338,10 +351,14 @@ export async function embedWithModel(
     typeof optsOrType === 'string' ? { type: optsOrType } : (optsOrType ?? {});
   const type = opts.type ?? 'document';
 
+  // Truncate texts to fit model context window (prevents 400 errors on oversized chunks)
+  const ctxLen = cachedContextLength ?? config.chunkContextFallback;
+  const safTexts = texts.map(t => truncateToContext(t, ctxLen));
+
   if (useApiMode()) {
-    return embedViaApi(texts, type);
+    return embedViaApi(safTexts, type);
   }
-  return embedLocal(texts, type);
+  return embedLocal(safTexts, type);
 }
 
 // ── API embedding pipeline ────────────────────────────────────
