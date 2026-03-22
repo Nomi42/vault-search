@@ -20,13 +20,10 @@ import {
   getIndexingStatus,
   indexFile,
   indexVaultSync,
-  startBackgroundIndexing,
-  startWatcher,
 } from './core/indexer.js';
 import { initCore, initEmbedding } from './lifecycle.js';
 import { readNotes, search } from './core/searcher.js';
 import { startMcpServer } from './server.js';
-import { handleStdioLine } from './stdio-server.js';
 
 const execAsync = promisify(exec);
 
@@ -708,26 +705,12 @@ program
   .command('serve')
   .description('Start MCP server with HTTP/SSE transport')
   .option('--port <n>', 'HTTP port', '11236')
-  .option('--stdio', 'Use JSON-over-stdin/stdout transport (legacy, prefer "mcp" command)')
+  .option('--stdio', 'Use MCP stdio transport (same as "mcp" command)')
   .action(async (opts: { port: string; stdio?: boolean }) => {
     if (opts.stdio) {
-      // Legacy stdio serve mode (for Obsidian plugin IPC)
-      await initWriteMode();
-      const contextLength = await getContextLength();
-      startBackgroundIndexing(contextLength).catch((err) => {
-        process.stderr.write(`[serve] background indexing error: ${String(err)}\n`);
-      });
-      startWatcher(contextLength);
-      process.stdout.write(JSON.stringify({ ready: true }) + '\n');
-
-      const { createInterface } = await import('node:readline');
-      const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
-      for await (const line of rl) {
-        await handleStdioLine(line, search, (s) => process.stdout.write(s + '\n'));
-      }
+      await startMcpServer('stdio');
       return;
     }
-
     await startMcpServer('http', parseInt(opts.port));
   });
 
