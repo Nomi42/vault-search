@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import Database from 'better-sqlite3';
 import Table from 'cli-table3';
 import { Command } from 'commander';
 import { exec } from 'node:child_process';
@@ -70,90 +69,6 @@ async function openInObsidian(vaultPath: string, notePaths: string[]): Promise<v
         err instanceof Error ? err.message : String(err),
       );
     }
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Config discovery
-// ---------------------------------------------------------------------------
-
-/** Walk up from cwd looking for a file/dir with the given name. */
-function walkUpFind(name: string): string | undefined {
-  let dir = process.cwd();
-  while (true) {
-    if (existsSync(path.join(dir, name))) return dir;
-    const parent = path.dirname(dir);
-    if (parent === dir) return undefined;
-    dir = parent;
-  }
-}
-
-/**
- * Find .vault-search.db by walking up from dir, read vault_path / api_base_url
- * / api_model from its settings table, and inject them into process.env.
- */
-function discoverConfig(dbPathOpt?: string): void {
-  let dbFile: string | undefined = dbPathOpt;
-
-  if (!dbFile) {
-    const vaultDir = walkUpFind('.vault-search.db');
-    if (vaultDir) dbFile = path.join(vaultDir, '.vault-search.db');
-  }
-
-  if (!dbFile) {
-    if (!process.env.VAULT_PATH) {
-      const inferredVault = walkUpFind('.obsidian');
-      if (inferredVault) {
-        process.env.VAULT_PATH = inferredVault;
-      } else {
-        console.error(
-          'Error: Could not find .vault-search.db\n' +
-            'Run this command from inside your Obsidian vault, use --db <path>, or set VAULT_PATH.',
-        );
-        process.exit(1);
-      }
-    }
-    return;
-  }
-
-  try {
-    const db = new Database(dbFile, { readonly: true });
-    const get = (key: string) =>
-      (
-        db.prepare('SELECT value FROM settings WHERE key = ?').get(key) as
-          | { value: string }
-          | undefined
-      )?.value;
-
-    const vaultPath = get('vault_path');
-    const apiBaseUrl = get('api_base_url');
-    const apiModel = get('api_model');
-    const ignorePatternsJson = get('ignore_patterns');
-    db.close();
-
-    if (vaultPath && !process.env.VAULT_PATH) {
-      process.env.VAULT_PATH = vaultPath;
-    }
-    if (apiBaseUrl && apiBaseUrl !== 'https://api.openai.com/v1' && !process.env.OPENAI_BASE_URL) {
-      process.env.OPENAI_BASE_URL = apiBaseUrl;
-    }
-    if (apiModel && !process.env.OPENAI_EMBEDDING_MODEL) {
-      process.env.OPENAI_EMBEDDING_MODEL = apiModel;
-    }
-    if (ignorePatternsJson && !process.env.OBSIDIAN_IGNORE_PATTERNS) {
-      try {
-        const patterns = JSON.parse(ignorePatternsJson) as string[];
-        process.env.OBSIDIAN_IGNORE_PATTERNS = patterns.join(',');
-      } catch {
-        // Invalid JSON, ignore
-      }
-    }
-
-    if (!process.env.VAULT_PATH) {
-      process.env.VAULT_PATH = path.dirname(dbFile);
-    }
-  } catch {
-    // DB unreadable — let normal startup errors surface
   }
 }
 
@@ -322,11 +237,6 @@ program.hook('preAction', async (thisCommand) => {
   if (opts.vault) cliOverrides.vaultPath = opts.vault as string;
   if (opts.db) cliOverrides.dbPath = opts.db as string;
   initConfig({ cliOverrides: Object.keys(cliOverrides).length > 0 ? cliOverrides : undefined });
-  // Legacy discovery fallback — only if config-loader didn't resolve a DB path from VS_*/config file
-  const cfg = getConfig();
-  if (!cfg.vaultPath && !opts.db && !process.env.VS_DB_PATH && !process.env.DB_PATH) {
-    discoverConfig(opts.db as string | undefined);
-  }
 });
 
 // ---------------------------------------------------------------------------
