@@ -337,7 +337,7 @@ export async function embed(
  * This prevents 400 errors from API providers that reject oversized inputs.
  */
 function truncateToContext(text: string, contextLength: number): string {
-  const safeCharLimit = Math.floor(contextLength * 2.9);
+  const safeCharLimit = Math.floor(contextLength * 2.0);
   if (text.length <= safeCharLimit) return text;
   return text.slice(0, safeCharLimit);
 }
