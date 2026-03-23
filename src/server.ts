@@ -6,7 +6,7 @@ import express from 'express';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config, initConfig } from './core/config.js';
+import { config, initConfig, getConfig } from './core/config.js';
 import { log } from './core/logger.js';
 import {
   getDb,
@@ -18,7 +18,7 @@ import {
   saveConfigMeta,
   wipeDatabaseFiles,
 } from './core/db.js';
-import { getLocalModel, getContextLength, getEmbeddingDim, primeEmbeddingDim } from './core/embedder.js';
+import { getContextLength, getEmbeddingDim, primeEmbeddingDim } from './core/embedder.js';
 import {
   indexFile,
   indexVaultSync,
@@ -451,8 +451,7 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
   const embeddingAvailable = await initEmbedding();
 
   // Resolve model name and embedding dimension for reindex handler
-  const modelName =
-    config.apiKey || process.env.OPENAI_BASE_URL ? config.apiModel : `local:${getLocalModel()}`;
+  const modelName = getConfig().embedding.model;
   const storedModel = getStoredModel();
   if (storedModel && storedModel !== modelName) {
     log('warn', 'server', `embedding model mismatch: DB has "${storedModel}", current env has "${modelName}". Semantic search may be degraded. Run reindex to rebuild vectors.`);
