@@ -80,12 +80,24 @@ export async function startServices(embeddingAvailable = true): Promise<App> {
     }
   };
 
-  // Phase 2: embed pending chunks in background (skip if no embedding API)
-  if (embeddingAvailable) waitForIndexing().then(() => embedPendingChunks({
-    onProgress: (done, total) => {
-      progress('embedding', `${done}/${total} (${Math.round(done/total*100)}%)`);
-    },
-  })).catch(err => {
+  // Phase 2: embed pending chunks, then retry all failed (self-heal on restart)
+  if (embeddingAvailable) waitForIndexing().then(async () => {
+    const phase2 = await embedPendingChunks({
+      onProgress: (done, total) => {
+        progress('embedding', `${done}/${total} (${Math.round(done/total*100)}%)`);
+      },
+    });
+    progressDone();
+    if (phase2.embedded > 0 || phase2.failed > 0) {
+      log('info', 'embedding', `Phase 2 complete: ${phase2.embedded} embedded, ${phase2.failed} failed`);
+    }
+    // Startup retry sweep: reset all fail_counts and retry everything once.
+    // On new deployments, previously-failed chunks may now succeed with updated code.
+    const retry = await retryFailedChunks({ resetAll: true });
+    if (retry.succeeded > 0 || retry.failed > 0) {
+      log('info', 'embedding', `Startup retry: ${retry.succeeded} succeeded, ${retry.failed} failed`);
+    }
+  }).catch(err => {
     log('warn', 'lifecycle', `background embedding error: ${err instanceof Error ? err.message : String(err)}`);
   });
 
