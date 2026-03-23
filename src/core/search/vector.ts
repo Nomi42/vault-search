@@ -27,13 +27,16 @@ export function setCachedQueryEmbedding(query: string, model: string, embedding:
  * Uses a TTL cache (60s) to avoid re-embedding identical queries.
  */
 export async function embedQuery(text: string): Promise<Float32Array | null> {
+  // Cap query length to avoid slow embedding on very long inputs.
+  // 500 chars is more than enough for any reasonable search query.
+  const truncated = text.length > 500 ? text.slice(0, 500) : text;
   const model = config.apiModel;
-  const cached = getCachedQueryEmbedding(text, model);
+  const cached = getCachedQueryEmbedding(truncated, model);
   if (cached) return cached;
 
-  const [emb] = await embed([text], 'query');
+  const [emb] = await embed([truncated], 'query');
   if (emb) {
-    setCachedQueryEmbedding(text, model, emb);
+    setCachedQueryEmbedding(truncated, model, emb);
     return emb;
   }
   // null = embedding failed (already retried internally)
