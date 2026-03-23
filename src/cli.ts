@@ -320,7 +320,8 @@ program
     // Use config defaults for mode and limit when not explicitly set
     const cfg = getConfig();
     const effectiveMode = opts.mode ?? cfg.search.defaultMode;
-    const effectiveLimit = parseInt(opts.limit) || cfg.search.defaultLimit;
+    const parsedLimit = parseInt(opts.limit);
+    const effectiveLimit = Number.isNaN(parsedLimit) ? cfg.search.defaultLimit : parsedLimit;
 
     const results = await search(effectiveInput, {
       mode: effectiveMode,
