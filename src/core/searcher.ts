@@ -80,6 +80,10 @@ function cacheKey(input: string, options: SearchOptions): string {
 
 // eslint-disable-next-line sonarjs/cognitive-complexity -- primary search entry-point; complexity is inherent in the multi-mode, multi-filter pipeline
 export async function search(input: string, options: SearchOptions = {}): Promise<SearchResult[]> {
+  // Cap query length to prevent slow FTS5 queries and embedding calls
+  const MAX_QUERY_LENGTH = 500;
+  const safeInput = input.length > MAX_QUERY_LENGTH ? input.slice(0, MAX_QUERY_LENGTH) : input;
+
   const mode = options.mode ?? 'hybrid';
   const limit = Math.max(1, options.limit ?? 10);
   const threshold = Math.max(0, options.threshold ?? 0.0);
@@ -156,8 +160,9 @@ export async function search(input: string, options: SearchOptions = {}): Promis
     // Multi-query fan-out: run each query in parallel, merge via RRF, then rerank once.
     // Each sub-search uses a larger candidate pool so RRF has enough signal to rank correctly.
     const candidateLimit = Math.max(limit * 2, 20);
+    const safeQueries = options.queries.map((q) => q.length > MAX_QUERY_LENGTH ? q.slice(0, MAX_QUERY_LENGTH) : q);
     const perQueryResults = await Promise.all(
-      options.queries.map((q) => searchByQuery(q, mode, candidateLimit, snippetLength, false, candidatePaths)),
+      safeQueries.map((q) => searchByQuery(q, mode, candidateLimit, snippetLength, false, candidatePaths)),
     );
     results = rrfFusion(perQueryResults, 60);
     // Populate scores.hybrid on merged results (mirrors single-query hybrid path)
@@ -173,7 +178,7 @@ export async function search(input: string, options: SearchOptions = {}): Promis
       }
     }
   } else {
-    results = await searchByQuery(input, mode, limit, snippetLength, options.rerank ?? false, candidatePaths);
+    results = await searchByQuery(safeInput, mode, limit, snippetLength, options.rerank ?? false, candidatePaths);
   }
 
   // When pre-filtering was used, scope and tag filters are already applied in SQL.
