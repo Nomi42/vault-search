@@ -81,8 +81,8 @@ function cacheKey(input: string, options: SearchOptions): string {
 // eslint-disable-next-line sonarjs/cognitive-complexity -- primary search entry-point; complexity is inherent in the multi-mode, multi-filter pipeline
 export async function search(input: string, options: SearchOptions = {}): Promise<SearchResult[]> {
   const mode = options.mode ?? 'hybrid';
-  const limit = options.limit ?? 10;
-  const threshold = options.threshold ?? 0.0;
+  const limit = Math.max(1, options.limit ?? 10);
+  const threshold = Math.max(0, options.threshold ?? 0.0);
   const snippetLength = options.snippetLength ?? 300;
 
   // Path-based lookup when --path is given explicitly, OR when related mode is
