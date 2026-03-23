@@ -789,7 +789,7 @@ export function getCandidateNotePaths(db: DB, filters: {
   // Generic filter via json_extract on note_metadata
   if (filters.filter) {
     for (const [key, value] of Object.entries(filters.filter)) {
-      conditions.push(`json_extract(note_metadata, '$.${key.replace(/'/g, "''")}') = ?`);
+      conditions.push(`LOWER(json_extract(note_metadata, '$.${key.replace(/'/g, "''")}')) = LOWER(?)`);
       params.push(value);
     }
   }
