@@ -414,6 +414,8 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=60s \
 
 The container starts in HTTP/SSE mode on port 11236 by default.
 
+> **Critical: Always set `VS_DB_PATH` in Docker.** Without it, the database defaults to `~/.vault-search/data/vault-search.db` inside the container — not your mounted volume. This means embeddings are lost on every container rebuild, triggering a full re-embed (hours with Ollama). Set `VS_DB_PATH` to point at your mounted data volume (e.g., `VS_DB_PATH=/data/vault-search.db`).
+
 ### docker-compose.yml
 
 The included `docker-compose.yml` uses `network_mode: host` so the container can reach embedding APIs running on the host (e.g., LiteLLM on localhost):
