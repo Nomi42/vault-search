@@ -15,7 +15,7 @@ import {
   upsertLinks,
   upsertNote,
 } from './db.js';
-import { getContextLength } from './embedder.js';
+import { getContextLength, embedPendingChunks } from './embedder.js';
 import { isIgnored } from './ignore.js';
 import { bumpIndexVersion } from './searcher.js';
 
@@ -469,12 +469,28 @@ export function startWatcher(contextLength: number): void {
         ignoreInitial: true,
       });
 
+      // Debounced embedding: coalesce rapid file changes into a single embed pass
+      let embedTimer: ReturnType<typeof setTimeout> | null = null;
+      const EMBED_DEBOUNCE_MS = 5000; // wait 5s after last file change before embedding
+
+      const scheduleEmbed = () => {
+        if (embedTimer) clearTimeout(embedTimer);
+        embedTimer = setTimeout(() => {
+          embedTimer = null;
+          embedPendingChunks().catch((err) => {
+            log('warn', 'watcher', `error embedding pending chunks: ${err instanceof Error ? err.message : String(err)}`);
+          });
+        }, EMBED_DEBOUNCE_MS);
+      };
+
       const handleChange = (filePath: string) => {
         const existing = debounceTimers.get(filePath);
         if (existing) clearTimeout(existing);
         const timer = setTimeout(() => {
           debounceTimers.delete(filePath);
-          indexFile(filePath, contextLength).catch((err) => {
+          indexFile(filePath, contextLength).then((status) => {
+            if (status === 'indexed') scheduleEmbed();
+          }).catch((err) => {
             log('warn', 'watcher', `error indexing ${filePath}: ${err instanceof Error ? err.message : String(err)}`);
           });
         }, config.debounce);

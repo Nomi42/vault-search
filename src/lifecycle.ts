@@ -104,9 +104,13 @@ export async function startServices(embeddingAvailable = true): Promise<App> {
   // File watcher
   startWatcher(contextLength);
 
-  // Retry timer
+  // Retry timer: process both failed and pending chunks periodically
+  // (safety net for any pending chunks missed by the watcher embed trigger)
   const retryTimer = setInterval(
-    () => retryFailedChunks().catch(() => {}),
+    () => {
+      embedPendingChunks().catch(() => {});
+      retryFailedChunks().catch(() => {});
+    },
     config.embeddingRetryInterval * 60 * 1000,
   );
   retryTimer.unref();
