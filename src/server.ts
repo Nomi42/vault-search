@@ -518,11 +518,80 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
       }
     });
 
+    // ── REST API routes (alongside MCP/SSE transport) ──────────────────
+    httpApp.use(express.json());
+
+    httpApp.post('/api/search', async (req, res) => {
+      try {
+        const a = req.body as Record<string, unknown>;
+        const singleQuery = (a.query as string | undefined) ?? '';
+        const extraQueriesRaw = a.queries;
+        const extraQueries: string[] = Array.isArray(extraQueriesRaw)
+          ? (extraQueriesRaw as string[])
+          : [];
+        const allQueries = [singleQuery, ...extraQueries].filter(Boolean);
+        const inputStr = (a.path as string | undefined) ?? allQueries[0] ?? '';
+        const results = await search(inputStr, {
+          mode: a.mode as 'hybrid' | 'semantic' | 'fulltext' | 'title' | undefined,
+          scope: parseArrayParam(a.scope),
+          limit: a.limit as number | undefined,
+          threshold: a.threshold as number | undefined,
+          tag: parseArrayParam(a.tag),
+          related: a.related as boolean | undefined,
+          depth: a.depth as number | undefined,
+          direction: a.direction as 'outgoing' | 'backlinks' | 'both' | undefined,
+          snippetLength: a.snippet_length as number | undefined,
+          rerank: a.rerank as boolean | undefined,
+          notePath: a.path as string | undefined,
+          queries: allQueries.length > 1 ? allQueries : undefined,
+          filter: a.filter as Record<string, string> | undefined,
+          after: a.after as string | undefined,
+          before: a.before as string | undefined,
+        });
+        res.json({ results });
+      } catch (err) {
+        res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+
+    httpApp.post('/api/read', (req, res) => {
+      try {
+        const a = req.body as Record<string, unknown>;
+        const rawPaths = parseArrayParam(a.paths);
+        const pathsArray: string[] = Array.isArray(rawPaths)
+          ? rawPaths
+          : rawPaths
+            ? [rawPaths]
+            : [];
+        if (pathsArray.length === 0) {
+          res.status(400).json({ error: 'paths is required (string or array)' });
+          return;
+        }
+        const results = readNotes(pathsArray, {
+          snippetLength: a.snippet_length as number | undefined,
+          related: a.related !== false,
+        });
+        res.json({ results });
+      } catch (err) {
+        res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+
+    httpApp.get('/api/status', (_req, res) => {
+      try {
+        const data = getStatusData(contextLength);
+        res.json(data);
+      } catch (err) {
+        res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+
     httpApp.listen(effectivePort, () => {
       log('info', 'server', `HTTP server listening on port ${effectivePort}`);
       log('info', 'server', `SSE endpoint: http://localhost:${effectivePort}/sse`);
       log('info', 'server', `Health check: http://localhost:${effectivePort}/healthz`);
       log('info', 'server', `Status: http://localhost:${effectivePort}/status`);
+      log('info', 'server', `REST API: http://localhost:${effectivePort}/api/{search,read,status}`);
     });
   }
 
