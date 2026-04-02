@@ -215,6 +215,17 @@ export function getDb(): DB {
 }
 
 /**
+ * Close the current DB connection (if open). Safe to call when no connection is open.
+ * After this call _db is null — caller must openDb() before using the DB again.
+ */
+export function closeDb(): void {
+  if (_db) {
+    _db.close();
+    _db = null;
+  }
+}
+
+/**
  * Close the current DB connection (if open) and delete all DB files
  * (.db, .db-shm, .db-wal). Safe to call when no connection is open.
  * After this call _db is null — caller must openDb() before using the DB again.
