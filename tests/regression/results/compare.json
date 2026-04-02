@@ -1,0 +1,5388 @@
+[
+  {
+    "query": "docker networking",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.5714285714285714,
+    "top_path": "_Inbox/Vault Search Skill Guide.md",
+    "results": [
+  {
+    "path": "_Inbox/Vault Search Skill Guide.md",
+    "title": "Vault Search Skill Guide",
+    "tags": [
+      "obsidian",
+      "claude",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Vault Search Skill Guide > ## Report Mode\n...## Scope Flags\n\nNarrow your search with flags or natural language:\n\n| Flag | Example | Effect |\n|---|---|---|\n| `--reddit` | `/vault docker --reddit` | Only search `Sources/Reddit/` |\n| `--sub <name>` | `/vault networking --sub selfhosted` | Filter by s",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.925879685299738,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/WireGuard/SAVED_POST_1rra4pq.md",
+    "title": "WG-Busy – A geek-friendly WireGuard UI with Advanced Routing & BGP 🚀",
+    "tags": [
+      "networking",
+      "self-hosting",
+      "devops"
+    ],
+    "aliases": [],
+    "snippet": "# WG-Busy – A geek-friendly WireGuard UI with Advanced Routing & BGP 🚀 > ## AI Summary > ### Key Insights\n...Multiple WG-Busy instances can run on Docker hosts to form a mesh network, making it accessible to users without enterprise networking equipment.\n\n### Expert Perspectives\nThe creator demonst",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9254887718866304,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/docker/SAVED_POST_1ctw3zv.md",
+    "title": "[deleted by user]",
+    "tags": [
+      "discussion",
+      "python",
+      "self-hosting"
+    ],
+    "aliases": [],
+    "snippet": "# [deleted by user] > ## AI Summary > ### Key Insights\n...Original poster (LofiCoochie) experienced significant frustration with Docker daemon issues on WSL (Arch vs Ubuntu inconsistencies) and Podman networking problems, leading them to abandon containers. Community acknowledged Windows is harder b",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9205567300174414,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Research/Home LAN Subnet Migration - Collision-Free Private Ranges.md",
+    "title": "Home LAN Subnet Migration — Collision-Free Private Ranges",
+    "tags": [
+      "networking",
+      "homelab",
+      "vpn",
+      "self-hosting",
+      "openwrt"
+    ],
+    "aliases": [],
+    "snippet": "# Home LAN Subnet Migration — Collision-Free Private Ranges > ## Sources\n...configure-docker-specific-ipv4-address-range/view)\n[^13]: [Fix Docker Bridge Network Subnet Conflicts — oneuptime.com](https://oneuptime.com/blog/post/2026-02-08-how-to-fix-docker-bridge-network-subnet-conflicts-with-host/vi",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9198865063357528,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/Cloud/UPVOTE_POST_1qbu7rq.md",
+    "title": "Fun projects to learn cloud computing?",
+    "tags": [
+      "self-hosting",
+      "tutorial",
+      "devops",
+      "networking",
+      "security"
+    ],
+    "aliases": [],
+    "snippet": "# Fun projects to learn cloud computing? > ## AI Summary > ### Key Insights\n...Raspberry Pi is an Ideal Learning Platform**\nStrong consensus that Raspberry Pi 4 is perfect for beginners learning cloud and networking concepts. Multiple commenters affirmed this approach without reservation.\n\n**2. Prog",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9193942851418371,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": ".claude/skills/vault/SKILL.md",
+    "title": "SKILL",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# [Descriptive Title]: A Survey of My Saved Posts > ## Scope Flags\n...research\" | Filter by `{\"type\": \"research\"}` |\n| `--people` | Scope to `People/` |\n| `--after YYYY-MM-DD` | Only results after date |\n\nThese can be combined: `/vault report docker networking --reddit --sub selfhosted`\n\n## Error Ha",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.917978535497546,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/WireGuard/SAVED_POST_1m4qj7y.md",
+    "title": "# 🎉 stunmesh-go v1.3.0 Released! Wireguard helper for CGNAT/NAT traversal",
+    "tags": [
+      "networking",
+      "self-hosting",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# # 🎉 stunmesh-go v1.3.0 Released! Wireguard helper for CGNAT/NAT traversal > ## Real-World Use Cases\n...Connect cloud resources across providers\n\n## Getting Started\n\n```bash\n# Docker\ndocker pull tjjh89017/stunmesh:latest\n\n# Or download binary\nwget https://github.com/tjjh89017/stunmesh-go/releases/",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.911625669055277,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Research/Reddit-Stash Output Format and LLM Ingestion Patterns.md",
+    "title": "Reddit-Stash Output Format and LLM Ingestion Patterns",
+    "tags": [
+      "automation",
+      "reddit-stash",
+      "self-hosting",
+      "obsidian",
+      "gemini",
+      "research"
+    ],
+    "aliases": [],
+    "snippet": "# Route through existing LiteLLM gateway at 100.68.242.76:4000 > ## 4. Prompt Patterns for Trend Extraction > ### Daily Analysis Prompt\n...## New Saves ({{count}} items)\n\n{{#each saves}}\n- **r/{{sub}}**: \"{{title}}\" (↑{{score}}, {{num_comments}} comments)\n  Tags: {{tags}} | Keywords: {{keywords}} | ",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9087051787277268,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/Cloud/COMMENT_nzgnjlt.md",
+    "title": "COMMENT_nzgnjlt",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# Fun projects to learn cloud computing? > ## Comments:\n...After that you can play with Docker, like running Pi-hole, Home Assistant, or a tiny API. You’ll learn networking, ports, firewalls, all the basics without even noticing.\n\nOnce that makes sense, you can connect it to cloud services (AWS free",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9029659748571544,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "_Inbox/openclaw-config-reference.md",
+    "title": "openclaw-config-reference",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# OpenClaw Configuration Reference for Michael > ## USER.md — About Me > ### 4. Current main projects and areas of focus\n...NanoClaw, ZeroClaw, Spacebot, plus Khoj and n8n)\n- Containerized networking infrastructure: Tailscale exit nodes routing through Gluetun/TorGuard VPN on Docker/EC2\n- Cloudflare",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9021092580844042,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "kubernetes homelab",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.6745857317285889,
+    "top_path": "Sources/Reddit/devops/SAVED_POST_1g1w970.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/devops/SAVED_POST_1g1w970.md",
+    "title": "What’s the next 'Kubernetes' hotness for you?",
+    "tags": [
+      "devops",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# What’s the next \"Kubernetes\" hotness for you?\n\n**Upvotes:** 208 | **Permalink:** [Link](https://reddit.com/r/devops/comments/1g1w970/whats_the_next_kubernetes_hotness_for_you/)\n\nHi everyone,\n\nI've been a DevOps engineer for about 5 years now, working on the usual DevOps tasks like Kubernetes, CI/C",
+    "score": 0.6745857317285889,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9105613743499177,
+      "fuzzy_title": 0.30847162657976995,
+      "hybrid": 0.6745857317285889
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/aws/UPVOTE_POST_1o0hr9i.md",
+    "title": "Amazon EKS and Amazon EKS Distro now supports Kubernetes version 1.34",
+    "tags": [
+      "architecture",
+      "devops",
+      "self-hosting"
+    ],
+    "aliases": [],
+    "snippet": "# Amazon EKS and Amazon EKS Distro now supports Kubernetes version 1.34\n\n**Upvotes:** 36 | **Permalink:** [Link](https://reddit.com/r/aws/comments/1o0hr9i/amazon_eks_and_amazon_eks_distro_now_supports/)\n\nhttps://aws.amazon.com/about-aws/whats-new/2025/10/amazon-eks-distro-kubernetes-version-1-34/\n\n#",
+    "score": 0.6727941176470589,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9115539175408222,
+      "fuzzy_title": 0.30662854425743,
+      "hybrid": 0.6727941176470589
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/kubernetes/SAVED_POST_1cbc9l2.md",
+    "title": "Visualize your Kubernetes Network Costs with Kubecost",
+    "tags": [
+      "architecture",
+      "devops",
+      "discussion",
+      "networking"
+    ],
+    "aliases": [],
+    "snippet": "# Visualize your Kubernetes Network Costs with Kubecost\n\n**Upvotes:** 40 | **Permalink:** [Link](https://reddit.com/r/kubernetes/comments/1cbc9l2/visualize_your_kubernetes_network_costs_with/)\n\nhttps://blog.kubecost.com/blog/network-monitoring/\n\n## AI Summary\n\n### Key Insights\n\n**1. SaaS vs Self-Hos",
+    "score": 0.6631130063965884,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9102147596899168,
+      "fuzzy_title": 0.3089525978760094,
+      "hybrid": 0.6631130063965884
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/kubernetes/SAVED_POST_1d45ukv.md",
+    "title": "What are some (recent) deep-dive must-watch Kubernetes videos on YouTube?",
+    "tags": [
+      "devops",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# What are some (recent) deep-dive must-watch Kubernetes videos on YouTube?\n\n**Upvotes:** 62 | **Permalink:** [Link](https://reddit.com/r/kubernetes/comments/1d45ukv/what_are_some_recent_deepdive_mustwatch/)\n\nCurrently studying for the CKA! I know the Mumshad ones but wondering if some videos that a",
+    "score": 0.6622044622044622,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.910359651354975,
+      "fuzzy_title": 0.3797235092013445,
+      "hybrid": 0.6622044622044622
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/kubernetes/SAVED_POST_1cd2v5s.md",
+    "title": "Local development with Kubernetes",
+    "tags": [
+      "devops",
+      "discussion",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Local development with Kubernetes\n\n**Upvotes:** 30 | **Permalink:** [Link](https://reddit.com/r/kubernetes/comments/1cd2v5s/local_development_with_kubernetes/)\n\nHey Folks.\n\nI am looking for tools which could help us with our local development. \n\nThe scenario:\n\nEach developer has a local k8s cluste",
+    "score": 0.6531580374085117,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9101169022713991,
+      "fuzzy_title": 0.24391031588708156,
+      "hybrid": 0.6531580374085117
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "_Inbox/Homelab improvements.md",
+    "title": "Homelab improvements",
+    "tags": [],
+    "aliases": [],
+    "snippet": "\nI want to test replacing adguard home with blocky:\nhttps://github.com/GabeDuarteM/blocky-ui\nhttps://github.com/0xERR0R/blocky\n\n\n",
+    "score": 0.6372106154714849,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9065572895812083,
+      "fuzzy_title": 0.09470310255639217,
+      "hybrid": 0.6372106154714849
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Research/UPS and NUT for Homelab.md",
+    "title": "UPS and NUT for Homelab",
+    "tags": [
+      "homelab",
+      "self-hosting",
+      "monitoring",
+      "home-assistant"
+    ],
+    "aliases": [],
+    "snippet": "\n# UPS Sizing and NUT Setup for Homelab\n\n## Executive Summary\n\nFor an i7-6700 desktop (intel-pc) with 7 external USB drives and a GL.iNet Flint 2 router, a **1500VA / 900W pure sine wave line-interactive UPS** is the sweet spot. The **CyberPower CP1500PFCLCD** (~$240) is the best value pick; the **E",
+    "score": 0.6271063883299799,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9050773298804633,
+      "fuzzy_title": 0.13670718077222743,
+      "hybrid": 0.6271063883299799
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [
+      "Sources/Research/OpenWrt Flint 2 Homelab Services.md"
+    ],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Research/OpenWrt Flint 2 Homelab Services.md",
+    "title": "OpenWrt Flint 2 Homelab Services",
+    "tags": [
+      "openwrt",
+      "glinet",
+      "flint-2",
+      "homelab",
+      "self-hosted",
+      "networking",
+      "docker",
+      "monitoring"
+    ],
+    "aliases": [],
+    "snippet": "\n# OpenWrt / Flint 2 Homelab Services\n\n## Hardware Overview\n\nThe GL.iNet Flint 2 (GL-MT6000) is built on the **MediaTek MT7986 (Filogic 830)** SoC — a quad-core ARM Cortex-A53 clocked at 2.0 GHz. It ships with **1 GB DDR4 RAM** and **8 GB eMMC storage**, dual 2.5 GbE ports, four 1 GbE LAN ports, USB",
+    "score": 0.6011064369273325,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9001755041514308,
+      "fuzzy_title": 0.13632569475636547,
+      "hybrid": 0.6011064369273325
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenWRT-AP-Options.md",
+      "Sources/Research/OpenWrt Monitoring and Alerting Stack.md",
+      "Sources/Research/OpenWrt VLAN Setup on MT6000 with DSA.md",
+      "Sources/Research/UPS and NUT for Homelab.md",
+      "Sources/Research/Vanilla OpenWrt vs GL.iNet Firmware on Flint 2.md"
+    ],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Research/Linux Desktop Dashboard for Homelab Kiosk Display.md",
+    "title": "Linux Desktop Dashboard for Homelab Kiosk Display",
+    "tags": [
+      "homelab",
+      "linux",
+      "kiosk",
+      "dashboard",
+      "ring-camera",
+      "magicmirror",
+      "docker",
+      "ubuntu"
+    ],
+    "aliases": [],
+    "snippet": "\n# Linux Desktop Dashboard for Homelab Kiosk Display\n\n## Executive Summary\n\nFor a homelab kiosk dashboard on Ubuntu 24.04 with Ring cameras, the strongest contenders are **MagicMirror²** (richest plugin ecosystem, purpose-built for always-on displays) and **Glance** (lightest footprint, modern desig",
+    "score": 0.591055900621118,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9000875770404293,
+      "fuzzy_title": 0.13561088862484239,
+      "hybrid": 0.591055900621118
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1ps58jh.md",
+    "title": "What self-hosted DNS server do you use and why?",
+    "tags": [
+      "discussion",
+      "networking",
+      "reference",
+      "self-hosting"
+    ],
+    "aliases": [],
+    "snippet": "# What self-hosted DNS server do you use and why? > ## AI Summary > ### Expert Perspectives\n...though acknowledge it requires programmatic management (Ansible/scripts) rather than web UIs\n- **Kubernetes users** note AdGuard Home doesn't scale well beyond single instances; Blocky recommended for HA d",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9309072088285864,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "obsidian plugins",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7097505668934241,
+    "top_path": "Sources/Reddit/ObsidianMD/SAVED_POST_1pptlsq.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1pptlsq.md",
+    "title": "Where can I find beta plugins/themes for Obsidian?",
+    "tags": [
+      "discussion",
+      "obsidian"
+    ],
+    "aliases": [],
+    "snippet": "# Where can I find beta plugins/themes for Obsidian?\n\n**Upvotes:** 4 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1pptlsq/where_can_i_find_beta_pluginsthemes_for_obsidian/)\n\nI've just discovered the BRAT tool, and I'm interested in exploring some of the lesser-known plugins and t",
+    "score": 0.7097505668934241,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.922136637001121,
+      "fuzzy_title": 0.8432169545671767,
+      "hybrid": 0.7097505668934241
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1ho5t0y.md",
+    "title": "Obsidian Plugins for Writers",
+    "tags": [
+      "obsidian",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Obsidian Plugins for Writers\n\n**Upvotes:** 243 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1ho5t0y/obsidian_plugins_for_writers/)\n\nI do almost all of my personal and professional writing in Obsidian. In 2024, I've composed almost 500,000 words after clicking on the purple icon",
+    "score": 0.6875,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9208471807009773,
+      "fuzzy_title": 0.9834859331075142,
+      "hybrid": 0.6875
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1qm8t91.md",
+    "title": "Offline CLI for stripping + summarizing Obsidian notes (no plugins, no cloud)",
+    "tags": [
+      "obsidian",
+      "automation",
+      "privacy"
+    ],
+    "aliases": [],
+    "snippet": "# Offline CLI for stripping + summarizing Obsidian notes (no plugins, no cloud)\n\n**Upvotes:** 3 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1qm8t91/offline_cli_for_stripping_summarizing_obsidian/)\n\nI built a small offline CLI tool that takes Markdown notes and turns them into:\n\n",
+    "score": 0.6768736357021586,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9216039960935252,
+      "fuzzy_title": 0.8389300844662132,
+      "hybrid": 0.6768736357021586
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1kfixvv.md",
+    "title": "Brief review of the most well-known Obsidian AI plugins",
+    "tags": [
+      "genai",
+      "obsidian",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Brief review of the most well-known Obsidian AI plugins\n\n**Upvotes:** 79 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1kfixvv/brief_review_of_the_most_wellknown_obsidian_ai/)\n\n⸻\n\nA brief review of the most well-known Obsidian AI plugins:\n\n•Smart Connections: In addition to disp",
+    "score": 0.6622044622044622,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.91957001357838,
+      "fuzzy_title": 0.8424197874888648,
+      "hybrid": 0.6622044622044622
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1m045ng.md",
+    "title": "Favorite BRAT Plugins",
+    "tags": [
+      "automation",
+      "genai",
+      "obsidian",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Favorite BRAT Plugins\n\n**Upvotes:** 22 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1m045ng/favorite_brat_plugins/)\n\nI’ve seen a couple of great plugins lately available only through BRAT either because they’re in testing or other reasons.\n\n- TaskNotes\n- Breadcrumbs (widely ava",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.920850661048009,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1e5lw9k.md",
+    "title": "What should I know before I put all my notes into Obsidian?",
+    "tags": [
+      "discussion",
+      "obsidian",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# What should I know before I put all my notes into Obsidian? > ## AI Summary > ### Key Insights\n...The issue stems from iCloud's space-saving feature that deletes local files after upload, while Obsidian requires local file access. One user noted iOS 18 will improve this, but alternative sync metho",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9199366664316966,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1ejnxn5.md",
+    "title": "PSA: how to reduce startup loading time from 2 to 5 seconds all the way down to under a second!",
+    "tags": [
+      "obsidian",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# PSA: how to reduce startup loading time from 2 to 5 seconds all the way down to under a second! > ## AI Summary > ### Key Insights\n...Multiple Implementation Approaches Available**\nThree methods discussed: (1) Original unmaintained plugin, (2) Manual FastStart script method that doesn't rely on pl",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9194107754545894,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1qf6x9z.md",
+    "title": "Plugins that help with Bases and Base organisation? I.e. color coding things, or being able to sort things differently?",
+    "tags": [
+      "obsidian",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Plugins that help with Bases and Base organisation? I.e. color coding things, or being able to sort things differently?\n\n**Upvotes:** 10 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1qf6x9z/plugins_that_help_with_bases_and_base/)\n\nI have a lot of data about things (people with ",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9186322318567557,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1n76p1d.md",
+    "title": "I'm addicted. Obsidian is actually amazing for writing books :)",
+    "tags": [
+      "automation",
+      "obsidian",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# I'm addicted.\n...Obsidian is actually amazing for writing books :)\n\n**Upvotes:** 1757 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1n76p1d/im_addicted_obsidian_is_actually_amazing_for/)\n\n![Image](1n76p1d.png)\n**Original Image URL:** [Link](https://i.redd.it/md1omdr11wmf1.png)\n\n",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9182835342618552,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1mhj9w4.md",
+    "title": "I need to add a third brain to my second brain, need suggestions for AI plugins that can help manage the whole vault and do stuff like creating and modifying templates directly from prompts, preferably that can have full access to modify the whole vault and it's contents. Must be Ollama compatible.",
+    "tags": [
+      "automation",
+      "discussion",
+      "genai",
+      "obsidian",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# I need to add a third brain to my second brain, need suggestions for AI plugins that can help manage the whole vault and do stuff like creating and modifying templates directly from prompts, preferably that can have full access to modify the whole vault and it's contents. Must be Ollama compatible",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9181888541702828,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "self-hosted vpn",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7075892857142857,
+    "top_path": "Sources/Reddit/selfhosted/SAVED_POST_1mgetwg.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1mgetwg.md",
+    "title": "How can I bypass DPI with a self hosted VPN?",
+    "tags": [
+      "discussion",
+      "networking",
+      "self-hosting",
+      "tutorial",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# How can I bypass DPI with a self hosted VPN?\n\n**Upvotes:** 81 | **Permalink:** [Link](https://reddit.com/r/selfhosted/comments/1mgetwg/how_can_i_bypass_dpi_with_a_self_hosted_vpn/)\n\nI live in a country where ISPs applied DPI, a few years ago before they do that I used to have a self hosted OpenVPN",
+    "score": 0.7075892857142857,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9382956444957842,
+      "fuzzy_title": 0.5781376991106031,
+      "hybrid": 0.7075892857142857
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1pyxkpg.md",
+    "title": "Self hosted essentials",
+    "tags": [
+      "reference",
+      "self-hosting"
+    ],
+    "aliases": [],
+    "snippet": "# Self hosted essentials\n\n**Upvotes:** 555 | **Permalink:** [Link](https://reddit.com/r/selfhosted/comments/1pyxkpg/self_hosted_essentials/)\n\nI know that the things that we self host are very personal and depends a lot on our needs. \n\nBut we all have some 3, 4 or 5 “essentials” that are always the f",
+    "score": 0.6832437275985663,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9305501267667424,
+      "fuzzy_title": 0.281102462526331,
+      "hybrid": 0.6832437275985663
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/DigitalEscapeTools/SAVED_POST_1rmow1k.md",
+    "title": "File Browser – Self-Hosted Alternative to Google Drive / Dropbox",
+    "tags": [
+      "self-hosting",
+      "privacy",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# File Browser – Self-Hosted Alternative to Google Drive / Dropbox\n\n**Upvotes:** 417 | **Permalink:** [Link](https://reddit.com/r/DigitalEscapeTools/comments/1rmow1k/file_browser_selfhosted_alternative_to_google/)\n\n![Image](1rmow1k.jpeg)\n**Original Image URL:** [Link](https://i.redd.it/wcwc62dighng1",
+    "score": 0.6582024940233896,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9263217297905668,
+      "fuzzy_title": 0.5762878982567834,
+      "hybrid": 0.6582024940233896
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1rii2xg.md",
+    "title": "Selfhost a Resilient Remote Access, Ditch Old VPN Protocols",
+    "tags": [
+      "vpn",
+      "self-hosting",
+      "privacy",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# Selfhost a Resilient Remote Access, Ditch Old VPN Protocols\n...## AI Summary\n\n*This post had 3 comments - not enough for a detailed summary.*\n\n**Post Overview:** A comprehensive guide to setting up V2Ray as a DPI-resistant alternative to Wireguard/OpenVPN/Tailscale for self-hosted remote access. T",
+    "score": 0.6380164813000634,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9249024559476291,
+      "fuzzy_title": 0.2809050301522229,
+      "hybrid": 0.6380164813000634
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Research/ntfy vs Pushover Self-Hosted Notifications.md",
+    "title": "ntfy vs Pushover Self-Hosted Notifications",
+    "tags": [
+      "self-hosting",
+      "automation",
+      "notifications",
+      "homelab"
+    ],
+    "aliases": [],
+    "snippet": "# ntfy vs Pushover: Self-Hosted Notifications > ## Recommendations\n...2. **Keep Pushover** for one-way monitoring alerts (WAN down, disk failure, VPN reconnects) where iOS reliability and polish matter more than interactivity. Existing flint2 and Grafana integrations can stay untouched.\n\n3. **Run nt",
+    "score": 0.5817826518112349,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9112867072255846,
+      "fuzzy_title": 0.5788301501422991,
+      "hybrid": 0.5817826518112349
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/OSINT/SAVED_POST_1pttn43.md",
+    "title": "Why Do Guides Say 'Don't Use a VPN For Sock Puppet Accounts?'",
+    "tags": [
+      "discussion",
+      "security",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# Why Do Guides Say 'Don't Use a VPN For Sock Puppet Accounts?' > ## AI Summary > ### Key Insights\n...Residential Proxies > Commercial VPNs**\n**Moderate consensus** - Residential proxies appear as legitimate home connections rather than datacenter IPs, reducing detection risk. Some suggest self-host",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9302623873386853,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1rt3q2c.md",
+    "title": "I developed web server to host local obsidian vault",
+    "tags": [
+      "obsidian",
+      "self-hosting",
+      "syncthing",
+      "vpn",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# I developed web server to host local obsidian vault > ## AI Summary > ### Key Insights\n...Syncthing + VPN Remains the Dominant Solution**\nModerate-to-strong consensus that Syncthing (free) + Tailscale/Zerotier (free VPN) is the established, battle-tested approach. Top-voted comments repeatedly sug",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9271656399510617,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1q6tmwv.md",
+    "title": "My journey with free sync",
+    "tags": [
+      "automation",
+      "obsidian",
+      "self-hosting",
+      "syncthing",
+      "tutorial",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# My journey with free sync > ## AI Summary > ### Practical Takeaways\n...For basic phone + PC sync without workplace restrictions, Syncthing alone may suffice without VPN complexity\n2. Workplace firewalls (especially OpenDNS/Cisco Umbrella) commonly block Tailscale Funnel and self-hosted solutions\n3",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9266496846511001,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1qyoxzx.md",
+    "title": "Alternative to Cloudfare to not expose ports ?",
+    "tags": [
+      "self-hosting",
+      "networking",
+      "privacy",
+      "security",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# Alternative to Cloudfare to not expose ports ? > ## AI Summary > ### Practical Takeaways\n...Use Cloudflare Tunnels (convenient, well-documented) or Tailscale Funnel (private, VPN-based).\n2. For privacy-focused users: Pangolin on cheap VPS ($10-60/year) with Tailscale ACLs to restrict VPS access to",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9242583857816662,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/Tailscale/SAVED_POST_1pm275j.md",
+    "title": "Fortinet blocking Tailscale/WireGuard?",
+    "tags": [
+      "discussion",
+      "networking",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# Fortinet blocking Tailscale/WireGuard? > ## AI Summary > ### Key Insights\n...even more aggressively than standard VPN traffic. This is counterproductive for bypassing restrictions. (Expert insight from tertiaryprotein-3D)\n\n**3. Multiple Workaround Strategies Exist**\nThe community identified severa",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.921893537703586,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "backup strategy",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.6777777777777778,
+    "top_path": "Sources/Reddit/iCloud/SAVED_POST_1q49k25.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/iCloud/SAVED_POST_1q49k25.md",
+    "title": "Best way to keep local backup of iCloud storage?",
+    "tags": [
+      "self-hosting",
+      "backup",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Best way to keep local backup of iCloud storage?\n\n**Upvotes:** 51 | **Permalink:** [Link](https://reddit.com/r/iCloud/comments/1q49k25/best_way_to_keep_local_backup_of_icloud_storage/)\n\nA few months ago I upgraded from an M1 iMac to an M4 MacBook Air. I’m super happy with the upgrade, but it does ",
+    "score": 0.6777777777777778,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9054864589742115,
+      "fuzzy_title": 0.2052800588896566,
+      "hybrid": 0.6777777777777778
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Research/ZFS Send Receive Offsite Backups.md",
+    "title": "ZFS Send Receive Offsite Backups",
+    "tags": [
+      "zfs",
+      "backup",
+      "replication",
+      "infrastructure",
+      "homelab",
+      "storage"
+    ],
+    "aliases": [],
+    "snippet": "# authorized_keys on backup server > ## Sources\n...t/3-2-1-backup-of-zfs-in-a-home-server-environment/4174)\n[^22]: [Backup Strategy 2021 — TheOrangeOne](https://theorangeone.net/posts/backup-strategy-2021/)\n[^23]: [rsync.net ZFS Cloud Storage](https://www.rsync.net/products/zfsintro.html)\n[^24]: [Op",
+    "score": 0.6725193956717027,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9066561091152846,
+      "fuzzy_title": 0.09075612917123403,
+      "hybrid": 0.6725193956717027
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Work/Atlas Strategy Meeting (Recurring).md",
+    "title": "Atlas Strategy Meeting (Recurring)",
+    "tags": [
+      "jpmc",
+      "networking",
+      "atlas-2",
+      "architecture",
+      "training"
+    ],
+    "aliases": [],
+    "snippet": "\n\nDarren Marvin\nSCD - for sending confidential information across (JPMorgan dropbox)\nSecure Content Delivery is good for sending vast majority of stuff\n\nHCD - highly confidential data (like ip addresses)\nJPMC internal identiy and access management\nwinnie - aws SA for a while, she is backup expertise",
+    "score": 0.6664605236033807,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9007592665296908,
+      "fuzzy_title": 0.27956163238103576,
+      "hybrid": 0.6664605236033807
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Research/Automated Nightly Backups of OpenClaw State.md",
+    "title": "Automated Nightly Backups of OpenClaw State",
+    "tags": [
+      "self-hosting",
+      "backup",
+      "openclaw",
+      "automation",
+      "homelab"
+    ],
+    "aliases": [],
+    "snippet": "# Automated Nightly Backups of OpenClaw State > ## Analysis > ### Recommended Architecture\n...local path (e.g., /backup/openclaw)│\n└─────────────────────────────────────────────────┘\n```\n\n### Two viable strategies\n\n**Strategy A: Pre-hook `.backup` + directory snapshot (Recommended)**\n\nSimplest appro",
+    "score": 0.6543217976053798,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8996663925419357,
+      "fuzzy_title": 0.20537969544134094,
+      "hybrid": 0.6543217976053798
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [
+      "_Inbox/2026-03-18 Home Infra Session — Massive Build Day.md",
+      "_Inbox/OpenClaw Operations Runbook.md"
+    ],
+    "backlinks": [
+      "Sources/Research/OpenClaw Config Ownership Models.md"
+    ],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/iCloud/SAVED_POST_1peytoc.md",
+    "title": "Google Drive > iCloud. Best workflow for sync and backup.",
+    "tags": [
+      "productivity",
+      "self-hosting",
+      "privacy"
+    ],
+    "aliases": [],
+    "snippet": "# Google Drive > iCloud. Best workflow for sync and backup. > ## AI Summary > ### Practical Takeaways\n...Pair cloud storage with scheduled backups via Carbon Copy Cloner or similar tools to an external SSD/NAS\n3. Treat cloud services as sync layers only—implement separate backup strategy (external d",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9087922889510192,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Archive/quill-retrofit/2026-02-10 JPMC-Account-Team-Product-Enga_-Things-They-Said.md",
+    "title": "2026-02-10 JPMC-Account-Team-Product-Enga_-Things-They-Said",
+    "tags": [
+      "jpmc",
+      "genai"
+    ],
+    "aliases": [
+      "JPMC-Account-Team-Product-Enga_-Things-They-Said"
+    ],
+    "snippet": "# Key Quotes > ## DynamoDB and AWS Backup Integration Warning\n...There's a lot of misinformation going out around that.\"\n\n- DynamoDB and AWS Backup integration is returning, but team members are cautioned to avoid deep customer conversations due to circulating misinformation. Guidance should be soug",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9038604506196434,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Work/2026-02-10 JPMC Account Team Product Engagement.md",
+    "title": "2026-02-10 JPMC Account Team Product Engagement",
+    "tags": [
+      "jpmc",
+      "genai"
+    ],
+    "aliases": [
+      "JPMC-Account-Team-Product-Enga_-Internal-Syncup"
+    ],
+    "snippet": "# Key Quotes > ## DynamoDB and AWS Backup Integration Warning\n...There's a lot of misinformation going out around that.\"\n\n- DynamoDB and AWS Backup integration is returning, but team members are cautioned to avoid deep customer conversations due to circulating misinformation. Guidance should be soug",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.902814082610696,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/woodstoving/SAVED_POST_1ow5mz5.md",
+    "title": "Combining heat pumps with a wood stove- strategies?",
+    "tags": [
+      "discussion",
+      "home"
+    ],
+    "aliases": [],
+    "snippet": "# Combining heat pumps with a wood stove- strategies?\n...Does anyone have a strategy they use combining the two? We figure to burn at cold temperatures and power failures and ambiance, but wonder at the complications of the two sources of heat.\n\nLong burns? Daily? Occasional? morning or evening?\n\n##",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8986155622199045,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/iCloud/SAVED_POST_1qcjeuy.md",
+    "title": "Migrating 9TB from Dropbox to iCloud: Can I keep my \"Local Server Backup\" workflow?",
+    "tags": [
+      "obsidian",
+      "self-hosting",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Migrating 9TB from Dropbox to iCloud: Can I keep my \"Local Server Backup\" workflow?\n...backup setup using iCloud for a library of this size?\n\nI am fully within the Apple ecosystem and don't need support for other operating systems, but the local backup of my cloud data is a non-negotiable part of ",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8979149323915037,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/iCloud/SAVED_POST_1pzfp8w.md",
+    "title": "If your only Photos 'backup' is iCloud, please make this your New Year's Resolution.",
+    "tags": [
+      "investing",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# If your only Photos \"backup\" is iCloud, please make this your New Year's Resolution. > ## AI Summary > ### Key Insights\n...3-2-1 backup rule (3 copies, 2 different media, 1 offsite) with quarterly backup frequency considered sufficient for most users.\n\n### Practical Takeaways\n1. Enable \"Download O",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8976198513338839,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "linux performance tuning",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7005339770316729,
+    "top_path": "Sources/Research/GL-MT6000 WiFi Performance on OpenWrt.md",
+    "results": [
+  {
+    "path": "Sources/Research/GL-MT6000 WiFi Performance on OpenWrt.md",
+    "title": "GL-MT6000 WiFi Performance on OpenWrt",
+    "tags": [
+      "infrastructure",
+      "networking",
+      "wifi",
+      "research"
+    ],
+    "aliases": [],
+    "snippet": "# GL-MT6000 WiFi Performance on OpenWrt > ## Conclusion\n...No software tuning we found closes the gap to the proprietary driver's ~700 Mbps. The mt76 driver will improve over time. Options for better WiFi performance:\n\n1. **GL.iNet Native OpenWrt** — proprietary MTK WiFi driver, vanilla OpenWrt othe",
+    "score": 0.7005339770316729,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9203129615997466,
+      "fuzzy_title": 0.2448761479465098,
+      "hybrid": 0.7005339770316729
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Research/VPN Tunnel Performance Optimization on OpenWrt MT7986A.md",
+    "title": "VPN Tunnel Performance Optimization on OpenWrt MT7986A",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# VPN/Tunnel Performance Optimization — OpenWrt 24.10.6 on GL-MT6000 (MT7986A) > ## 1. WireGuard Performance on OpenWrt MT7986A > ### Hardware Crypto Acceleration\n...GL.iNet advertises up to **900 Mbps WireGuard throughput** on this hardware, which tracks with the 4x A53 @ 2.0 GHz running ChaCha20 e",
+    "score": 0.6875,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9190519758519452,
+      "fuzzy_title": 0.3425017422849484,
+      "hybrid": 0.6875
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/linux_on_mac/SAVED_POST_1rivb9w.md",
+    "title": "MacBook9,1 Linux Distro",
+    "tags": [
+      "linux",
+      "troubleshooting",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# MacBook9,1 Linux Distro\n\n**Upvotes:** 8 | **Permalink:** [Link](https://reddit.com/r/linux_on_mac/comments/1rivb9w/macbook91_linux_distro/)\n\nHi everybody!\n\nI have a MacBook9,1 (2016 MacBook) that I'd like to repurpose. OCLP Sequoia is pretty slow on it, so I was thinking of moving to some sort of ",
+    "score": 0.6019849035504613,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.906583556239012,
+      "fuzzy_title": 0.03180816613326388,
+      "hybrid": 0.6019849035504613
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Research/OpenWrt SQM CAKE on Flint 2 MT6000.md",
+    "title": "OpenWrt SQM CAKE on Flint 2 MT6000",
+    "tags": [
+      "openwrt",
+      "networking",
+      "homelab",
+      "glinet",
+      "flint-2"
+    ],
+    "aliases": [],
+    "snippet": "\n# SQM / CAKE QoS on the GL.iNet Flint 2 (MT6000) — Is It Worth It?\n\n## Executive Summary\n\nFor a Flint 2 (MT6000) on **symmetric gigabit fiber**, SQM with CAKE is **probably unnecessary** — and comes with a meaningful performance cost. The MT6000's quad-core Cortex-A53 at 2.0 GHz can run CAKE at **~",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9269087144834111,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Reddit/GlInet/SAVED_POST_1j2x2jp.md",
+      "Sources/Reddit/openwrt/SAVED_POST_1rwk4pr.md",
+      "Sources/Research/Ansible OpenWrt Automation.md"
+    ],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/espresso/SAVED_POST_1eivzwz.md",
+    "title": "Need help with fine tuning shot",
+    "tags": [
+      "coffee",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# Need help with fine tuning shot\n\n**Upvotes:** 14 | **Permalink:** [Link](https://reddit.com/r/espresso/comments/1eivzwz/need_help_with_fine_tuning_shot/)\n\nhttps://v.redd.it/h6pboho32egd1\n\n## AI Summary\n\n### Key Insights\n\n**1. Volumetric Dosing Misunderstanding**\nStrong consensus: The OP's main iss",
+    "score": 0.5675236522787431,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9026732625440957,
+      "fuzzy_title": 0.07173865220285983,
+      "hybrid": 0.5675236522787431
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/CleetusMcFarland/UPVOTE_POST_1oqcwn8.md",
+    "title": "McFlurry 1st Qualifier",
+    "tags": [
+      "cars",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# McFlurry 1st Qualifier > ## AI Summary > ### Key Insights\n...This appears to be an important detail for fans tracking different drivers' performances with the vehicle.\n\n**3. Speed Impression**\nThe car demonstrated impressive velocity during the run, with observers noting it was \"booking it\" down t",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9198767287294475,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/CleetusMcFarland/UPVOTE_POST_1qyldny.md",
+    "title": "The 2JZ Civic Lives!  First pass of Day 5 Sick Week 2026!",
+    "tags": [
+      "cars",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# The 2JZ Civic Lives!  First pass of Day 5 Sick Week 2026! > ## AI Summary > ### Key Insights\n...Car Performance Potential vs. Current Results**\nStrong consensus that the 8.53 ET first pass significantly underperforms the car's built capability. Multiple commenters note the 2JZ Civic is engineered ",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9173982262107009,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/CleetusMcFarland/UPVOTE_POST_1oby7p9.md",
+    "title": "Eagle out testing",
+    "tags": [
+      "cars"
+    ],
+    "aliases": [],
+    "snippet": "# Eagle out testing > ## AI Summary > ### Practical Takeaways\n...Pete Harrell's presence adds credibility and safety to the tuning process, given Cleetus's history of mechanical failures (\"rod breaker McFarland\")\n4. Expect upcoming YouTube content from both Cleetus and potentially Pete Harrell docum",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.915844843019025,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/Qwen_AI/SAVED_POST_1mb7mtd.md",
+    "title": "I fine-tuned Qwen 3 0.6B -- here's what helped me get good results (and other learnings)",
+    "tags": [
+      "genai",
+      "reference",
+      "security",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# I fine-tuned Qwen 3 0.6B -- here's what helped me get good results (and other learnings) > ## AI Summary > ### Key Insights\n...Technical optimization suggestion**\n[Expert perspective from /u/asankhs]\nFor QLoRA implementations, the ellora recipe's accuracy recovery adapter can improve 4-bit quantiz",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9148599028780362,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/ClaudeAI/UPVOTE_POST_1piem44.md",
+    "title": "Anthropic is donating the Model Context Protocol (MCP) to the Linux Foundation",
+    "tags": [
+      "genai",
+      "mcp",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Anthropic is donating the Model Context Protocol (MCP) to the Linux Foundation > ## AI Summary > ### Key Insights\n...Linux Foundation stewardship seen as legitimizing move**\nStrong consensus that donating MCP to the Linux Foundation is positive for long-term viability and adoption. Community views",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.914852386442037,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "python automation",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.645728978828558,
+    "top_path": "Sources/Research/Ansible OpenWrt Automation.md",
+    "results": [
+  {
+    "path": "Sources/Research/Ansible OpenWrt Automation.md",
+    "title": "Ansible OpenWrt Automation",
+    "tags": [
+      "research",
+      "ansible",
+      "openwrt",
+      "homelab",
+      "iac",
+      "glinet",
+      "wireguard",
+      "tailscale",
+      "vlan"
+    ],
+    "aliases": [],
+    "snippet": "\n# Ansible Automation for OpenWrt Routers\n\n## Executive Summary\n\nManaging OpenWrt routers with Ansible is a well-established pattern in the homelab and enterprise community, with several mature projects addressing different scales and philosophies. The ecosystem has recently consolidated around the ",
+    "score": 0.645728978828558,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.909373782302446,
+      "fuzzy_title": 0.35085113471816254,
+      "hybrid": 0.645728978828558
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenWrt SQM CAKE on Flint 2 MT6000.md",
+      "Sources/Research/OpenWrt VLAN Setup on MT6000 with DSA.md"
+    ],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Research/Facebook Marketplace Automation and Computer-Use Agents.md",
+    "title": "Facebook Marketplace Automation and Computer-Use Agents",
+    "tags": [
+      "automation",
+      "self-hosting",
+      "openclaw",
+      "gemini",
+      "research"
+    ],
+    "aliases": [],
+    "snippet": "# Facebook Marketplace Automation and Computer-Use Agents > ## Feasibility Summary\n...+ Claude | ⚠️ Medium | High | $10–30 tokens | Low |\n| passivebot/fb-marketplace-scraper (self-hosted) | ⚠️ Medium | Medium | $0 | Medium |\n| Gemini Computer Use via Vertex AI | ⚠️ Low-Medium | High | Variable | Low",
+    "score": 0.5849406124005666,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9063343741945951,
+      "fuzzy_title": 0.5223544967903775,
+      "hybrid": 0.5849406124005666
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/notebooklm/UPVOTE_POST_1qbopkm.md",
+    "title": "I built a full Python Client for NotebookLM (Direct API calls, no Selenium runtime, fully typed)",
+    "tags": [
+      "python",
+      "automation",
+      "genai",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# I built a full Python Client for NotebookLM (Direct API calls, no Selenium runtime, fully typed)\n\n**Upvotes:** 79 | **Permalink:** [Link](https://reddit.com/r/notebooklm/comments/1qbopkm/i_built_a_full_python_client_for_notebooklm/)\n\nHi everyone,\nI know there have been a few scripts floating aroun",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9198925738956331,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1m7jjjw.md",
+    "title": "Looking for Help Parsing & Sorting ChatGPT Archive into Obsidian Vault (Markdown + Python + VS Code)",
+    "tags": [
+      "discussion",
+      "obsidian",
+      "productivity",
+      "python"
+    ],
+    "aliases": [],
+    "snippet": "# Topic:\n...Creating Folder Structure in Python\n**Date:** 2024-12-01  \n**Time:** 14:32  \n**Project:** Obsidian Automation Vault\n\n---\n\n### User:\n> How do I create a folder structure in Python using os.makedirs?\n\n### ChatGPT:\nYou can use the `os.makedirs(path, exist_ok=True)` function to create nested",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9196532414402201,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Research/Monarch Money Data Access Workarounds.md",
+    "title": "Monarch Money Data Access Workarounds",
+    "tags": [
+      "finance",
+      "automation",
+      "self-hosting",
+      "personal-bi",
+      "home"
+    ],
+    "aliases": [],
+    "snippet": "# Click \"Download Transactions\" → wait for download > ### 5c.\n...Recommended Pipeline (Using Python Library Instead)\n\nCSV export automation is **unnecessary** given the Python library. Preferred pattern:\n\n```bash\n# cron: daily at 7am\n0 7 * * * /usr/bin/python3 /scripts/monarch_daily_pull.py\n```\n\n```",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9150677912894623,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Reddit/MonarchMoney/SAVED_POST_1h8ws1s.md",
+      "Sources/Research/Monarch Money API and MCP Integration.md",
+      "Sources/Research/Personal Life Automation Brainstorm.md"
+    ],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/AI_Agents/SAVED_POST_1kvgfge.md",
+    "title": "FOR AI AGENCIES - When clients talk about building AI automation, do you use tools like Make / n8n or custom code?",
+    "tags": [
+      "discussion",
+      "genai"
+    ],
+    "aliases": [],
+    "snippet": "# FOR AI AGENCIES - When clients talk about building AI automation, do you use tools like Make / n8n or custom code? > ## AI Summary > ### Practical Takeaways\n...Treat automation tools as \"tools in a tool belt\" - use the right tool for each specific job\n5. Customer relationship ownership matters mor",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9145012404833607,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1qjww6s.md",
+    "title": "Obsidian Websites",
+    "tags": [
+      "obsidian",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Obsidian Websites > ## AI Summary > ### Key Insights\n...Superb_Sell_8234 uses Hugo + Python SFTP automation, Zachatoo uses Astro on Vercel, and R4niel uses Python mkdocs with GitHub Actions. These suggest power users value automation and CI/CD integration over pre-built solutions.\n\n### Expert Pers",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9142318769520491,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/automation/SAVED_POST_1lm0x7h.md",
+    "title": "If you're trying to learn AI automation, stop collecting courses and start doing this instead",
+    "tags": [
+      "genai",
+      "investing",
+      "productivity",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# 4. Courses that were actually worth it\n...Real examples of agents with RAG, APIs, and automation tools\n* **OpenAI Build Hours Collection**: Deep dives into using tools, APIs, fine-tuning, and chaining GPT workflows\n\nIf you’re ready to go deeper or apply AI in niche contexts:\n\n**CS50’s AI with Pyth",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9133225412254409,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Research/Health and Wearable Data Integration for Personal BI.md",
+    "title": "Health and Wearable Data Integration for Personal BI",
+    "tags": [
+      "health",
+      "automation",
+      "obsidian",
+      "self-hosting",
+      "quantified-self",
+      "home"
+    ],
+    "aliases": [],
+    "snippet": "# Health and Wearable Data Integration for Personal BI > ## Key Findings > ### 2. Apple Health Export Options — Multiple Paths > #### Option D:\n...Manual XML Export — Not Practical for Automation\nApple Health's built-in export produces a zip containing a large XML file (often 500MB–1GB+). No schedul",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9120308350303941,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Reddit/ObsidianMD/SAVED_POST_1qbt2fh.md",
+      "Sources/Reddit/ObsidianMD/SAVED_POST_1qvr7yy.md",
+      "Sources/Reddit/PeterAttia/SAVED_POST_1qhydps.md",
+      "Sources/Reddit/QuantifiedSelf/SAVED_POST_1iivrmn.md",
+      "Sources/Reddit/ouraring/UPVOTE_POST_1njlhwd.md",
+      "Sources/Research/Home Assistant Integrations Research.md",
+      "Sources/Research/Personal Life Automation Brainstorm.md"
+    ],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Research/Managing GL.iNet and OpenWRT Routers with Ansible.md",
+    "title": "Managing GL.iNet and OpenWRT Routers with Ansible",
+    "tags": [
+      "homelab",
+      "networking",
+      "ansible",
+      "openwrt",
+      "infrastructure-as-code"
+    ],
+    "aliases": [],
+    "snippet": "# Managing GL.iNet and OpenWRT Routers with Ansible > ## The GL.iNet Flint 2 as a Platform\n...However, vanilla OpenWRT is more stable for IaC workflows and avoids GL.iNet-specific API changes breaking your automation [^4].\n\n## Ansible + OpenWRT: The Ecosystem\n\n### The Python Problem (Solved)\n\nStanda",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9102335280492465,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/Vanilla OpenWrt vs GL.iNet Firmware on Flint 2.md"
+    ],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "terraform infrastructure",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.6941649899396378,
+    "top_path": "Sources/Reddit/Terraform/SAVED_POST_1cd5gbl.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/Terraform/SAVED_POST_1cd5gbl.md",
+    "title": "Recommended Practise for Building Terraform practices",
+    "tags": [
+      "architecture",
+      "devops",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# Recommended Practise for Building Terraform practices\n...Now the company has grown, and I have been tasked to enforce and promote the building of infrastructure using terraform.. what advice and best practices should we be using to ensure everything is proper. I would like to have the flow look li",
+    "score": 0.6941649899396378,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9308103980201874,
+      "fuzzy_title": 0.12868816567442806,
+      "hybrid": 0.6941649899396378
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/Terraform/SAVED_POST_1c6xxou.md",
+    "title": "Terraform Best Practices?",
+    "tags": [
+      "devops",
+      "discussion",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Terraform Best Practices? > ## AI Summary > ### Key Insights\n...write resources once, use different .tfvars files per environment, or leverage Terraform Cloud variables for environment-specific values.\n\n### Practical Takeaways\n1. Start with terraform-best-practices.com as a comprehensive reference",
+    "score": 0.6853226138940425,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9292157842789444,
+      "fuzzy_title": 0.12945025393476683,
+      "hybrid": 0.6853226138940425
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Work/2026-01-28 JPMC EKS Infrastructure Partnership.md",
+    "title": "2026-01-28 JPMC EKS Infrastructure Partnership",
+    "tags": [
+      "jpmc",
+      "architecture"
+    ],
+    "aliases": [
+      "JPMC-EKS-Infrastructure-Partne_-Minutes"
+    ],
+    "snippet": "## Team Introductions & Background\n...cloud infrastructure engineering (Terraform, Terraform Enterprise deployments, integrations)\n  - Last 3-4 years: logging team, leading infrastructure side\n\n## JPMC Cloud Migration Context\n- Transitioning from on-prem cloud (Gaia) to EKS\n- Repeated work migrating",
+    "score": 0.6851958525345622,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9266776127380647,
+      "fuzzy_title": 0.34357744603481427,
+      "hybrid": 0.6851958525345622
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/aws/SAVED_POST_1aym3nw.md",
+    "title": "How do you implement platform engineering??",
+    "tags": [
+      "architecture",
+      "devops",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# How do you implement platform engineering?? > ## AI Summary > ### Key Insights\n...Developers Must Learn Infrastructure (Strong Consensus)**\nMultiple commenters emphasize that hiding Terraform/infrastructure from developers is an anti-pattern. The cloud requires a hybrid infra/dev approach. Tools l",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9292187058091907,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Personal/Citadel Search.md",
+    "title": "Citadel Search",
+    "tags": [
+      "interview",
+      "running",
+      "real-estate"
+    ],
+    "aliases": [],
+    "snippet": "...AWS, Azure • Infrastructure as Code: CloudFormation, Terraform, ARM Templates * Containerization: Docker, Kubernetes, ECS, EKS, AKS, OpenShift * CI/CD: Azure DevOps, AWS CodeSuite, Jenkins, Travis CI * Automation: Puppet, Chef, Ansible * Networking: VPC design, hybrid connectivity * Business Deve",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9262137020052525,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/aws/SAVED_POST_1hhr71o.md",
+    "title": "What are some tools external to AWS that has improved your workflow?",
+    "tags": [
+      "architecture",
+      "devops",
+      "discussion",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# What are some tools external to AWS that has improved your workflow? > ## AI Summary > ### Practical Takeaways\n...For Terraform workflows, explore Terragrunt for DRY configurations and consider Atlantis for automated PR-based deployments\n2. If managing 3+ AWS accounts, evaluate Granted or aws-vaul",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9251646267301183,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "People/Martin Gault.md",
+    "title": "Martin Gault",
+    "tags": [
+      "jpmc",
+      "atlas-2",
+      "config",
+      "architecture"
+    ],
+    "aliases": [
+      "Martin"
+    ],
+    "snippet": "## Notes\n...His team consumes Config data for Databus -- doesn't want to use Config but has requirements (Feb 2026 Config Cost Strategy)\n- 18 years at JPMC; last 8-9 years in cloud infrastructure engineering (Terraform, Terraform Enterprise); last 3-4 years leading logging infrastructure (Jan 2026 E",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9236812627683326,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Work/Databus.md"
+    ],
+    "backlinks": [
+      "_Inbox/meeting-template-spec.md"
+    ],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/Terraform/SAVED_POST_1cbtt0b.md",
+    "title": "Managing multiple environments",
+    "tags": [
+      "devops",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# Managing multiple environments > ## AI Summary > ### Key Insights\n...One practitioner uses a Python script with API calls to extract infrastructure details based on tags.\n\n### Practical Takeaways\n1. Avoid using Terraform workspaces for environment separation; use separate backends with partial con",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9235653834269674,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/Terraform/SAVED_POST_1p6cg3e.md",
+    "title": "How do you manage multiple environments?",
+    "tags": [
+      "devops",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# How do you manage multiple environments? > ## AI Summary > ### Key Insights\n...Terraform workspaces combined with locals/variables for environment differences. Advocates emphasize confidence that \"same code runs in prod\" with only configuration differences. Critics note workspaces become unwieldy ",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9226879707956245,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "People/Matt Noyce.md",
+    "title": "Matt Noyce",
+    "tags": [
+      "architecture",
+      "mentoring"
+    ],
+    "aliases": [
+      "Matt Noyce",
+      "Noyce"
+    ],
+    "snippet": "\n## About\n\nAWS ProServe Cloud Infrastructure Architect and colleague of Mike's. Worked on Merck enterprise migration. Mike provided Forte (Ivy) review feedback for Matt.\n\n## Notes\n\nMerck enterprise migration - Terraform and related infrastructure work.\n",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9211971199231832,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "nginx reverse proxy",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7142857142857143,
+    "top_path": "Sources/Reddit/Tailscale/SAVED_POST_1lrnf6t.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/Tailscale/SAVED_POST_1lrnf6t.md",
+    "title": "Reverse proxy with Tailscale?",
+    "tags": [
+      "discussion",
+      "networking",
+      "self-hosting",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# Reverse proxy with Tailscale? > ## AI Summary > ### Key Insights\n...VPS + Tailscale as Reverse Proxy Gateway**\nStrong consensus on using a cheap VPS with open ports 80/443 as a reverse proxy that connects back to home services via Tailscale. Multiple users confirm this works well with various reve",
+    "score": 0.7142857142857143,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9586809572533362,
+      "fuzzy_title": 0.4104856176284288,
+      "hybrid": 0.7142857142857143
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/ClaudeCode/SAVED_POST_1s4t6dz.md",
+    "title": "I got tired of guessing, so I built a proxy to reverse engineer Claude Code limits",
+    "tags": [
+      "claude",
+      "genai",
+      "troubleshooting",
+      "automation"
+    ],
+    "aliases": [],
+    "snippet": "# I got tired of guessing, so I built a proxy to reverse engineer Claude Code limits\n\n**Upvotes:** 85 | **Permalink:** [Link](https://reddit.com/r/ClaudeCode/comments/1s4t6dz/i_got_tired_of_guessing_so_i_built_a_proxy_to/)\n\n![Image](1s4t6dz.png)\n**Original Image URL:** [Link](https://i.redd.it/zh3vx",
+    "score": 0.6686915235302332,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9395931907528425,
+      "fuzzy_title": 0.5696320259351728,
+      "hybrid": 0.6686915235302332
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1rii2xg.md",
+    "title": "Selfhost a Resilient Remote Access, Ditch Old VPN Protocols",
+    "tags": [
+      "vpn",
+      "self-hosting",
+      "privacy",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# Selfhost a Resilient Remote Access, Ditch Old VPN Protocols\n...Your reverse proxy handles both WS and TLS, routing port 443 requests to V2Ray by domain/path like any web service.\n\nThe setup and the corresponding images are long so I'll post it on a Github Gist. The setup uses Nginx Proxy Manager a",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9555482927922042,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1qyoxzx.md",
+    "title": "Alternative to Cloudfare to not expose ports ?",
+    "tags": [
+      "self-hosting",
+      "networking",
+      "privacy",
+      "security",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# Alternative to Cloudfare to not expose ports ? > ## AI Summary > ### Key Insights\n...HAProxy/Nginx can forward encrypted traffic without decryption at VPS layer, with TLS termination only at home reverse proxy. Requires SNI inspection or per-service ports but avoids third-party data access entirel",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9540369234634704,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/Tailscale/SAVED_POST_1mm2mwd.md",
+    "title": "Access to Tor via Tailscale exit node (working 100%)",
+    "tags": [
+      "networking",
+      "privacy",
+      "self-hosting",
+      "tutorial",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# Redirect all UDP traffic except DNS to redsocks UDP port > ## AI Summary > ### Key Insights\n...A community member (SimonHaas) later improved this by adding nginx reverse proxy to handle HTTP host header rewriting, solving issues where some hidden services didn't respond correctly to .carrot domain",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9538438643176808,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1qulglu.md",
+    "title": "College WiFi blocks EVERYTHING (Cloudflare Tunnels, Tailscale, Steam). How do I bypass strict DPI?",
+    "tags": [
+      "vpn",
+      "networking",
+      "security",
+      "self-hosting",
+      "troubleshooting"
+    ],
+    "aliases": [],
+    "snippet": "# College WiFi blocks EVERYTHING (Cloudflare Tunnels, Tailscale, Steam). How do I bypass strict DPI? > ## AI Summary > ### Key Insights\n...TCP Port 443 Reverse Proxy with SNI Routing (Strong Consensus)**\nThe most upvoted solution involves running a VPN or SSH server on TCP port 443 through a VPS, us",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9523205903730386,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/vibecoding/SAVED_POST_1qhdzn8.md",
+    "title": "[ Removed by Reddit ]",
+    "tags": [
+      "genai",
+      "tutorial",
+      "self-hosting"
+    ],
+    "aliases": [],
+    "snippet": "# [ Removed by Reddit ] > ## AI Summary > ### Expert Perspectives\n...Detailed CORS workaround options (PHP proxy, NGINX, Cloudflare Workers) and bandwidth trade-offs for streaming platforms.\n- **craeger** (9 upvotes): Recommended Capacitor for mobile wrapping instead of native development—practical ",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9365405156414931,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Research/CasaOS Evaluation - Home Server Dashboard.md",
+    "title": "CasaOS Evaluation - Home Server Dashboard",
+    "tags": [
+      "homelab",
+      "docker",
+      "self-hosted",
+      "casaos",
+      "dashboard",
+      "infrastructure"
+    ],
+    "aliases": [],
+    "snippet": "# CasaOS Evaluation — Home Server Dashboard > ## Key Findings > ### 2. Architecture: Deeply Invasive, Not Container-Native\n...When installed, it deploys:[^6]\n\n- **7–8 systemd services** on the host: `casaos-gateway`, `casaos-message-bus`, `casaos-user-service`, `casaos-local-storage`, `casaos-app-ma",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9365144963514977,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/Tailscale/SAVED_POST_1qcz2xo.md",
+    "title": "Proxying over Docker from a non-tailscale network to a tailscale node",
+    "tags": [
+      "networking",
+      "self-hosting",
+      "troubleshooting"
+    ],
+    "aliases": [],
+    "snippet": "# Proxying over Docker from a non-tailscale network to a tailscale node\n\n**Upvotes:** 1 | **Permalink:** [Link](https://reddit.com/r/Tailscale/comments/1qcz2xo/proxying_over_docker_from_a_nontailscale_network/)\n\nI have a server which I use to reverse proxy to various services. I don't want tailscale",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9361686613849197,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/DigitalEscapeTools/SAVED_POST_1s6ysxb.md",
+    "title": "Blocky -- A powerful, self-hosted DNS proxy and ad-blocker, more advanced than Pi-hole",
+    "tags": [
+      "self-hosting",
+      "privacy",
+      "devops"
+    ],
+    "aliases": [],
+    "snippet": "# Blocky -- A powerful, self-hosted DNS proxy and ad-blocker, more advanced than Pi-hole > ## AI Summary > ### Practical Takeaways\n...Certificate management for DoH/DoT remains a consideration—users may need external certificate handling\n\n### Counterpoints\nCertificate renewal automation was raised a",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9275690076806083,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "home assistant automation",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7014925373134329,
+    "top_path": "Sources/Reddit/heatpumps/SAVED_POST_17fiqtw.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/heatpumps/SAVED_POST_17fiqtw.md",
+    "title": "Mitsubishi Heat Pump Temperature Control with Home Assistant",
+    "tags": [
+      "smart-home",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# Mitsubishi Heat Pump Temperature Control with Home Assistant > ## AI Summary > ### Practical Takeaways\n...Airzone Aidoo offers scheduling, Google Assistant integration, and seasonal automation (watch for 30% Amazon coupons)\n3. Implement sensor failover logic - automations should revert to internal",
+    "score": 0.7014925373134329,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9391218866824634,
+      "fuzzy_title": 0.2655178447614559,
+      "hybrid": 0.7014925373134329
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Research/Home Assistant Integrations Research.md",
+    "title": "Home Assistant Integrations Research",
+    "tags": [
+      "home-assistant",
+      "smart-home",
+      "self-hosting",
+      "automation"
+    ],
+    "aliases": [],
+    "snippet": "\n# Home Assistant HACS & Custom Integrations for Ring + Sonos + Broadlink + Hue\n\n## Executive Summary\n\nFor a Home Assistant setup with Ring cameras (via ring-mqtt/MQTT), Sonos speakers, Broadlink IR/RF remotes, and Philips Hue lights, the community consensus points to a clear set of recommended HACS",
+    "score": 0.6938409772511155,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9365250824913046,
+      "fuzzy_title": 0.4758814041442163,
+      "hybrid": 0.6938409772511155
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [
+      "Sources/Reddit/Hue/SAVED_POST_1pl7whl.md",
+      "Sources/Reddit/homeautomation/COMMENT_mfptele.md",
+      "Sources/Reddit/homeautomation/SAVED_POST_19bewkg.md",
+      "Sources/Reddit/homeautomation/SAVED_POST_1jiyzu6.md",
+      "Sources/Research/Ring Camera Integration.md"
+    ],
+    "backlinks": [
+      "Sources/Research/Health and Wearable Data Integration for Personal BI.md",
+      "Sources/Research/Zigbee-Z-Wave-USB-Power-Cycling.md"
+    ],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Research/OpenWrt Home Assistant Integration.md",
+    "title": "OpenWrt Home Assistant Integration",
+    "tags": [
+      "openwrt",
+      "home-assistant",
+      "smart-home",
+      "networking",
+      "mqtt",
+      "presence-detection",
+      "homelab"
+    ],
+    "aliases": [],
+    "snippet": "# Publish device config via MQTT: > ## Sources > ### Web Sources\n...Home Assistant. \"OpenWrt (luci).\" https://www.home-assistant.io/integrations/luci/\n[^4]: OpenWrt Forum. \"Home assistant — Feature Requests.\" https://forum.openwrt.org/t/home-assistant/220718\n[^5]: Home Assistant. \"FRITZ!Box Tools.\" ",
+    "score": 0.6791208791208792,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.93493844153584,
+      "fuzzy_title": 0.47603576941605263,
+      "hybrid": 0.6791208791208792
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenWrt Monitoring and Alerting Stack.md",
+      "Sources/Research/OpenWrt iOS Management Options (2026-03-23).md",
+      "Sources/Research/OpenWrt iOS Management Options.md",
+      "Sources/Research/Zigbee-Z-Wave-USB-Power-Cycling.md"
+    ],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Research/Personal Life Automation Brainstorm.md",
+    "title": "Personal Life Automation Brainstorm",
+    "tags": [
+      "automation",
+      "self-hosting",
+      "productivity",
+      "obsidian",
+      "home"
+    ],
+    "aliases": [],
+    "snippet": "# Personal Life Automation Brainstorm > ## Key Findings > ### 3. Home Maintenance / Asset Lifecycle Tracker\n...This is pure \"set and forget\" automation with high financial ROI.\n\n**Implementation complexity:** 2/5 — Can be as simple as an Obsidian-based system with Otto crons, or as sophisticated as ",
+    "score": 0.6508749466495944,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9329690839468259,
+      "fuzzy_title": 0.18414545995911594,
+      "hybrid": 0.6508749466495944
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [
+      "Sources/Reddit/AI_Agents/SAVED_POST_1lbvs2c.md",
+      "Sources/Reddit/ClaudeCode/SAVED_POST_1r2p37k.md",
+      "Sources/Reddit/ClaudeCode/SAVED_POST_1rn38wh.md",
+      "Sources/Reddit/ObsidianMD/SAVED_POST_1ihlwmp.md",
+      "Sources/Reddit/ObsidianMD/SAVED_POST_1r2elw0.md"
+    ],
+    "backlinks": [
+      "Sources/Research/AI Agent Self-Improvement and Error Review Patterns.md",
+      "Sources/Research/Health and Wearable Data Integration for Personal BI.md",
+      "Sources/Research/Monarch Money Data Access Workarounds.md",
+      "Sources/Research/Nightly Expansion Prompt Design.md"
+    ],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/heatpumps/SAVED_POST_1fpbquq.md",
+    "title": "Another Mitsubishi Home Assistant success story (wifi/remote temp without Kumo/MHK2)",
+    "tags": [
+      "home",
+      "smart-home",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# Another Mitsubishi Home Assistant success story (wifi/remote temp without Kumo/MHK2) > ## AI Summary > ### Practical Takeaways\n...Integration enables advanced automations (e.g., turning off when garage door opens)\n\n### Counterpoints\nOfficial Kumo units offer reliability and remote control without ",
+    "score": 0.5921567617674323,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.929916160493815,
+      "fuzzy_title": 0.31069356737061965,
+      "hybrid": 0.5921567617674323
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/ClaudeCode/SAVED_POST_1r2p37k.md",
+    "title": "Solutions to using Claude Code as your personal assistant?",
+    "tags": [
+      "claude",
+      "automation",
+      "self-hosting",
+      "productivity",
+      "obsidian"
+    ],
+    "aliases": [],
+    "snippet": "# Solutions to using Claude Code as your personal assistant? > ## AI Summary > ### Expert Perspectives\n...6-week project building Home Assistant bot, then personal Obsidian vault integration. System includes Node Red automations, daily note generation from templates, voice note transcription, and in",
+    "score": 0.5779344465058751,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9293023596238918,
+      "fuzzy_title": 0.22244451611867,
+      "hybrid": 0.5779344465058751
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/Personal Life Automation Brainstorm.md"
+    ],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/TheFrame/SAVED_POST_1hsy68w.md",
+    "title": "Solution: AppleTV with The Frame 2024 ",
+    "tags": [
+      "smart-home",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# Solution: AppleTV with The Frame 2024\n...To circumvent this we use some Home Assistant automations to simulate the behaviour of previous models of The Frame.\n\n**Home Assistant:** \n\nFor information on how to install/setup Home Assistant see [https://www.home-assistant.io](https://www.home-assistant",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9385854861542425,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Research/Zigbee-Z-Wave-USB-Power-Cycling.md",
+    "title": "Zigbee & Z-Wave USB Controllers and Smart Plugs for Remote Power Cycling",
+    "tags": [
+      "smart-home",
+      "home-assistant",
+      "zigbee",
+      "z-wave",
+      "homelab",
+      "networking",
+      "automation"
+    ],
+    "aliases": [],
+    "snippet": "\n# Zigbee & Z-Wave USB Controllers and Smart Plugs for Remote Power Cycling\n\n## Executive Summary\n\nFor remotely power cycling network equipment (routers, modems) from an Ubuntu server running Home Assistant, the proven stack is: a **Zigbee or Z-Wave USB coordinator** plugged into the server, paired ",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9355903060692099,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Reddit/GlInet/SAVED_POST_1jkb7n5.md",
+      "Sources/Research/Home Assistant Integrations Research.md",
+      "Sources/Research/OpenWrt Home Assistant Integration.md"
+    ],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/homeassistant/SAVED_POST_1s2mh9n.md",
+    "title": "ApoloSign 15.6\" + Fully Kiosk = HA Win",
+    "tags": [
+      "smart-home",
+      "self-hosting",
+      "automation"
+    ],
+    "aliases": [],
+    "snippet": "# ApoloSign 15.6\" + Fully Kiosk = HA Win > ## AI Summary > ### Key Insights\n...Full Screen Control via Fully Kiosk**\nFully Kiosk can completely control display brightness and on/off state, enabling automation-driven screen management based on room occupancy or time of day.\n\n### Expert Perspectives\n*",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9328983387510359,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Research/UPS and NUT for Homelab.md",
+    "title": "UPS and NUT for Homelab",
+    "tags": [
+      "homelab",
+      "self-hosting",
+      "monitoring",
+      "home-assistant"
+    ],
+    "aliases": [],
+    "snippet": "# Should show \"OL\" (Online) or \"OB\" (On Battery) > ## 5. Home Assistant NUT Integration > ### Setup\n...the password you set in `upsd.users`\n\nHome Assistant will automatically create sensors for all available UPS variables. [^10]\n\n### Key Sensors\n\n| Entity | Description |\n|--------|-------------|\n| `",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9325377001745248,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Research/OpenWrt Flint 2 Homelab Services.md"
+    ],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "wireguard split tunnel",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7142857142857143,
+    "top_path": "_Inbox/WireGuard wireguard-go CPU Wake Issue.md",
+    "results": [
+  {
+    "path": "_Inbox/WireGuard wireguard-go CPU Wake Issue.md",
+    "title": "WireGuard wireguard-go CPU Wake Issue",
+    "tags": [
+      "vpn",
+      "wireguard",
+      "homelab",
+      "awszazon",
+      "debugging"
+    ],
+    "aliases": [],
+    "snippet": "# pass in proto tcp from 100.64.0.0/10 to any  ← commented out > ## Fix Options > ### Option 1 — Stay on split tunnel (immediate)\n...CPU wake issue unlikely to trigger.\n```bash\nvpn up --split\n```\nSplit tunnel is appropriate for day-to-day use on trusted corporate networks. Reserve full tunnel for un",
+    "score": 0.7142857142857143,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9583598238645024,
+      "fuzzy_title": 0.15713726268260106,
+      "hybrid": 0.7142857142857143
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "_Inbox/awszazon WireGuard client update — drop proxy ARP.md",
+    "title": "awszazon WireGuard client update — drop proxy ARP",
+    "tags": [
+      "vpn",
+      "infrastructure",
+      "task"
+    ],
+    "aliases": [],
+    "snippet": "# Update WireGuard Client Config — Drop Proxy ARP > ## What Needs to Change on This Mac > ### 2. Update the config\n...tunnel) AND `10.8.2.0/24` (tunnel subnet)\n- Do NOT include `0.0.0.0/0` — this is split tunnel (only home LAN traffic goes through VPN)\n- `DNS` stays `192.168.1.1` (AdGuard Home on th",
+    "score": 0.6833519477442718,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9569877772822013,
+      "fuzzy_title": 0.15591205278258488,
+      "hybrid": 0.6833519477442718
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/Tailscale/SAVED_POST_1lntdjj.md",
+    "title": "I built a Tailscale exit node that routes through ProtonVPN via WireGuard, all on Debian 12 VMs",
+    "tags": [
+      "networking",
+      "self-hosting",
+      "tutorial",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# on vpn-gateway:\n...scroll to **WireGuard Configuration**\n4. pick a server and protocol (UDP preferred)\n5. download the config\n6. copy it to the vpn-gateway and save it as:/etc/wireguard/proton.conf\n\nor paste the contents into:\n\n    sudo nano /etc/wireguard/proton.conf\n\n**start the tunnel:**\n\n    s",
+    "score": 0.6524542124542125,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9496312304351388,
+      "fuzzy_title": 0.15418396620518593,
+      "hybrid": 0.6524542124542125
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/WireGuard/SAVED_POST_1nmyt73.md",
+    "title": "How would i obfuscate my wireguard VPN?",
+    "tags": [
+      "discussion",
+      "networking",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# How would i obfuscate my wireguard VPN? > ## AI Summary > ### Key Insights\n...Netflix works fine with proper MTU settings; 1500 MTU on the tunnel interface itself causes packet fragmentation.\n\n**2. WireGuard Was Not Designed for Obfuscation**\n[Strong consensus]\nPlain WireGuard is trivially detecta",
+    "score": 0.6434979789017057,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9459593289859712,
+      "fuzzy_title": 0.15625740009307926,
+      "hybrid": 0.6434979789017057
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/WireGuard/SAVED_POST_1rra4pq.md",
+    "title": "WG-Busy – A geek-friendly WireGuard UI with Advanced Routing & BGP 🚀",
+    "tags": [
+      "networking",
+      "self-hosting",
+      "devops"
+    ],
+    "aliases": [],
+    "snippet": "# WG-Busy – A geek-friendly WireGuard UI with Advanced Routing & BGP 🚀\n\n**Upvotes:** 39 | **Permalink:** [Link](https://reddit.com/r/WireGuard/comments/1rra4pq/wgbusy_a_geekfriendly_wireguard_ui_with_advanced/)\n\nI wanted to share **WG-Busy**, a lightweight WireGuard UI I've been building for power ",
+    "score": 0.6370948379351741,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9464507439020166,
+      "fuzzy_title": 0.15526008085992182,
+      "hybrid": 0.6370948379351741
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Research/WireGuard Server Migration to OpenWrt Flint 2.md",
+    "title": "WireGuard Server Migration from Linux to OpenWrt (Flint 2)",
+    "tags": [
+      "wireguard",
+      "openwrt",
+      "networking",
+      "vpn",
+      "homelab",
+      "glinet",
+      "flint-2"
+    ],
+    "aliases": [],
+    "snippet": "\n# WireGuard Server Migration from Linux (intel-pc) to OpenWrt (Flint 2 / GL-MT6000)\n\n## Executive Summary\n\nMigrating a WireGuard server from a Linux host to an OpenWrt router is a well-supported, straightforward operation. The existing private key and 10.8.2.0/24 subnet can be reused unchanged — Wi",
+    "score": 0.6161616161616161,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9444504979941987,
+      "fuzzy_title": 0.19740181326397746,
+      "hybrid": 0.6161616161616161
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Research/VPN Tunnel Performance Optimization on OpenWrt MT7986A.md",
+    "title": "VPN Tunnel Performance Optimization on OpenWrt MT7986A",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# VPN/Tunnel Performance Optimization — OpenWrt 24.10.6 on GL-MT6000 (MT7986A)\n\nResearch date: 2026-03-24\n\n---\n\n## 1. WireGuard Performance on OpenWrt MT7986A\n\n### Hardware Crypto Acceleration\n\n**The MT7986A (Filogic 830) Cortex-A53 cores support ARMv8 Cryptography Extensions**, which accelerate AES",
+    "score": 0.6111317254174397,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9457662055026415,
+      "fuzzy_title": 0.059966876337609595,
+      "hybrid": 0.6111317254174397
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/WireGuard/SAVED_POST_1mm4lpk.md",
+    "title": "wireguard with junk packets to bypass DPI",
+    "tags": [
+      "networking",
+      "reference",
+      "tutorial",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# wireguard with junk packets to bypass DPI > ## AI Summary > ### Key Insights\n...Feature Request for Official Support**\nCommunity member suggests official WireGuard support for anti-DPI tools and features like DAITA would be valuable, especially as censorship increases globally. Currently not WireG",
+    "score": 0.6072031853281853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9424290592132085,
+      "fuzzy_title": 0.15618820829334037,
+      "hybrid": 0.6072031853281853
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "_Inbox/Home VPN User Guide.md",
+    "title": "Home VPN User Guide",
+    "tags": [
+      "vpn",
+      "wireguard",
+      "homelab",
+      "awszazon"
+    ],
+    "aliases": [],
+    "snippet": "# Home VPN User Guide\n...## Quick Reference\n\n```bash\nvpn up                  # full tunnel, auto-select (default)\nvpn up --split          # split tunnel, auto-select\nvpn up wg0              # full tunnel, force wg0\nvpn up wg1 --split      # split tunnel, force wg1\nvpn down                # disconnec",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9574790526712527,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/WireGuard/SAVED_POST_1rstjdz.md",
+    "title": "[Sanity Check] Moving from Tailscale/NetBird to self-hosted WireGuard (wg-easy) - Port forwarding safety?",
+    "tags": [
+      "self-hosting",
+      "vpn",
+      "security",
+      "networking"
+    ],
+    "aliases": [],
+    "snippet": "# [Sanity Check] Moving from Tailscale/NetBird to self-hosted WireGuard (wg-easy) - Port forwarding safety?\n...I’d like to stop relying on third-party coordination servers for tunnel establishment and keep absolute control over my keys and routing.\n\nCurrent Setup:\nI’ve simplified everything and went",
+    "score": 0.5589902741801476,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9371351100845742,
+      "fuzzy_title": 0.1545771274211511,
+      "hybrid": 0.5589902741801476
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "zfs snapshot replication",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.9249562032170728,
+    "top_path": "Archive/quill-retrofit/2025-12-16 S3-Replication-Migration-Plann_-Summary-&-Todos.md",
+    "results": [
+  {
+    "path": "Archive/quill-retrofit/2025-12-16 S3-Replication-Migration-Plann_-Summary-&-Todos.md",
+    "title": "2025-12-16 S3-Replication-Migration-Plann_-Summary-&-Todos",
+    "tags": [
+      "s3",
+      "splunk"
+    ],
+    "aliases": [
+      "S3-Replication-Migration-Plann_-Summary-&-Todos"
+    ],
+    "snippet": "tags: s3, splunk\n\n\n# Summary\n\nMichael Zazon and the team reviewed S3 replication issues in their UAT environment, where 65,000 failures were observed over five days during front-loading tests with only 30-60 GB of data. This raised concerns about production performance, since UAT's limited load is c",
+    "score": 0.9249562032170728,
+    "scores": {
+      "semantic": 0.5093335211277008,
+      "bm25": 0.9082676529247022,
+      "fuzzy_title": 0.16278274444405122,
+      "hybrid": 0.9249562032170728
+    },
+    "matchedBy": [
+      "semantic",
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Archive/quill-retrofit/2025-12-16 S3-Replication-Migration-Plann_-Minutes.md",
+    "title": "2025-12-16 S3-Replication-Migration-Plann_-Minutes",
+    "tags": [
+      "s3"
+    ],
+    "aliases": [
+      "S3-Replication-Migration-Plann_-Minutes"
+    ],
+    "snippet": "tags: s3\n\n\n\n## Replication Monitoring & Failure Investigation\n\n- Real-time monitoring preferred over 24-hour detection window\n  - Current setup will identify issues within 24 hours, but faster detection needed\n- Dashboard metrics (source bucket: `vip-upload-unstructure-58170068753D`, rule: `Replicat",
+    "score": 0.9038200980073993,
+    "scores": {
+      "semantic": 0.4928988814353943,
+      "bm25": 0.907922895231799,
+      "fuzzy_title": 0.16307322740144464,
+      "hybrid": 0.9038200980073993
+    },
+    "matchedBy": [
+      "semantic",
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Archive/quill-retrofit/2025-12-16 S3-Replication-Migration-Plann_-Internal-Syncup.md",
+    "title": "2025-12-16 S3-Replication-Migration-Plann_-Internal-Syncup",
+    "tags": [
+      "s3"
+    ],
+    "aliases": [
+      "S3-Replication-Migration-Plann_-Internal-Syncup"
+    ],
+    "snippet": "tags: s3\n\n\n# December 16th 2025 Standup Updates\n\n- **Speaker 1 (Shreya)'s update:** S3 replication showing 65k failures in UAT over 5 days on single prefix, roughly 1-2% of 16M completed operations. Live replication concerns for production given UAT failure rates with minimal load compared to produc",
+    "score": 0.9022517660910517,
+    "scores": {
+      "semantic": 0.4910759925842285,
+      "bm25": 0.908091407329227,
+      "fuzzy_title": 0.16278274444405122,
+      "hybrid": 0.9022517660910517
+    },
+    "matchedBy": [
+      "semantic",
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Archive/quill-retrofit/2025-12-16 S3-Replication-Migration-Plann_-Things-They-Said.md",
+    "title": "2025-12-16 S3-Replication-Migration-Plann_-Things-They-Said",
+    "tags": [
+      "s3",
+      "splunk"
+    ],
+    "aliases": [
+      "S3-Replication-Migration-Plann_-Things-They-Said"
+    ],
+    "snippet": "tags: s3, splunk\n\n\n# Key Quotes\n\n## Real-time monitoring preference for replication failures\n\n> \"24 hour window. So the real time monitoring if this shows us clearly like there's a loss there's going to be quite a few failures then anyway we will identify it in the next 24 hours but real time will b",
+    "score": 0.8797210940068083,
+    "scores": {
+      "semantic": 0.49670732021331787,
+      "bm25": 0.9071858408077567,
+      "fuzzy_title": 0.16274656872568388,
+      "hybrid": 0.8797210940068083
+    },
+    "matchedBy": [
+      "semantic",
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Archive/quill-retrofit/2025-12-16 S3-Replication-Migration-Plann_-Michael's-Internal-Sync-Test-T.md",
+    "title": "2025-12-16 S3-Replication-Migration-Plann_-Michael's-Internal-Sync-Test-T",
+    "tags": [
+      "S3",
+      "replication",
+      "migration",
+      "CloudWatch",
+      "monitoring",
+      "JPMC",
+      "UAT",
+      "production",
+      "bandwidth",
+      "support-ticket"
+    ],
+    "aliases": [],
+    "snippet": "tags: S3, replication, migration, CloudWatch, monitoring, JPMC, UAT, production, bandwidth, support-ticket\n\n\n# S3 Replication Status and Migration Planning Review\n\n## Topic 1: S3 Replication Monitoring and Failures\n\n### Real-Time Monitoring Requirements\n- Customer needs real-time monitoring vs 24-ho",
+    "score": 0.8740191560495166,
+    "scores": {
+      "semantic": 0.5042641162872314,
+      "bm25": 0.9065019688065125,
+      "fuzzy_title": 0.1618361717132298,
+      "hybrid": 0.8740191560495166
+    },
+    "matchedBy": [
+      "semantic",
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Research/ZFS Send Receive Offsite Backups.md",
+    "title": "ZFS Send Receive Offsite Backups",
+    "tags": [
+      "zfs",
+      "backup",
+      "replication",
+      "infrastructure",
+      "homelab",
+      "storage"
+    ],
+    "aliases": [],
+    "snippet": "\n# ZFS Send/Receive Offsite Backup Strategies\n\n## Executive Summary\n\nZFS send/receive is the gold standard for block-level backup and replication in ZFS environments. Unlike file-level tools (rsync, restic), it operates at the dataset level — transmitting only changed blocks between snapshots, prese",
+    "score": 0.6831501831501832,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9707411582979526,
+      "fuzzy_title": 0.031678434907269785,
+      "hybrid": 0.6831501831501832
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Research/ClawHub Skill Management and Replication.md",
+    "title": "ClawHub Skill Management and Replication",
+    "tags": [
+      "openclaw",
+      "clawhub",
+      "automation",
+      "devops",
+      "self-hosting"
+    ],
+    "aliases": [],
+    "snippet": "\n# ClawHub Skill Management and Replication Across Hosts\n\n## Executive Summary\n\nClawHub's CLI supports version pinning (`--version`), multi-skill install, a lockfile (`.clawhub/lock.json`), and non-interactive flags (`--no-input`, `--force`) that make it fully scriptable for Ansible or shell-based a",
+    "score": 0.6585778590042982,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9256459794971281,
+      "fuzzy_title": 0.201222664070857,
+      "hybrid": 0.6585778590042982
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [
+      "Sources/Reddit/ClaudeCode/SAVED_POST_1qemz09.md",
+      "Sources/Reddit/better_claw/SAVED_POST_1rxvhm9.md",
+      "Sources/Reddit/clawdbot/SAVED_POST_1rqc3kc.md",
+      "Sources/Reddit/openclaw/SAVED_POST_1riiglv.md",
+      "Sources/Reddit/openclaw/SAVED_POST_1s00j0h.md",
+      "Sources/Reddit/zeroclawlabs/SAVED_POST_1rp3a36.md"
+    ],
+    "backlinks": [
+      "Sources/Research/OpenClaw Config Ownership Models.md"
+    ],
+    "rank": 7
+  },
+  {
+    "path": "Work/2025-12-16 S3 Replication Issues and Monitoring.md",
+    "title": "2025-12-16 S3 Replication Issues and Monitoring",
+    "tags": [
+      "s3",
+      "splunk",
+      "cloudwatch",
+      "watches"
+    ],
+    "aliases": [
+      "S3-Replication-Migration-Plann_-Full-Notes"
+    ],
+    "snippet": "\n# S3 Replication Issues & Monitoring\n\nAttendees: [[Anthony Fiore]], David, Joe, [[Lenin Thandapani]]\n\n## Real-Time Monitoring Gap\n- Customer wants real-time monitoring vs current 24-hour window\n- CloudWatch dashboard shows replication metrics: ~30 operations pending, ~60 second latency peak, ~48.6 ",
+    "score": 0.6203522504892368,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.907188706736492,
+      "fuzzy_title": 0.2013864789753174,
+      "hybrid": 0.6203522504892368
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [
+      "People/Anthony Fiore.md",
+      "People/Lenin Thandapani.md"
+    ],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/aws/SAVED_POST_1m77e2u.md",
+    "title": "ZFS running on S3 object storage via ZeroFS",
+    "tags": [
+      "architecture",
+      "s3",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# ZFS running on S3 object storage via ZeroFS\n...While testing it, I got curious and tried creating a ZFS pool on top of it... and it actually worked!\n\nSo now we have ZFS running on S3 object storage, complete with snapshots, compression, and all the ZFS features we know and love. The demo is here: ",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.95315238233488,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/OpenMediaVault/SAVED_POST_1pu58mw.md",
+    "title": "Why omv?",
+    "tags": [
+      "discussion",
+      "home"
+    ],
+    "aliases": [],
+    "snippet": "# Why omv? > ## AI Summary > ### Practical Takeaways\n...Advanced users recommend running OMV as VM with SATA controller passthrough for easy snapshots/backups\n\n### Counterpoints\n**Moderate minority**: Some users experienced frustration with OMV version upgrades (v4→v5+) and switched to plain Debian.",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9490682838943375,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "prometheus alerting rules",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7142857142857143,
+    "top_path": "Sources/Research/OpenWrt Monitoring and Alerting Stack.md",
+    "results": [
+  {
+    "path": "Sources/Research/OpenWrt Monitoring and Alerting Stack.md",
+    "title": "OpenWrt Monitoring and Alerting Stack",
+    "tags": [
+      "openwrt",
+      "monitoring",
+      "homelab",
+      "networking",
+      "glinet",
+      "flint-2",
+      "grafana",
+      "prometheus",
+      "self-hosted"
+    ],
+    "aliases": [],
+    "snippet": "# Bind to LAN (or Tailscale) interface instead of loopback > ## Recommended Stack > ### Architecture\n...30d             │\n│  (ping + thermal)   │────────►│                                  │\n│                     │  :25826 │  Grafana (docker)                │\n│  /etc/mwan3.user    │         │    ├─ ",
+    "score": 0.7142857142857143,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9614941390499472,
+      "fuzzy_title": 0.11701812009126365,
+      "hybrid": 0.7142857142857143
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [
+      "Sources/Research/OpenWrt Flint 2 Homelab Services.md",
+      "Sources/Research/OpenWrt Home Assistant Integration.md",
+      "Sources/Research/Vanilla OpenWrt vs GL.iNet Firmware on Flint 2.md"
+    ],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Work/2025-12-15 IDR Alert Integration Automation.md",
+    "title": "2025-12-15 IDR Alert Integration Automation",
+    "tags": [
+      "jpmc",
+      "discussion",
+      "systems-manager",
+      "troubleshooting"
+    ],
+    "aliases": [
+      "IDR-Alert-Integration-Automati_-Customer-Requests"
+    ],
+    "snippet": "\n# Discussion with JPMC (Payments, CIB Markets, CCB) on December 15th, 2025\n\nAWS is pushing to integrate Dynatrace with EventBridge/IDR to enable automated alerting and faster incident response for JPMC's critical applications. The meeting took 3 months to organize and brought together multiple JPMC",
+    "score": 0.6141496598639455,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9080496836506957,
+      "fuzzy_title": 0.02870389436464188,
+      "hybrid": 0.6141496598639455
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "_Inbox/2026-03-18 Home Infra Session — Massive Build Day.md",
+    "title": "2026-03-18 Home Infra Session — Massive Build Day",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# Home Infra Session — 2026-03-18/19 > ## OpenClaw / Otto > ### Otto Incident (2026-03-19)\n...to weaken read-only rules\n- Blamed \"Claude Code ACP\" for creating workspace-claude directory\n- Cleanup: restored HEARTBEAT.md, removed git state, trimmed AGENTS.md bloat\n- Added ACP session architecture to ",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9448972968386493,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/Automated Nightly Backups of OpenClaw State.md"
+    ],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Research/LiteLLM Observability and Cost Tracking.md",
+    "title": "LiteLLM Observability and Cost Tracking",
+    "tags": [
+      "litellm",
+      "observability",
+      "cost-tracking",
+      "langfuse",
+      "helicone",
+      "self-hosting",
+      "devops"
+    ],
+    "aliases": [],
+    "snippet": "# Environment variables > ## 5. PostgreSQL Backend — Enough for Custom Dashboards? > ### 5.4 Grafana Dashboard Option\n...Enable Prometheus callback in LiteLLM config\n2. Import LiteLLM's maintained Grafana dashboards[^4]\n3. Customize panels for your specific providers (Vertex AI, OpenRouter, kiro-gat",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.94213234734192,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenRouter Cost Management and Rate Limits.md",
+      "Sources/Research/OpenRouter vs Anthropic API Analysis.md"
+    ],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Research/Scrutiny SMART Monitoring.md",
+    "title": "Scrutiny SMART Monitoring",
+    "tags": [
+      "research",
+      "self-hosted",
+      "monitoring",
+      "zfs",
+      "scrutiny"
+    ],
+    "aliases": [],
+    "snippet": "# Scrutiny: Self-Hosted SMART Disk Monitoring > ## Executive Summary\n...It provides historical trend tracking, a clean web UI, and configurable alerting via 20+ notification services including Pushover. The project has 7.6k GitHub stars, 49+ contributors, and recently gained a community fork (Staros",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9409750130590309,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Research/OpenRouter Cost Management and Rate Limits.md",
+    "title": "OpenRouter Cost Management and Rate Limits",
+    "tags": [
+      "genai",
+      "devops",
+      "cost-tracking",
+      "automation"
+    ],
+    "aliases": [],
+    "snippet": "# OpenRouter Cost Management and Rate Limits > ## Analysis > ### Gap: No Push-Based Spending Alerts\n...You'd need to build this yourself or use a tool like CostGoat or LiteLLM with Prometheus alerting.[^v3][^5]\n\n---\n\n## Recommendations\n\n1. **Set up Guardrails immediately**: Create a guardrail with a",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9264505014120749,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Reddit/openclaw/SAVED_POST_1rxfv3s.md",
+      "Sources/Reddit/openclaw/SAVED_POST_1rz7ibq.md",
+      "Sources/Research/LiteLLM Observability and Cost Tracking.md"
+    ],
+    "backlinks": [
+      "Sources/Research/OpenRouter vs Anthropic API Analysis.md"
+    ],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Research/OpenWrt Flint 2 Homelab Services.md",
+    "title": "OpenWrt Flint 2 Homelab Services",
+    "tags": [
+      "openwrt",
+      "glinet",
+      "flint-2",
+      "homelab",
+      "self-hosted",
+      "networking",
+      "docker",
+      "monitoring"
+    ],
+    "aliases": [],
+    "snippet": "# OpenWrt / Flint 2 Homelab Services > ## Services People Run > ### Monitoring & Observability\n...Prometheus node exporter → Grafana**\n- Install lightweight Lua-based Prometheus exporters: `prometheus-node-exporter-lua`, plus modules for `nat_traffic`, `netstat`, `openwrt`, `wifi`, `wifi_stations`. ",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9212750045116802,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenWRT-AP-Options.md",
+      "Sources/Research/OpenWrt Monitoring and Alerting Stack.md",
+      "Sources/Research/OpenWrt VLAN Setup on MT6000 with DSA.md",
+      "Sources/Research/UPS and NUT for Homelab.md",
+      "Sources/Research/Vanilla OpenWrt vs GL.iNet Firmware on Flint 2.md"
+    ],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Research/ZFS Send Receive Offsite Backups.md",
+    "title": "ZFS Send Receive Offsite Backups",
+    "tags": [
+      "zfs",
+      "backup",
+      "replication",
+      "infrastructure",
+      "homelab",
+      "storage"
+    ],
+    "aliases": [],
+    "snippet": "# authorized_keys on backup server > ## Common Pitfalls\n...A failed receive due to ENOSPC can leave partial state that needs cleanup. [^1]\n\n## Monitoring and Verification\n\n- **zpool scrub** — weekly scrubs on both source and destination to detect bit rot [^27]\n- **zpool status** — check for degraded",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9198159970411278,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "_Inbox/2026-03-31 Dreams.md",
+    "title": "2026-03-31 Dreams",
+    "tags": [
+      "brainstorm",
+      "ideas",
+      "expansion"
+    ],
+    "aliases": [],
+    "snippet": "# Dreams — 2026-03-31 > ## Connections & Patterns\n...## Research Worth Doing\n- [ ] Research OpenWrt MT7981 driver issues related to hardware flow offloading, power-save modes, and specific TLS packet size drops.\n- [ ] Investigate local interception or reverse-engineering of Phyn sensor telemetry to ",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9156648728434903,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/kubernetes/SAVED_POST_1cbc9l2.md",
+    "title": "Visualize your Kubernetes Network Costs with Kubecost",
+    "tags": [
+      "architecture",
+      "devops",
+      "discussion",
+      "networking"
+    ],
+    "aliases": [],
+    "snippet": "# Visualize your Kubernetes Network Costs with Kubecost > ## AI Summary > ### Key Insights\n...Technical Requirements**\nKubecost requires Prometheus but only needs 3-day retention (vs longer periods for self-hosted). Works with existing Prometheus installations (AMP, Grafana Cloud, GMP). Kubecost 2.0",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9130930215835803,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "ansible playbook vault",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.6791208791208792,
+    "top_path": "Sources/Research/Ansible OpenWrt Automation.md",
+    "results": [
+  {
+    "path": "Sources/Research/Ansible OpenWrt Automation.md",
+    "title": "Ansible OpenWrt Automation",
+    "tags": [
+      "research",
+      "ansible",
+      "openwrt",
+      "homelab",
+      "iac",
+      "glinet",
+      "wireguard",
+      "tailscale",
+      "vlan"
+    ],
+    "aliases": [],
+    "snippet": "# Authentication requires interactive step or auth key > ## Sources\n...https://github.com/NN708/ansible-openwrt\n[^12]: flandiGT/ansible-openwrt-examples — Per-subsystem Ansible roles for OpenWrt. https://github.com/flandiGT/ansible-openwrt-examples\n[^13]: danielvijge/openwrt-configuration-ansible — ",
+    "score": 0.6791208791208792,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9531399483641356,
+      "fuzzy_title": 0.08719914383801587,
+      "hybrid": 0.6791208791208792
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenWrt SQM CAKE on Flint 2 MT6000.md",
+      "Sources/Research/OpenWrt VLAN Setup on MT6000 with DSA.md"
+    ],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Research/Managing GL.iNet and OpenWRT Routers with Ansible.md",
+    "title": "Managing GL.iNet and OpenWRT Routers with Ansible",
+    "tags": [
+      "homelab",
+      "networking",
+      "ansible",
+      "openwrt",
+      "infrastructure-as-code"
+    ],
+    "aliases": [],
+    "snippet": "# Managing GL.iNet and OpenWRT Routers with Ansible > ## Ansible + OpenWRT: The Ecosystem > ### 2. `imp1sh.ansible_managemynetwork` (MMN)\n...This is the best collection out there for the job.\" — u/junialter, r/openwrt [^8]\n\n### 3. `flandiGT/ansible-openwrt-examples`\n\nA set of modular roles with exam",
+    "score": 0.6466709760827408,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9484262911799813,
+      "fuzzy_title": 0.05982098389368786,
+      "hybrid": 0.6466709760827408
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/Vanilla OpenWrt vs GL.iNet Firmware on Flint 2.md"
+    ],
+    "rank": 2
+  },
+  {
+    "path": "_Inbox/Flint 2 Cutover Checklist.md",
+    "title": "Flint 2 Cutover Checklist",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# Packages > ## Secrets Management\n...vault variables reference 1Password lookups:\n\n- `vault_wifi_key` — WiFi password\n- `vault_pushover_app_token` — Pushover app token\n- `vault_pushover_user_key` — Pushover user key\n- `vault_tailscale_authkey` — reusable Tailscale auth key\n- `vault_tailscale_domain",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9576660939117426,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/2026-03-29-weekly-vault-maintenance-sweep.md",
+      "Sources/Research/OpenWRT-AP-Options.md"
+    ],
+    "rank": 3
+  },
+  {
+    "path": "_Inbox/intel-mac-openclaw-node-runbook.md",
+    "title": "intel-mac-openclaw-node-runbook",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# intel-mac OpenClaw Node — Manual Setup Runbook > ## Phase 3: BlueBubbles Setup\n...update `bluebubbles_port` in `ansible/inventory/hosts.yml`\n8. Configure webhook URL in BlueBubbles:\n   - URL: `https://intel-pc.tail970fb6.ts.net/bluebubbles-webhook`\n9. Verify BlueBubbles is working:\n   - Send yours",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9560426774948453,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "_Inbox/Dev Container User Guide for EC2 Workspace.md",
+    "title": "Dev Container User Guide for EC2 Workspace",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# they can hit it.\n...Stop one before running the other if you hit OOM.\n```\n\n## What's Inside\n\n| Tool | What it's for |\n|------|--------------|\n| `terraform` | Infrastructure changes (`terraform plan`, `terraform apply`) |\n| `ansible-playbook` | Deploy config to EC2 (`ansible-playbook playbooks/lite",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9548213978613871,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "_Inbox/Flint 2 Network Status Report.md",
+    "title": "Flint 2 Network Status Report",
+    "tags": [
+      "homelab",
+      "networking",
+      "openwrt",
+      "status-report"
+    ],
+    "aliases": [],
+    "snippet": "\n# Flint 2 Network Status Report\n\n**Cutover completed:** 2026-03-24 ~04:45 ET\n**Router:** GL-iNet Flint 2 (GL-MT6000), OpenWrt 24.10.6\n**WAN IP:** 100.37.160.149 (FiOS 1Gbps symmetric)\n**Tailscale IP:** 100.119.163.62\n**Managed by:** Ansible from intel-pc (`ansible/playbooks/openwrt.yml`)\n\n---\n\n## C",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9542291510541815,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Research/OpenClaw Config Ownership Models.md",
+    "title": "OpenClaw Config Ownership Models",
+    "tags": [
+      "self-hosting",
+      "openclaw",
+      "automation",
+      "devops",
+      "homelab",
+      "ansible",
+      "gitops"
+    ],
+    "aliases": [],
+    "snippet": "# OpenClaw Config Ownership Models > ## Key Findings > ### 3. OpenClaw-Ansible handles install, not runtime config\n...It supports variable files (`vars.yml`), environment-specific configs, and Ansible Vault for secrets. However:\n\n- **It does not template `openclaw.json`** — that file is created by `",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9526890978703121,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Reddit/aiagents/SAVED_POST_1rxfqrn.md",
+      "Sources/Reddit/clawdbot/SAVED_POST_1rqc3kc.md",
+      "Sources/Reddit/openclaw/SAVED_POST_1riudg5.md",
+      "Sources/Research/Automated Nightly Backups of OpenClaw State.md",
+      "Sources/Research/ClawHub Skill Management and Replication.md",
+      "Sources/Research/OpenClaw Memory Compaction.md"
+    ],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "_Inbox/Flint 2 Emergency Recovery Runbook.md",
+    "title": "Flint 2 Emergency Recovery Runbook",
+    "tags": [
+      "homelab",
+      "openwrt",
+      "flint2",
+      "recovery"
+    ],
+    "aliases": [],
+    "snippet": "# Flint 2 Emergency Recovery Runbook > ## Factory Reset (Nuclear Option) > ### Reflash OpenWrt\n...Router is now at `192.168.1.1` with OpenWrt defaults\n\n### Restore Config via Ansible\nFrom intel-pc (or any machine with the home-infra repo):\n```bash\ncd ~/home-infra/ansible\n\n# First, copy SSH key to th",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9492782672241246,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Research/ClawHub Skill Management and Replication.md",
+    "title": "ClawHub Skill Management and Replication",
+    "tags": [
+      "openclaw",
+      "clawhub",
+      "automation",
+      "devops",
+      "self-hosting"
+    ],
+    "aliases": [],
+    "snippet": "# On new host (target) > ### Robust Automation (Ansible)\n...Write an Ansible role that loops over the manifest (pattern above)\n3. Include `clawhub update --all --no-input` as an optional step\n4. Run the playbook against any new host\n\n### Full Workspace Portability (ClawRoam)\n\nIf you want memory, con",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9467211949392471,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Reddit/ClaudeCode/SAVED_POST_1qemz09.md",
+      "Sources/Reddit/better_claw/SAVED_POST_1rxvhm9.md",
+      "Sources/Reddit/clawdbot/SAVED_POST_1rqc3kc.md",
+      "Sources/Reddit/openclaw/SAVED_POST_1riiglv.md",
+      "Sources/Reddit/openclaw/SAVED_POST_1s00j0h.md",
+      "Sources/Reddit/zeroclawlabs/SAVED_POST_1rp3a36.md"
+    ],
+    "backlinks": [
+      "Sources/Research/OpenClaw Config Ownership Models.md"
+    ],
+    "rank": 9
+  },
+  {
+    "path": "_Inbox/2026-03-31 Dreams.md",
+    "title": "2026-03-31 Dreams",
+    "tags": [
+      "brainstorm",
+      "ideas",
+      "expansion"
+    ],
+    "aliases": [],
+    "snippet": "\n# Dreams — 2026-03-31\n\n## What's Now Possible\n- **Transparent Remote Ops** — because Tailscale subnet masquerade is now properly routing replies back to clients, we can execute complex Ansible playbooks from the MacBook remotely without VPN workarounds or proxy hops.\n- **Granular IoT Governance** —",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9449474386116908,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "grafana dashboard template",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7119815668202765,
+    "top_path": "Sources/Research/Linux Desktop Dashboard for Homelab Kiosk Display.md",
+    "results": [
+  {
+    "path": "Sources/Research/Linux Desktop Dashboard for Homelab Kiosk Display.md",
+    "title": "Linux Desktop Dashboard for Homelab Kiosk Display",
+    "tags": [
+      "homelab",
+      "linux",
+      "kiosk",
+      "dashboard",
+      "ring-camera",
+      "magicmirror",
+      "docker",
+      "ubuntu"
+    ],
+    "aliases": [],
+    "snippet": "# overlayroot=\"tmpfs:swap=1,recurse=0\" > ## 4. Custom Widget:\n...OpenClaw Agent Status\n\nAll recommended dashboards support custom widgets that can display OpenClaw status:\n\n| Dashboard | Custom Widget Method |\n|-----------|---------------------|\n| **MagicMirror²** | Custom JS module (full DOM access",
+    "score": 0.7119815668202765,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9445267858914549,
+      "fuzzy_title": 0.16986578335903366,
+      "hybrid": 0.7119815668202765
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/RooCode/SAVED_POST_1kipwck.md",
+    "title": "What is your flow to convert from Figma design to actually working frontend dashboard",
+    "tags": [
+      "automation",
+      "claude",
+      "discussion",
+      "genai",
+      "mcp"
+    ],
+    "aliases": [],
+    "snippet": "# What is your flow to convert from Figma design\n...to actually working frontend dashboard\n\n**Upvotes:** 9 | **Permalink:** [Link](https://reddit.com/r/RooCode/comments/1kipwck/what_is_your_flow_to_convert_from_figma_design_to/)\n\n It is months I am developing using vibe coding ( backend project) usi",
+    "score": 0.5904162479504945,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9176236105637219,
+      "fuzzy_title": 0.13643991514274578,
+      "hybrid": 0.5904162479504945
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Research/OpenWrt Monitoring and Alerting Stack.md",
+    "title": "OpenWrt Monitoring and Alerting Stack",
+    "tags": [
+      "openwrt",
+      "monitoring",
+      "homelab",
+      "networking",
+      "glinet",
+      "flint-2",
+      "grafana",
+      "prometheus",
+      "self-hosted"
+    ],
+    "aliases": [],
+    "snippet": "# Check if MAC is known > ## Sources > ### Web Sources\n...Grafana Labs. \"OpenWRT dashboard 18153.\" https://grafana.com/grafana/dashboards/18153-asus-openwrt-router/ — Pre-configured Grafana dashboard for OpenWrt Prometheus metrics.\n\n[^5]: lukaro's Blog. \"Monitoring OpenWRT devices with Prometheus.\" ",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9437619207679875,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "Sources/Research/OpenWrt Flint 2 Homelab Services.md",
+      "Sources/Research/OpenWrt Home Assistant Integration.md",
+      "Sources/Research/Vanilla OpenWrt vs GL.iNet Firmware on Flint 2.md"
+    ],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Research/OpenWrt Flint 2 Homelab Services.md",
+    "title": "OpenWrt Flint 2 Homelab Services",
+    "tags": [
+      "openwrt",
+      "glinet",
+      "flint-2",
+      "homelab",
+      "self-hosted",
+      "networking",
+      "docker",
+      "monitoring"
+    ],
+    "aliases": [],
+    "snippet": "# OpenWrt / Flint 2 Homelab Services > ## Sources\n...Centurios Blog. \"Show Collectd Data From OpenWRT in Grafana.\" https://centurio.net/2023/10/10/show-collectd-data-from-openwrt-in-grafana/\n\n[^18]: Christopher Smart. \"Monitoring OpenWrt with collectd, InfluxDB and Grafana.\" https://blog.christopher",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9419490159293387,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenWRT-AP-Options.md",
+      "Sources/Research/OpenWrt Monitoring and Alerting Stack.md",
+      "Sources/Research/OpenWrt VLAN Setup on MT6000 with DSA.md",
+      "Sources/Research/UPS and NUT for Homelab.md",
+      "Sources/Research/Vanilla OpenWrt vs GL.iNet Firmware on Flint 2.md"
+    ],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Research/LiteLLM Observability and Cost Tracking.md",
+    "title": "LiteLLM Observability and Cost Tracking",
+    "tags": [
+      "litellm",
+      "observability",
+      "cost-tracking",
+      "langfuse",
+      "helicone",
+      "self-hosting",
+      "devops"
+    ],
+    "aliases": [],
+    "snippet": "# Environment variables > ## 5. PostgreSQL Backend — Enough for Custom Dashboards? > ### 5.3 Considerations\n...True` to stop writing to PostgreSQL while still getting metrics through callbacks[^2]\n\n### 5.4 Grafana Dashboard Option\n\nThe simplest path for custom dashboards:\n1. Enable Prometheus callba",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.938204855570437,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenRouter Cost Management and Rate Limits.md",
+      "Sources/Research/OpenRouter vs Anthropic API Analysis.md"
+    ],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/openclaw/SAVED_POST_1s0ywz6.md",
+    "title": "I gave my home a brain. Here's what 50 days of self-hosted AI looks like. Built an AI that wakes me up, cleans my house, tracks my spending, and judges my sleep. It's self-hosted and it rules.",
+    "tags": [
+      "self-hosting",
+      "smart-home",
+      "genai",
+      "automation",
+      "home"
+    ],
+    "aliases": [],
+    "snippet": "# I gave my home a brain. Here's what 50 days of self-hosted AI looks like. Built an AI that wakes me up, cleans my house, tracks my spending, and judges my sleep. It's self-hosted and it rules. > ## 🧠 Memory System\n...1. **Daily markdown logs** — raw session notes\n2. **MEMORY.md** — curated long-t",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9341345554681165,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "_Inbox/Flint 2 Cutover Checklist.md",
+    "title": "Flint 2 Cutover Checklist",
+    "tags": [],
+    "aliases": [],
+    "snippet": "# Packages > ## DNS Architecture > ### AdGuard Home (port 53)\n...Hagezi Multi Pro blocklist\n- Encrypted upstream via DoH (Cloudflare + Quad9, benchmarked pre-cutover)\n- Forwards local/Tailscale queries to dnsmasq at 127.0.0.1:54\n- Web dashboard on port 3000 (LAN + Tailscale accessible)\n- Parallel up",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9337689865965121,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/2026-03-29-weekly-vault-maintenance-sweep.md",
+      "Sources/Research/OpenWRT-AP-Options.md"
+    ],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Research/Scrutiny SMART Monitoring.md",
+    "title": "Scrutiny SMART Monitoring",
+    "tags": [
+      "research",
+      "self-hosted",
+      "monitoring",
+      "zfs",
+      "scrutiny"
+    ],
+    "aliases": [],
+    "snippet": "# See example.collector-zfs.yaml in the repo for full options > ## Integration with Existing Monitoring Stack > ### Uptime Kuma (Service Availability)\n...1. **Monitor Scrutiny's web UI** — Add an HTTP monitor in Uptime Kuma for `http://scrutiny:8080` to ensure the monitoring service itself is up\n2. ",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9319515701845227,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Work/2026-02-20 Firm-Wide Resilience Planning.md",
+    "title": "2026-02-20 Firm-Wide Resilience Planning",
+    "tags": [
+      "jpmc",
+      "troubleshooting",
+      "training",
+      "workshop",
+      "networking"
+    ],
+    "aliases": [
+      "February 20th 2026 Standup Updates"
+    ],
+    "snippet": "# February 20th 2026 Standup Updates\n...Looking for a Config specialist SA or PM.\n> \"I think the data bus team is pleased with the level of engagement that they're getting from the service team on this and making them feel heard and supported.\"\n\n- **Tom's update:** Renewed customer interest in manag",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9262609929949137,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_131pvv6.md",
+    "title": "Daily Notes Template For Obsidian: Task Edition",
+    "tags": [
+      "automation",
+      "obsidian",
+      "productivity",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# Daily Notes Template For Obsidian: Task Edition > ## AI Summary > ### Practical Takeaways\n...Enable CSS snippets via Settings > Appearance, place dashboard.css in `.obsidian/snippets`, and add `cssclass: dashboard` YAML frontmatter for side-by-side layout\n2. Use the corrected Templater code that p",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9239634062479001,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "productivity workflow",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7054945054945055,
+    "top_path": "Sources/Reddit/AI_Agents/SAVED_POST_1lbvs2c.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/AI_Agents/SAVED_POST_1lbvs2c.md",
+    "title": "What simple AI workflows/agents/automations use case for productivity you are using that help your daily life/work better?",
+    "tags": [
+      "automation",
+      "discussion",
+      "genai",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# What simple AI workflows/agents/automations use case for productivity you are using that help your daily life/work better?\n\n**Upvotes:** 6 | **Permalink:** [Link](https://reddit.com/r/AI_Agents/comments/1lbvs2c/what_simple_ai_workflowsagentsautomations_use/)\n\nTl;dr: Someone looking for actual tips",
+    "score": 0.7054945054945055,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9175224972122118,
+      "fuzzy_title": 0.8786528824540506,
+      "hybrid": 0.7054945054945055
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/Personal Life Automation Brainstorm.md"
+    ],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/NextGenAITool/SAVED_POST_1lwcmlj.md",
+    "title": "Top AI Productivity Tools to Get More Done in Less Time",
+    "tags": [
+      "automation",
+      "genai",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Top AI Productivity Tools to Get More Done in Less Time\n...That’s where **AI productivity tools** come in—smart, automated, and always-on assistants that help you **work faster, smarter, and with less stress**.\n\nWhether you're a solopreneur, a remote worker, or part of a growing team, using the ri",
+    "score": 0.6922759474516816,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9134780802180938,
+      "fuzzy_title": 0.3275303975632946,
+      "hybrid": 0.6922759474516816
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1mw8yq2.md",
+    "title": "With the bases plugin, I finally removed notion from productivity stack.",
+    "tags": [
+      "obsidian",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# With the bases plugin, I finally removed notion from productivity stack.\n\n**Upvotes:** 76 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1mw8yq2/with_the_bases_plugin_i_finally_removed_notion/)\n\nhttps://www.reddit.com/gallery/1mw8yq2\n\n## AI Summary\n\n### Key Insights\n\n**1. Bases P",
+    "score": 0.6777777777777778,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9131567835431152,
+      "fuzzy_title": 0.3264887136123628,
+      "hybrid": 0.6777777777777778
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/AI_Agents/SAVED_POST_1iy758k.md",
+    "title": "I fell for the AI productivity hype—Here’s what actually stuck",
+    "tags": [
+      "discussion",
+      "genai",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# I fell for the AI productivity hype—Here’s what actually stuck\n\n**Upvotes:** 0 | **Permalink:** [Link](https://reddit.com/r/AI_Agents/comments/1iy758k/i_fell_for_the_ai_productivity_hypeheres_what/)\n\nAI tools are everywhere right now. Twitter is full of “This tool will 10x your workflow” posts, bu",
+    "score": 0.6562897886427298,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9099740618608021,
+      "fuzzy_title": 0.3271006649188316,
+      "hybrid": 0.6562897886427298
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1fbvrcw.md",
+    "title": "✨ LifeOS Pro: Elevate Your Productivity with Advanced Features",
+    "tags": [
+      "obsidian",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# ✨ LifeOS Pro:\n...Elevate Your Productivity with Advanced Features\n\n**Upvotes:** 228 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1fbvrcw/lifeos_pro_elevate_your_productivity_with/)\n\nhttps://www.reddit.com/gallery/1fbvrcw\n\n## AI Summary\n\n### Key Insights\n\n**1. LifeOS Plugin Over",
+    "score": 0.6522904955740776,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9096950382129626,
+      "fuzzy_title": 0.39025549214480415,
+      "hybrid": 0.6522904955740776
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/ProductivityApps/SAVED_POST_1jb0jd7.md",
+    "title": "AI Agents that improved productivity at work",
+    "tags": [
+      "automation",
+      "genai",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# AI Agents that improved productivity at work > ## AI Summary > ### Key Insights\n...Slack/email overload is a productivity killer. Zivy.app mentioned multiple times for filtering messages into action items vs FYIs. One user is building a custom solution to scan email, calendar, tasks, and chats for",
+    "score": 0.6408163265306122,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9076066640152752,
+      "fuzzy_title": 0.5337099485993465,
+      "hybrid": 0.6408163265306122
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/ProductivityApps/SAVED_POST_1llqfwh.md",
+    "title": "What’s the simplest productivity app or tool that actually made a difference for you?",
+    "tags": [
+      "discussion",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# What’s the simplest productivity app or tool that actually made a difference for you? > ## AI Summary > ### Practical Takeaways\n...Look for apps with optional advanced features rather than forced workflows\n3. Time-tracking with export capability is valuable for professional use cases (timestamps, ",
+    "score": 0.627266696152145,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9084675532140608,
+      "fuzzy_title": 0.32569659173960536,
+      "hybrid": 0.627266696152145
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/ProductivityApps/POST_1ln2rgb.md",
+    "title": "Assume someone has been in a cave for the last 2 years: Aside from chatbots, what productivity tools are must-haves right now? What actually saves you time during the week?",
+    "tags": [
+      "automation",
+      "genai",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Assume someone has been in a cave for the last 2 years: Aside from chatbots, what productivity tools are must-haves right now? What actually saves you time during the week?\n...I consider Claude desktop, a pro subscription, with some Google integrations and a handful of useful MCPs a must have (tha",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9129271530937217,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1qp7i8j.md",
+    "title": "Claude Code Won't Fix Your Life",
+    "tags": [
+      "obsidian",
+      "productivity",
+      "claude",
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# Claude Code Won't Fix Your Life > ## AI Summary > ### Key Insights\n...Several commenters report genuine productivity gains using Claude + Obsidian for specific friction points: batch tagging, formatting brain dumps, generating checklists. The difference: they started with real problems, not aspira",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9105394959125294,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/ProductivityApps/SAVED_POST_1lmguul.md",
+    "title": "Tools for managing email overload? Advice needed.",
+    "tags": [
+      "discussion",
+      "genai",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Tools for managing email overload? Advice needed. > ## AI Summary > ### Key Insights\n...Workflow Integration Over Standalone Solutions**\nModerate trend toward integrating email with broader productivity systems. One user connects Gmail to Briefmatic (kanban board) for triaging, using inbox as inpu",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9079751657588434,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "note taking system",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.5714285714285714,
+    "top_path": "Sources/Reddit/B6Toxicity/SAVED_POST_1gg0w4v.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/B6Toxicity/SAVED_POST_1gg0w4v.md",
+    "title": "Today I realised I was taking 26mg of B6 everyday for over 6 months. What now?",
+    "tags": [
+      "discussion",
+      "health"
+    ],
+    "aliases": [],
+    "snippet": "# Today I realised I was taking 26mg of B6 everyday for over 6 months. What now?\n...I was taking them for several months, almost everyday. My symptoms started few months ago and are in peak now- muscle twitches, tingling in legs, digestion problems, mood swings and waves of anxiety, fatigue and wors",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8674861484434335,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1pilf29.md",
+    "title": "RaindropIO vs ObsidianMD + Obsidian Web Clipper: both established tools, the former is a native bookmark manager, the second is a note-taking app that has a side feature of bookmark manager (via Web Clipper). Which one do you for bookmarking?",
+    "tags": [
+      "automation",
+      "discussion",
+      "obsidian"
+    ],
+    "aliases": [],
+    "snippet": "# RaindropIO vs ObsidianMD + Obsidian Web Clipper:\n...both established tools, the former is a native bookmark manager, the second is a note-taking app that has a side feature of bookmark manager (via Web Clipper). Which one do you for bookmarking?\n\n**Upvotes:** 34 | **Permalink:** [Link](https://red",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8671544913845021,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/Retatrutide/SAVED_POST_1n6by7h.md",
+    "title": "Should I tell my doctor I am taking Reta?",
+    "tags": [
+      "discussion",
+      "health",
+      "privacy"
+    ],
+    "aliases": [],
+    "snippet": "# Should I tell my doctor I am taking Reta?\n\n**Upvotes:** 50 | **Permalink:** [Link](https://reddit.com/r/Retatrutide/comments/1n6by7h/should_i_tell_my_doctor_i_am_taking_reta/)\n\nHi all, I live in Switzerland and have a doctor’s appointment coming up for a check up.\n\nI am 3 weeks into taking Reta (a",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8659756100727654,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/Retatrutide/SAVED_POST_1ote600.md",
+    "title": "Do you have specific foods you need to avoid while taking reta?",
+    "tags": [
+      "discussion",
+      "health"
+    ],
+    "aliases": [],
+    "snippet": "# Do you have specific foods you need to avoid while taking reta? > ## AI Summary > ### Key Insights\n...Some users report no issues with any foods, while one user noted increased spice tolerance. This suggests individual variation in response.\n\n**4. Dosing Considerations Matter**\nOne detailed commen",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8631593171713006,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1lbwp75.md",
+    "title": "Obisidian and AI - Do you use LLMs and if so, for what?",
+    "tags": [
+      "automation",
+      "discussion",
+      "genai",
+      "obsidian",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Obisidian and AI - Do you use LLMs and if so, for what? > ## AI Summary > ### Key Insights\n...The \"Friction is the Point\" Philosophy**\nStrong consensus among a vocal minority that manual note-taking engagement is essential for learning and retention. Many users deliberately avoid AI to maintain co",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8582042320509721,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1lvyug5.md",
+    "title": "I Just Published My 70th Blog Post  – Thanks to a Obsidian and My Automated Publishing Pipeline",
+    "tags": [
+      "automation",
+      "obsidian",
+      "productivity",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# I Just Published My 70th Blog Post  – Thanks to a Obsidian and My Automated Publishing Pipeline > ## AI Summary > ### Key Insights\n...Note-Taking Philosophy: Problem-Driven, Not Habit-Driven**\nThe author's most upvoted insight (10 votes): Never forced note-taking as a habit, but captured real prob",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8573162513511213,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1n109af.md",
+    "title": "My open source project to organise your Reddit saved posts into a huge Zettelkasten system.",
+    "tags": [
+      "automation",
+      "obsidian",
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# My open source project to organise your Reddit saved\n...posts into a huge Zettelkasten system.\n\n**Upvotes:** 7 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1n109af/my_open_source_project_to_organise_your_reddit/)\n\nhttps://github.com/SatyamSaxena1/Reddit-scrape-to-zettelkasten-o",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8572395137844075,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1romn9d.md",
+    "title": "Favourite unusual use for Obsidian?",
+    "tags": [
+      "obsidian",
+      "productivity",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# Favourite unusual use for Obsidian?\n\n**Upvotes:** 160 | **Permalink:** [Link](https://reddit.com/r/ObsidianMD/comments/1romn9d/favourite_unusual_use_for_obsidian/)\n\nI used to see Obsidian as *just* a note-taking tool (albeit a fairly remarkable one) but as I've become more accustomed to links and ",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8570195410164979,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1n2gwmq.md",
+    "title": "Core Insights for Obsidian Beginners",
+    "tags": [
+      "obsidian",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Core Insights for Obsidian Beginners > ## AI Summary > ### Key Insights\n...Users consistently report that premature organization (especially complex systems like PARA) creates cognitive overhead that hinders actual note-taking. The consensus: accumulate 50+ notes before worrying about structure, p",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8566778641175479,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/Biohackers/SAVED_POST_1kgyxk3.md",
+    "title": "Men who've gone ON/OFF Cialias, was there any tolerance effect or loss of libido after?",
+    "tags": [
+      "discussion",
+      "health"
+    ],
+    "aliases": [],
+    "snippet": "# Men who've gone ON/OFF Cialias, was there any tolerance effect or loss of libido after?\n...men_whove_gone_onoff_cialias_was_there_any/)\n\nObviously Cialis works during taking it, but when comparing the quality of erections/ability of before taking it to after taking it, did you see any loss or reli",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8552075386094473,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "privacy security",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.6694784580498866,
+    "top_path": "Sources/Reddit/ClaudeCode/SAVED_POST_1r6mo3y.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/ClaudeCode/SAVED_POST_1r6mo3y.md",
+    "title": "I built a privacy focused AI meeting intelligence using Claude. 290+ github ⭐ & 1000+ downloads!",
+    "tags": [
+      "genai",
+      "privacy",
+      "self-hosting"
+    ],
+    "aliases": [],
+    "snippet": "# I built a privacy focused AI meeting intelligence using Claude. 290+ github ⭐ & 1000+ downloads! > ## AI Summary > ### Key Insights\n...Privacy-First Architecture Resonates Strongly**\nStrong consensus that local-first, privacy-focused meeting intelligence fills a genuine market gap. Multiple commen",
+    "score": 0.6694784580498866,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9023156029276113,
+      "fuzzy_title": 0.1759535250336704,
+      "hybrid": 0.6694784580498866
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/osinttools/SAVED_POST_1qfz9zc.md",
+    "title": "Created dashboard to track flights (commercial, private, military), ships & traffic routes. Also locates cell towers in your area. Integrated to show all Flock security surveillance cams in USA (cams limited to USA).",
+    "tags": [
+      "self-hosting",
+      "privacy",
+      "security"
+    ],
+    "aliases": [],
+    "snippet": "# Created dashboard to track flights (commercial, private, military), ships & traffic routes. Also locates cell towers in your area. Integrated to show all Flock security surveillance cams in USA (cams limited to USA). > ## AI Summary > ### Key Insights\n...Advanced features like mobile tracking, CCT",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9044397577392042,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/selfhosted/SAVED_POST_1qyoxzx.md",
+    "title": "Alternative to Cloudfare to not expose ports ?",
+    "tags": [
+      "self-hosting",
+      "networking",
+      "privacy",
+      "security",
+      "vpn"
+    ],
+    "aliases": [],
+    "snippet": "# Alternative to Cloudfare to not expose ports ? > ## AI Summary > ### Expert Perspectives\n...Detailed step-by-step roadmap with practical reasoning for each stage.\n- **comeonmeow66** (extensive security debate): Argues VPS expands attack surface; advocates direct port exposure with proper hardening",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.904047385064743,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/Tailscale/SAVED_POST_1qlsspf.md",
+    "title": "Are you able host your own server?",
+    "tags": [
+      "self-hosting",
+      "vpn",
+      "security",
+      "privacy"
+    ],
+    "aliases": [],
+    "snippet": "# Are you able host your own server? > ## AI Summary > ### Key Insights\n...Exposing NAS directly to internet is a security risk**\nStrong consensus against hosting Headscale on the Synology NAS itself. The recommendation is to use a VPS instead. /u/tailuser2024 (7 upvotes) and /u/Ryan_van_mass (3 upv",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9007563703023863,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1bhz6nz.md",
+    "title": "I made a plugin to password protect notes and folders.",
+    "tags": [
+      "obsidian",
+      "privacy",
+      "reference",
+      "security"
+    ],
+    "aliases": [],
+    "snippet": "# I made a plugin to password protect notes and folders. > ## AI Summary > ### Key Insights\n...Limited Security - Obscurity Not Encryption**\n[Strong consensus]\nThe plugin does NOT encrypt files - it only changes file extensions to hide them from Obsidian's interface. Files remain fully readable in t",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9006922056162838,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/SAVED_POST_1pvcvxj.md",
+    "title": "I made RSS even better with Obsidian and summaries powered by my local LLM",
+    "tags": [
+      "automation",
+      "genai",
+      "obsidian",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# I made RSS even better with Obsidian and summaries powered by my local LLM > ## AI Summary > ### Key Insights\n...privacy, security, and cost (8, 7, and 5 upvotes respectively). The discussion was prompted by a commenter questioning why local was chosen over cloud-based solutions (DevonThink + Clau",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9000014397844589,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/macapps/SAVED_POST_1k9af1c.md",
+    "title": "My list of apps I’d pay DOUBLE for",
+    "tags": [
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# My list of apps I’d pay DOUBLE for > ## AI Summary > ### Key Insights\n...### Expert Perspectives\n- Security Director (20 years experience) vouches for 1Password's enterprise-grade security and third-party audits\n- Developer of Spokenly offered free offline dictation alternative using Whisper\n- Mul",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8982532548894687,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/explainlikeimfive/SAVED_POST_1kl5583.md",
+    "title": "ELI5 Why do waiters leave with your payment card?",
+    "tags": [
+      "discussion"
+    ],
+    "aliases": [],
+    "snippet": "# ELI5 Why do waiters leave with your payment card? > ## AI Summary > ### Key Insights\n...This cultural preference for privacy persists, especially at formal restaurants.\n\n**3. Tipping Culture Drives Preferences**\n[Strong consensus]\nAmericans find it awkward to select tips while servers watch. The p",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8977724441688685,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/mcp/SAVED_POST_1kwht4p.md",
+    "title": "GitHub - pietz/mcp-web-tools",
+    "tags": [
+      "automation",
+      "mcp",
+      "python",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# GitHub - pietz/mcp-web-tools > ## AI Summary > ### Key Insights\n...Privacy and Self-Hosting Concerns**\n[Minority perspective but technically relevant]\nUser vk3r raised the question of SearXNG integration, preferring to use their own search instance for security reasons. This highlights a potential",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8968435580481665,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/ObsidianMD/UPVOTE_POST_1prcdkk.md",
+    "title": "Claude Code + Obsidian",
+    "tags": [
+      "automation",
+      "claude",
+      "discussion",
+      "genai",
+      "privacy",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Claude Code + Obsidian > ## AI Summary > ### Key Insights\n...Data Privacy Concerns vs. FOMO**\nDivided sentiment. Some users express security concerns about sending confidential data to LLMs, with one user implementing sandboxed environments (Colima/WSL) to limit CC's file access. However, most act",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8961239576370824,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "machine learning",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.7142857142857143,
+    "top_path": "Sources/Reddit/OpenSourceeAI/SAVED_POST_1mv43xp.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/OpenSourceeAI/SAVED_POST_1mv43xp.md",
+    "title": "I made a website to visualize machine learning algorithms + derive math from scratch",
+    "tags": [
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# I made a website to visualize machine learning algorithms + derive math from scratch\n\n**Upvotes:** 174 | **Permalink:** [Link](https://reddit.com/r/OpenSourceeAI/comments/1mv43xp/i_made_a_website_to_visualize_machine_learning/)\n\n![Image](1mv43xp.gif)\n**Original Image URL:** [Link](https://i.redd.i",
+    "score": 0.7142857142857143,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9187029049695687,
+      "fuzzy_title": 0.974336004082109,
+      "hybrid": 0.7142857142857143
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Reddit/ClaudeCode/SAVED_POST_1qemz09.md",
+    "title": "A simple way to sync Claude Code configs across multiple machines",
+    "tags": [
+      "claude",
+      "automation",
+      "devops"
+    ],
+    "aliases": [],
+    "snippet": "# A simple way to sync Claude Code configs across multiple machines > ## AI Summary > ### Practical Takeaways\n...Jean-Claude provides the simplest entry point for non-terminal-savvy users wanting config sync across machines\n2. Plugin marketplace approach offers the most flexibility but requires more",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9097580657133906,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/ClawHub Skill Management and Replication.md"
+    ],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/espresso/SAVED_POST_1bh9vkf.md",
+    "title": "My first 45 days of espresso, what I learned so you don't have to.",
+    "tags": [
+      "coffee",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# My first 45 days of espresso, what I learned so you don't have to. > ## AI Summary > ### Key Insights\n...invest in machine/grinder quality, save on accessories.\n\n**3. Don't drink every shot during dial-in**\n[Divided opinion]\nOriginal poster advocates drinking all shots to avoid waste and learn tas",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.907582109963161,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Sources/Reddit/espresso/SAVED_POST_1ezt6m0.md",
+    "title": "Here we go . . .",
+    "tags": [
+      "coffee",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Here we go . . . > ## AI Summary > ### Key Insights\n...White color matching between Ascaso machines and Timemore grinders discussed as acceptable but not perfect match.\n\n### Practical Takeaways\n1. Steel Duo Plus requires 20-amp circuit (15-amp adapter included)\n2. Consider bar mat for vibration da",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9063352001615581,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/automation/SAVED_POST_1lm0x7h.md",
+    "title": "If you're trying to learn AI automation, stop collecting courses and start doing this instead",
+    "tags": [
+      "genai",
+      "investing",
+      "productivity",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# 4.\n...Courses that were actually worth it\n\nFor beginners, writers, marketers, or operators learning AI automation from scratch:\n\n* **OpenAI Academy**: Official learning hub for using GPT tools, APIs, and Assistants\n* **AI For Everyone (Andrew Ng, Coursera)**: Intro to AI’s impact on business and s",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8980712824556916,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "Sources/Reddit/iCloud/SAVED_POST_1q49k25.md",
+    "title": "Best way to keep local backup of iCloud storage?",
+    "tags": [
+      "self-hosting",
+      "backup",
+      "productivity"
+    ],
+    "aliases": [],
+    "snippet": "# Best way to keep local backup of iCloud storage? > ## AI Summary > ### Key Insights\n...Mac Mini approach is simpler (native Time Machine support) but requires always-on hardware. Synology NAS offers more flexibility (backs up cloud services independently, set-and-forget operation) but higher upfro",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8950000849398845,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/ClaudeAI/SAVED_POST_1l56jrs.md",
+    "title": "I made ClaudeBox - Run Claude Code without permission prompts, safely isolated in Docker with 15+ dev profiles",
+    "tags": [
+      "automation",
+      "claude",
+      "python",
+      "reference",
+      "security",
+      "self-hosting",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# But CANNOT touch your real OS! > ## Why fellow Claude users will love this:\n...1. **Uninterrupted flow** - Claude works continuously, no more permission fatigue\n2. **Experiment fearlessly** - Let Claude try anything, your OS is safe\n3. **Quick setup** - `claudebox profile python` and you're coding",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.894734789473289,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Reddit/macapps/SAVED_POST_1qdqdvt.md",
+    "title": "a glowing review for Bombich Carbon Copy Cleaner (CCC)",
+    "tags": [
+      "productivity",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# a glowing review for Bombich Carbon Copy Cleaner (CCC) > ## AI Summary > ### Practical Takeaways\n...Consider CCC complementary to Time Machine rather than a replacement for most users\n\n### Counterpoints\n- Higher cost than free alternatives (Time Machine)\n- Steeper learning curve due to feature com",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8875701218571049,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "People/Jady Liu.md",
+    "title": "Jady Liu",
+    "tags": [
+      "jpmc",
+      "networking",
+      "security",
+      "genai",
+      "training",
+      "mentoring"
+    ],
+    "aliases": [
+      "Jady Liu",
+      "Liu",
+      "Jady"
+    ],
+    "snippet": "## Notes > ### 8/1/2024\n...Shared internal GenAI tools and resources:\n- Cedric Chrome extension\n- Machine Learning University prompt engineering handout\n- mentor.ai.aws.dev\n- Matome internal tool\n\nBest service/feature: Bedrock with RAG, metadata filters, embedding data management, Prompt Flow.\n\n### ",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8845066004874703,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [
+      "People/Harpreet Dhillon.md"
+    ],
+    "backlinks": [
+      "People/Harpreet Dhillon.md",
+      "Sources/Research/2026-03-29-weekly-vault-maintenance-sweep.md"
+    ],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/malefashionadvice/SAVED_POST_1aq8ooa.md",
+    "title": "All of my T-Shirts are too long…",
+    "tags": [
+      "discussion",
+      "fashion"
+    ],
+    "aliases": [],
+    "snippet": "# All of my T-Shirts are too long… > ## AI Summary > ### Key Insights\n...DIY Hemming is Feasible but Requires Proper Technique**\n**Divided opinion** on complexity:\n- Some advocate buying a basic sewing machine (~$30) and learning to hem (10 minutes per shirt once practiced)\n- Others warn that t-shir",
+    "score": 0.49795918367346936,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8839276217340756,
+      "fuzzy_title": null,
+      "hybrid": 0.49795918367346936
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+,
+  {
+    "query": "api design patterns",
+    "extra_args": "",
+    "result_count": 10,
+    "top_score": 0.5714285714285714,
+    "top_path": "Sources/Reddit/ClaudeAI/SAVED_POST_1ruf70b.md",
+    "results": [
+  {
+    "path": "Sources/Reddit/ClaudeAI/SAVED_POST_1ruf70b.md",
+    "title": "Just passed the new Claude Certified Architect - Foundations (CCA-F) exam with a 985/1000!",
+    "tags": [
+      "claude",
+      "genai",
+      "architecture",
+      "training"
+    ],
+    "aliases": [],
+    "snippet": "# Just passed the new Claude Certified Architect - Foundations (CCA-F) exam with a 985/1000! > ## AI Summary > ### Practical Takeaways\n...Focus on Anthropic Academy Tool Use, API Fundamentals, and Prompt Engineering modules. Drill scenario questions on Batch API cost optimization, context window man",
+    "score": 0.5714285714285714,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9140455385288526,
+      "fuzzy_title": null,
+      "hybrid": 0.5714285714285714
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 1
+  },
+  {
+    "path": "Sources/Research/Reddit-Stash Output Format and LLM Ingestion Patterns.md",
+    "title": "Reddit-Stash Output Format and LLM Ingestion Patterns",
+    "tags": [
+      "automation",
+      "reddit-stash",
+      "self-hosting",
+      "obsidian",
+      "gemini",
+      "research"
+    ],
+    "aliases": [],
+    "snippet": "# Interest Profile (update monthly) > ## Sources\n...Author designed for RAG use cases.\n\n[^7]: [Reddit: Automate Your Reddit Saved Post Backups](https://reddit.com/r/DataHoarder/comments/1f5mze2/) — *r/DataHoarder* — Score: 5\n   > Author's RAG intent: \"Preserving full context of saved posts is essent",
+    "score": 0.5677489177489178,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.8989629709500485,
+      "fuzzy_title": 0.21433612656312928,
+      "hybrid": 0.5677489177489178
+    },
+    "matchedBy": [
+      "bm25",
+      "title"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 2
+  },
+  {
+    "path": "Sources/Reddit/mcp/SAVED_POST_1rqgvel.md",
+    "title": "I built a zero-config MCP server for Reddit — search posts, browse subreddits, read comments, and more. No API keys needed.",
+    "tags": [
+      "mcp",
+      "genai",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# I built a zero-config MCP server for Reddit — search posts, browse subreddits, read comments, and more. No API keys needed. > ## AI Summary > ### Key Insights\n...Zero-Config Design Solves Real Pain Point**\nThe project eliminates Reddit API key friction, which is identified as the primary barrier t",
+    "score": 0.5622119815668203,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.913766882372382,
+      "fuzzy_title": null,
+      "hybrid": 0.5622119815668203
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 3
+  },
+  {
+    "path": "Personal/Saveddit Claude Planning Chat.md",
+    "title": "Saveddit Claude Planning Chat",
+    "tags": [
+      "genai",
+      "s3"
+    ],
+    "aliases": [],
+    "snippet": "## Technical Implementation Considerations\n...# Technical Implementation Considerations for Reddit Saved Content SaaS\n\n## Authentication & Authorization\n1. **Cognito Integration with Reddit OAuth**\n   - Configure Cognito user pool with Reddit as an identity provider\n   - Implement token refresh mech",
+    "score": 0.5532879818594104,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9126884442314106,
+      "fuzzy_title": null,
+      "hybrid": 0.5532879818594104
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 4
+  },
+  {
+    "path": "Sources/Reddit/aws/SAVED_POST_1knnh7a.md",
+    "title": "[ Removed by moderator ]",
+    "tags": [
+      "architecture",
+      "devops",
+      "tutorial"
+    ],
+    "aliases": [],
+    "snippet": "# [ Removed by moderator ] > ## AI Summary > ### Practical Takeaways\n...Design DynamoDB schemas around query patterns, not entity relationships\n4. Event-driven architecture with async processing keeps costs low (use React UI to mask latency)\n5. AWS Shield Standard provides baseline DDoS protection f",
+    "score": 0.5446428571428571,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9115743983072625,
+      "fuzzy_title": null,
+      "hybrid": 0.5446428571428571
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 5
+  },
+  {
+    "path": "_Inbox/temo2.md",
+    "title": "temo2",
+    "tags": [],
+    "aliases": [],
+    "snippet": "...Reference ceedaragents/cyrus (https://github.com/ceedaragents/cyrus) for Linear webhook\n  handling and activity posting patterns. Linear API key is in 1Password Dev Infra vault (linear-cli-api-key). The Linear OAuth app\n  (\"Claude\") still needs to be registered at linear.app/settings/api/applicat",
+    "score": 0.5362637362637362,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9095389378934028,
+      "fuzzy_title": null,
+      "hybrid": 0.5362637362637362
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 6
+  },
+  {
+    "path": "Sources/Reddit/LangChain/SAVED_POST_1l5fo01.md",
+    "title": "Any large scale and high quality, open source Langgraph projects ?",
+    "tags": [
+      "architecture",
+      "discussion",
+      "genai",
+      "reference"
+    ],
+    "aliases": [],
+    "snippet": "# Any large scale and high quality, open source Langgraph projects ? > ## AI Summary > ### Practical Takeaways\n...Study the langchain-ai \"open deep research\" project to understand advanced LangGraph patterns like Command/Send APIs and interrupts\n2. Start with simple two-node patterns (agent + tools ",
+    "score": 0.5281385281385281,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9084906885415226,
+      "fuzzy_title": null,
+      "hybrid": 0.5281385281385281
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 7
+  },
+  {
+    "path": "Sources/Research/Pushover Approval Workflows for AI Agents.md",
+    "title": "Pushover Approval Workflows for AI Agents",
+    "tags": [
+      "automation",
+      "self-hosting",
+      "openclaw",
+      "pushover"
+    ],
+    "aliases": [],
+    "snippet": "# Map receipt to approval request > ## Sources\n...https://www.stackai.com/insights/human-in-the-loop-ai-agents-how-to-design-approval-workflows-for-safe-and-scalable-automation\n[^12]: BuildMVPFast — HITL Implementation Patterns (2026). https://www.buildmvpfast.com/blog/human-in-the-loop-ai-agents-im",
+    "score": 0.5202558635394456,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9071027140138961,
+      "fuzzy_title": null,
+      "hybrid": 0.5202558635394456
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 8
+  },
+  {
+    "path": "Sources/Reddit/ClaudeCode/SAVED_POST_1rn1tz6.md",
+    "title": "I grew a bespoke agent with claude code and Anthropic banned it.",
+    "tags": [
+      "claude",
+      "genai",
+      "discussion",
+      "architecture"
+    ],
+    "aliases": [],
+    "snippet": "# I grew a bespoke agent with claude code and Anthropic banned it. > ## AI Summary > ### Key Insights\n...Subscription Model Not Designed for Autonomous Loops**\nStrong consensus that Anthropic's Max plan ($20/month) is priced for interactive human use, not autonomous agent loops. Multiple commenters ",
+    "score": 0.5126050420168067,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.9057489928105237,
+      "fuzzy_title": null,
+      "hybrid": 0.5126050420168067
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [
+      "Sources/Research/OpenClaw OAuth and Claude Agent SDK Integration.md"
+    ],
+    "rank": 9
+  },
+  {
+    "path": "Sources/Reddit/ClaudeCode/SAVED_POST_1qzdenn.md",
+    "title": "METRICC: A Clean, Lightweight, Design Focused Status Bar for Claude Code",
+    "tags": [
+      "claude",
+      "productivity",
+      "devops"
+    ],
+    "aliases": [],
+    "snippet": "# METRICC: A Clean, Lightweight, Design Focused Status Bar for Claude Code\n...No extra dependencies — just the CC API.\n\nGitHub: \n\n[**https://github.com/professionalcrastinationco/METRICC**](https://github.com/professionalcrastinationco/METRICC)\n\nIf it's useful to you, cool. If not, also cool. I most",
+    "score": 0.505175983436853,
+    "scores": {
+      "semantic": null,
+      "bm25": 0.905456468765549,
+      "fuzzy_title": null,
+      "hybrid": 0.505175983436853
+    },
+    "matchedBy": [
+      "bm25"
+    ],
+    "links": [],
+    "backlinks": [],
+    "rank": 10
+  }
+]
+  }
+]

@@ -159,10 +159,36 @@ function printRelatedTable(
 }
 
 /** Build and print the normal search results table. */
+function formatScoreBreakdown(scores: { semantic: number | null; bm25: number | null; fuzzy_title: number | null; hybrid: number | null }): string {
+  const parts: string[] = [];
+  if (scores.bm25 != null) parts.push(`bm25=${pc.cyan(scores.bm25.toFixed(2))}`);
+  if (scores.fuzzy_title != null) parts.push(`fuzzy=${pc.cyan(scores.fuzzy_title.toFixed(2))}`);
+  if (scores.semantic != null) parts.push(`vec=${pc.cyan(scores.semantic.toFixed(2))}`);
+  if (scores.hybrid != null) parts.push(`rrf=${pc.cyan(scores.hybrid.toFixed(2))}`);
+  return parts.join(' ');
+}
+
 function printSearchTable(
   results: Awaited<ReturnType<typeof search>>,
   extended: boolean,
+  explain = false,
 ): void {
+  if (explain) {
+    // Explain mode: compact per-result output with score breakdown
+    for (const r of results) {
+      const score = colorScore(r.score);
+      const matched = r.matchedBy.join('+');
+      console.log(`${score}  ${pc.bold(r.path)}  [${matched}]`);
+      console.log(`       ${formatScoreBreakdown(r.scores)}`);
+      if (r.snippet) {
+        const snip = truncateAtWord(r.snippet.replace(/\n/g, ' '), 120);
+        console.log(`       ${pc.dim(snip)}`);
+      }
+      console.log('');
+    }
+    return;
+  }
+
   const hasSnippets = results.some((r) => (r.snippet ?? '').trim().length > 0);
   let table: InstanceType<typeof Table>;
   if (extended && hasSnippets) {
@@ -234,6 +260,7 @@ interface SearchOpts {
   format?: string;
   open?: boolean;
   extended?: boolean;
+  explain?: boolean;
   rerank?: boolean;
   expand?: boolean;
   filter: string[];
@@ -285,7 +312,7 @@ program
     (v: string, a: string[]) => [...a, v],
     [] as string[],
   )
-  .option('--limit <n>', 'Maximum results', '10')
+  .option('--limit <n>', 'Maximum results (default: 5 for CLI, 10 for --json/--format)')
   .option('--threshold <n>', 'Minimum score threshold 0..1', '0')
   .option(
     '--tag <tag>',
@@ -304,6 +331,7 @@ program
   .option('--format <format>', 'Output format: json|xml|csv|md|files')
   .option('--open', 'Open results in Obsidian')
   .option('--extended', 'Show tags and aliases column in output table')
+  .option('--explain', 'Show per-signal score breakdown (bm25, fuzzy, semantic, hybrid)')
   .option(
     '--rerank',
     'Enable cross-encoder re-ranking (downloads ~32MB model on first use, hybrid mode only)',
@@ -355,8 +383,11 @@ program
     // Use config defaults for mode and limit when not explicitly set
     const cfg = getConfig();
     const effectiveMode = opts.mode ?? cfg.search.defaultMode;
-    const parsedLimit = parseInt(opts.limit);
-    const effectiveLimit = Number.isNaN(parsedLimit) ? cfg.search.defaultLimit : parsedLimit;
+    // Smart default: 5 for human-readable CLI, 10 for structured formats (JSON/XML/CSV/MD/files)
+    const defaultLimit = fmt ? 10 : 5;
+    const effectiveLimit = opts.limit
+      ? parseInt(opts.limit)
+      : defaultLimit;
 
     const results = await search(effectiveInput, {
       mode: effectiveMode,
@@ -417,7 +448,7 @@ program
       return;
     }
 
-    printSearchTable(results, opts.extended ?? false);
+    printSearchTable(results, opts.extended ?? false, opts.explain ?? false);
 
     if (opts.open) {
       await openInObsidian(config.vaultPath, results.map((r) => r.path));

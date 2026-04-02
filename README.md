@@ -23,7 +23,44 @@ Hybrid search MCP server for Obsidian vaults. Combines BM25 keyword matching, fu
 - **Portable SQLite database** — single `vault-search.db` file under `~/.vault-search/data/` or at a custom path
 - **Knowledge graph traversal** — `--related` mode walks outgoing links and backlinks up to configurable depth
 - **Cross-encoder re-ranking** — optional `--rerank` flag downloads a ~32MB ONNX model for higher precision
+- **Automatic query expansion** — `--expand` generates variant reformulations with 2x weight on original via RRF
+- **Intent disambiguation** — `--intent` biases results toward a specific meaning across the entire pipeline
+- **Multiple output formats** — `--format json|xml|csv|md|files` for human and machine consumption
+- **Score explain mode** — `--explain` shows per-signal breakdown (bm25, fuzzy, semantic, hybrid)
+- **Collection context** — attach semantic descriptions to directories to improve search relevance
+- **SDK / library mode** — `createVaultSearch()` TypeScript API for embedding in your own apps
 - **Multi-query fan-out** — pass multiple query reformulations for better recall via RRF merge
+
+---
+
+## Why vault-search?
+
+vault-search is designed for **operational simplicity** — fast, lightweight, and production-ready out of the box.
+
+| | vault-search | qmd | OmniSearch |
+|---|---|---|---|
+| **Search** | Hybrid: BM25 + fuzzy title + vector, RRF fusion | BM25 + vector + LLM reranking | BM25 only |
+| **Cold start** | **Sub-second** | ~16s (CLI) / ~10s (daemon) | Instant |
+| **Model size** | ~90MB (ONNX) or 0 (API mode) | ~2GB (3 GGUF models) | None |
+| **File watching** | **Built-in** — real-time via chokidar | None — manual `qmd update` | Obsidian only |
+| **REST API** | **Yes** — `/api/search`, `/api/read`, `/api/status` | No (MCP only) | No |
+| **Cloud embeddings** | **Yes** — OpenAI, Ollama, Cohere, Voyage, etc. | No — local GGUF only | No |
+| **Docker** | **Yes** — multi-stage build, health checks, compose | No | No |
+| **Cross-device sync** | **Portable SQLite** — sync the DB file | Must re-embed per machine | Obsidian Sync |
+| **Knowledge graph** | **Yes** — wikilink/backlink traversal | No | No |
+| **MCP server** | Yes (stdio + HTTP/SSE) | Yes (stdio + HTTP) | No |
+| **Re-ranking** | Optional ONNX cross-encoder (~32MB) | Qwen3 0.6B (~640MB) | No |
+| **GPU required** | No | Recommended | No |
+| **Infrastructure** | Zero — single SQLite file | Zero — single SQLite file | Obsidian plugin |
+
+**Key advantages over qmd:**
+- **10x faster startup** — no 2GB model load; ONNX embeddings run in-process in milliseconds
+- **Real-time indexing** — built-in file watcher keeps your index current automatically; qmd requires manual `update` commands
+- **Cloud embedding flexibility** — use any OpenAI-compatible API (Ollama, LiteLLM, OpenAI, Cohere, Voyage, Gemini) or run fully local with ONNX; qmd only supports local GGUF models
+- **Production deployment** — Docker with health checks, REST API endpoints, persistent volumes; qmd has no containerization story
+- **Portable database** — sync your single SQLite file across devices; qmd indexes are machine-local and must be rebuilt
+- **Knowledge graph** — traverse wikilinks and backlinks to discover related notes; qmd has no graph support
+- **Lightweight** — ~90MB default model vs ~2GB; runs comfortably on low-resource machines and VPS instances where qmd crashes with OOM
 
 ---
 
@@ -111,6 +148,9 @@ vault-search search "topic" --limit 20 --threshold 0.2
 vault-search search "topic" --json
 vault-search search "topic" --extended                      # show tags/aliases column
 vault-search search "topic" --rerank                        # cross-encoder re-rank
+vault-search search "topic" --expand                        # automatic query expansion (2 variants + original)
+vault-search search "topic" --intent "web performance"      # disambiguate overloaded terms
+vault-search search "topic" --format csv                    # output as CSV (also: xml, md, files)
 vault-search search "topic" --open                          # open results in Obsidian
 vault-search search --path "notes/foo.md"                   # find similar notes
 vault-search search --path "notes/foo.md" --related         # graph traversal
@@ -125,7 +165,7 @@ vault-search search --path "notes/foo.md" --related --depth 2 --direction outgoi
 | `--path <path>` | — | Note path for semantic similarity; combines with `--related` for graph traversal |
 | `--scope <folder>` | — | Limit to subfolder. Repeatable. Prefix with `-` to exclude. |
 | `--filter <key=value>` | — | Filter by frontmatter field. Repeatable. Fields must be configured in `VS_FILTER_FIELDS` or `filters.fields` in config. |
-| `--limit <n>` | `10` | Maximum results |
+| `--limit <n>` | `5` (CLI) / `10` (JSON/structured) | Maximum results |
 | `--threshold <n>` | `0` | Minimum score 0..1; use `0.2` to filter low-relevance results |
 | `--tag <tag>` | — | Filter by tag. Repeatable. Prefix with `-` to exclude. |
 | `--related` | off | Graph traversal mode (requires `--path`) |
@@ -133,7 +173,11 @@ vault-search search --path "notes/foo.md" --related --depth 2 --direction outgoi
 | `--direction` | `both` | `outgoing`, `backlinks`, or `both` |
 | `--snippet-length <n>` | `300` | Max snippet characters per result |
 | `--rerank` | off | Cross-encoder re-ranking (~32MB ONNX model, downloaded once) |
-| `--json` | off | Output as JSON |
+| `--expand` | off | Automatic query expansion: generates 2 reformulations, merges via RRF with 2x weight on original |
+| `--intent <string>` | — | Disambiguation hint threaded through BM25, vector, and reranker stages |
+| `--format <fmt>` | — | Output format: `json`, `xml`, `csv`, `md`, or `files` (one path per line) |
+| `--json` | off | Shorthand for `--format json` |
+| `--explain` | off | Show per-signal score breakdown (bm25, fuzzy, semantic, hybrid) |
 | `--open` | off | Open results in Obsidian |
 | `--extended` | off | Show tags and aliases column |
 
@@ -218,6 +262,31 @@ vault-search config --json
 
 Output includes the full resolved config with the API key masked (`***`).
 
+### `context`
+
+Manage directory-level semantic context. Context descriptions are prepended to chunks during indexing, enriching embeddings with directory-level meaning.
+
+```bash
+vault-search context add "Sources/Reddit/" "Reddit posts and discussions from various subreddits"
+vault-search context add "notes/projects/" "Personal project notes and architecture decisions"
+vault-search context list
+vault-search context list --json
+vault-search context remove "Sources/Reddit/"
+```
+
+Contexts can also be set in `~/.vault-search/config.json`:
+
+```json
+{
+  "contexts": {
+    "Sources/Reddit/": "Reddit posts and discussions from various subreddits",
+    "notes/projects/": "Personal project notes and architecture decisions"
+  }
+}
+```
+
+After adding or changing contexts, run `vault-search reindex` to update chunk embeddings.
+
 ### `serve`
 
 Start the MCP server with HTTP/SSE transport (default port 11236). This is the Docker entrypoint.
@@ -267,6 +336,8 @@ Search the Obsidian vault using hybrid BM25 + fuzzy + vector semantic search.
 | `direction` | enum | `outgoing`, `backlinks`, `both` (default: `both`) |
 | `snippet_length` | number | Max snippet characters (default: 300) |
 | `rerank` | boolean | Cross-encoder re-ranking (default: false) |
+| `expand` | boolean | Automatic query expansion with 2 reformulations merged via RRF (default: false) |
+| `intent` | string | Disambiguation hint threaded through BM25, vector, and reranker stages |
 
 Returns: `{ results: [ { path, title, tags, snippet, score, matchedBy, links, backlinks, scores, rank } ] }`
 
@@ -711,6 +782,32 @@ git clone https://github.com/mzazon/vault-search.git
 cd vault-search && npm install && npm run build && npm link
 vault-search reindex --vault ~/vault
 ```
+
+---
+
+## SDK / Library Mode
+
+vault-search can be used as a TypeScript library in your own applications:
+
+```typescript
+import { createVaultSearch } from 'vault-search'
+
+const vs = await createVaultSearch({ vaultPath: '~/vault' })
+
+// Search
+const results = await vs.search({ query: 'docker networking', limit: 10 })
+
+// Read a note
+const notes = await vs.read('notes/project.md')
+
+// Check status
+const status = await vs.status()
+
+// Clean up
+await vs.close()
+```
+
+See `src/sdk.ts` for the full `VaultSearch` interface and `SearchOptions` type.
 
 ---
 

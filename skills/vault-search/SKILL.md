@@ -39,6 +39,18 @@ vault-search search "query" --mode fulltext  # BM25 keyword only
 vault-search search "query" --mode title     # fuzzy title + alias match
 ```
 
+## Query Enhancement
+```bash
+# Automatic query expansion — generates 2 reformulations, merges via RRF
+vault-search search "docker networking" --expand --json
+
+# Intent disambiguation — biases results toward a specific meaning
+vault-search search "performance" --intent "web application load times" --json
+
+# Combined
+vault-search search "migration" --expand --intent "database schema changes" --json
+```
+
 ## Filtering
 
 ### By frontmatter fields (configured in ~/.vault-search/config.json)
@@ -77,9 +89,19 @@ vault-search search "docker" --filter "sub=selfhosted" --tag networking --after 
 - **For prior research** — find past research reports and decision logs
 - **For context enrichment** — read full notes to get deeper context
 
-## Output Format
+## Output Formats
+```bash
+vault-search search "query" --json             # JSON (default for agents)
+vault-search search "query" --format xml        # XML
+vault-search search "query" --format csv        # CSV with headers
+vault-search search "query" --format md         # Markdown table
+vault-search search "query" --format files      # one path per line (pipe to xargs)
+vault-search search "query" --explain           # per-signal score breakdown
+```
 
 Always use `--json` for machine-readable output.
+
+**Default limits:** 5 results for CLI text output, 10 for `--json` and other structured formats. Override with `--limit <n>`.
 
 Search results include:
 - `score` (0-1): relevance score
@@ -89,6 +111,15 @@ Search results include:
 - `tags`: array of tags
 - `aliases`: array of aliases
 - `matchedBy`: which search methods matched (semantic, bm25, title)
+
+## Collection Context
+
+Attach semantic descriptions to directories to improve search relevance:
+```bash
+vault-search context add "Sources/Reddit/" "Reddit posts from various subreddits"
+vault-search context list --json
+vault-search context remove "Sources/Reddit/"
+```
 
 ## Error Handling
 
