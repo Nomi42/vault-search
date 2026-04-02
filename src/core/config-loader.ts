@@ -42,6 +42,7 @@ export interface VaultSearchConfig {
   batchSize: number;
   debounce: number;
   embeddingRetryInterval: number;
+  contexts: Record<string, string>;
 }
 
 const DEFAULTS: VaultSearchConfig = {
@@ -71,6 +72,7 @@ const DEFAULTS: VaultSearchConfig = {
   batchSize: 10,
   debounce: 30_000,
   embeddingRetryInterval: 30,
+  contexts: {},
 };
 
 function readConfigFile(configDir: string): Partial<VaultSearchConfig> {

@@ -10,6 +10,7 @@ import {
   deleteNote,
   getDb,
   getNoteMeta,
+  getPathContext,
   getPathsToRemoveForIgnoreChange,
   updateLastIndexed,
   upsertLinks,
@@ -134,6 +135,15 @@ export async function indexFile(
 
     if (chunks.length === 0) {
       return 'skipped';
+    }
+
+    // Inject path context (collection context) into all chunks
+    const pathContext = getPathContext(relPath);
+    if (pathContext) {
+      const prefix = `[context: ${pathContext}]\n\n`;
+      for (let i = 0; i < chunks.length; i++) {
+        chunks[i] = { ...chunks[i]!, text: (prefix + chunks[i]!.text).trim() };
+      }
     }
 
     const sub = (frontmatter.sub as string | undefined) ?? null;

@@ -9,10 +9,13 @@ import { promisify } from 'node:util';
 import pc from 'picocolors';
 import { config, initConfig, getConfig } from './core/config.js';
 import {
+  addPathContext,
   getDb,
   getStats,
   getStoredEmbeddingDim,
   getStoredModel,
+  listPathContexts,
+  removePathContext,
   wipeDatabaseFiles,
 } from './core/db.js';
 import { embedPendingChunks, getContextLength, retryFailedChunks } from './core/embedder.js';
@@ -775,6 +778,66 @@ program
       );
       console.log(table.toString());
     }
+  });
+
+// ---------------------------------------------------------------------------
+// context (subcommand group)
+// ---------------------------------------------------------------------------
+
+const contextCmd = program
+  .command('context')
+  .description('Manage path context descriptions for directories');
+
+contextCmd
+  .command('add <path> <description>')
+  .description('Add or update a context description for a directory path')
+  .action((ctxPath: string, description: string) => {
+    init();
+    addPathContext(ctxPath, description);
+    console.log(`Context set for "${ctxPath}": ${description}`);
+  });
+
+contextCmd
+  .command('remove <path>')
+  .description('Remove a context description for a directory path')
+  .action((ctxPath: string) => {
+    init();
+    const removed = removePathContext(ctxPath);
+    if (removed) {
+      console.log(`Context removed for "${ctxPath}"`);
+    } else {
+      console.log(`No context found for "${ctxPath}"`);
+    }
+  });
+
+contextCmd
+  .command('list')
+  .description('List all path context descriptions')
+  .option('--json', 'Output as JSON')
+  .action((opts: { json?: boolean }) => {
+    init();
+    const contexts = listPathContexts();
+
+    if (opts.json) {
+      console.log(JSON.stringify(contexts, null, 2));
+      return;
+    }
+
+    if (contexts.length === 0) {
+      console.log('No path contexts configured.');
+      return;
+    }
+
+    const table = new Table({
+      head: ['PATH', 'DESCRIPTION'],
+      colWidths: [35, 55],
+      wordWrap: true,
+      style: { head: [] },
+    });
+    for (const ctx of contexts) {
+      table.push([ctx.path, ctx.description]);
+    }
+    console.log(table.toString());
   });
 
 // ---------------------------------------------------------------------------
