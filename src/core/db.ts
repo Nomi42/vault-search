@@ -48,6 +48,11 @@ function runMigrations(db: DB): void {
       timestamp TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS path_contexts (
+      path        TEXT PRIMARY KEY,
+      description TEXT NOT NULL
+    );
+
   `);
 
   // Ensure db_version counter exists (cross-process cache invalidation)
@@ -799,4 +804,54 @@ export function getCandidateNotePaths(db: DB, filters: {
   const sql = `SELECT path FROM notes WHERE ${conditions.join(' AND ')}`;
   const rows = db.prepare(sql).all(...params) as { path: string }[];
   return new Set(rows.map(r => r.path));
+}
+
+// ---------------------------------------------------------------------------
+// Path context (collection context) CRUD
+// ---------------------------------------------------------------------------
+
+export function addPathContext(contextPath: string, description: string): void {
+  const db = getDb();
+  db.prepare(
+    'INSERT OR REPLACE INTO path_contexts (path, description) VALUES (?, ?)',
+  ).run(contextPath, description);
+}
+
+export function removePathContext(contextPath: string): boolean {
+  const db = getDb();
+  const result = db.prepare('DELETE FROM path_contexts WHERE path = ?').run(contextPath);
+  return result.changes > 0;
+}
+
+export function listPathContexts(): { path: string; description: string }[] {
+  const db = getDb();
+  return db.prepare('SELECT path, description FROM path_contexts ORDER BY path').all() as {
+    path: string;
+    description: string;
+  }[];
+}
+
+/**
+ * Find the most specific matching path context for a given note path.
+ * Uses longest prefix match: e.g. for note "Sources/Reddit/foo.md",
+ * context "Sources/Reddit/" wins over "Sources/".
+ */
+export function getPathContext(notePath: string): string | null {
+  const db = getDb();
+  const contexts = db.prepare('SELECT path, description FROM path_contexts').all() as {
+    path: string;
+    description: string;
+  }[];
+
+  let bestMatch: string | null = null;
+  let bestLength = 0;
+
+  for (const ctx of contexts) {
+    if (notePath.startsWith(ctx.path) && ctx.path.length > bestLength) {
+      bestMatch = ctx.description;
+      bestLength = ctx.path.length;
+    }
+  }
+
+  return bestMatch;
 }

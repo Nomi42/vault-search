@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { config, getConfig } from './core/config.js';
-import { openDb, getDb, initVecTable, getStoredEmbeddingDim } from './core/db.js';
+import { openDb, getDb, initVecTable, getStoredEmbeddingDim, addPathContext } from './core/db.js';
 import { log, progress, progressDone } from './core/logger.js';
 import { initRateLimiter } from './core/rate-limiter.js';
 import { getContextLength, getEmbeddingDim, primeEmbeddingDim, probeEmbeddingApi, embedPendingChunks, retryFailedChunks } from './core/embedder.js';
@@ -18,6 +18,13 @@ export function initCore(): void {
   mkdirSync(join(cfg.configDir, 'data'), { recursive: true });
   mkdirSync(cfg.modelsPath, { recursive: true });
   openDb();
+
+  // Load path contexts from config file into DB (upsert)
+  if (cfg.contexts && Object.keys(cfg.contexts).length > 0) {
+    for (const [ctxPath, description] of Object.entries(cfg.contexts)) {
+      addPathContext(ctxPath, description);
+    }
+  }
 }
 
 /** Stage 2: rate limiter + embedding setup. Required by reindex/serve/mcp. */
