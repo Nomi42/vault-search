@@ -75,7 +75,8 @@ function cacheKey(input: string, options: SearchOptions): string {
   //                    bumps it, invalidating caches in all other processes.
   //   localVersion   — in-process counter; bumpIndexVersion() for test-suite isolation.
   const filterStr = options.filter ? Object.entries(options.filter).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join(',') : '';
-  return `v${getDbVersion()}_${localVersion}\0${input}\0${options.mode ?? ''}\0${scopeStr}\0${options.limit ?? ''}\0${options.threshold ?? ''}\0${tagStr}\0${options.snippetLength ?? ''}\0${options.notePath ?? ''}\0${rerankStr}\0${queriesStr}\0${options.sub ?? ''}\0${options.noteType ?? ''}\0${options.after ?? ''}\0${options.before ?? ''}\0${filterStr}`;
+  const intentStr = options.intent ?? '';
+  return `v${getDbVersion()}_${localVersion}\0${input}\0${options.mode ?? ''}\0${scopeStr}\0${options.limit ?? ''}\0${options.threshold ?? ''}\0${tagStr}\0${options.snippetLength ?? ''}\0${options.notePath ?? ''}\0${rerankStr}\0${queriesStr}\0${options.sub ?? ''}\0${options.noteType ?? ''}\0${options.after ?? ''}\0${options.before ?? ''}\0${filterStr}\0${intentStr}`;
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity -- primary search entry-point; complexity is inherent in the multi-mode, multi-filter pipeline
@@ -162,7 +163,7 @@ export async function search(input: string, options: SearchOptions = {}): Promis
     const candidateLimit = Math.max(limit * 2, 20);
     const safeQueries = options.queries.map((q) => q.length > MAX_QUERY_LENGTH ? q.slice(0, MAX_QUERY_LENGTH) : q);
     const perQueryResults = await Promise.all(
-      safeQueries.map((q) => searchByQuery(q, mode, candidateLimit, snippetLength, false, candidatePaths)),
+      safeQueries.map((q) => searchByQuery(q, mode, candidateLimit, snippetLength, false, candidatePaths, options.intent)),
     );
     results = rrfFusion(perQueryResults, 60);
     // Populate scores.hybrid on merged results (mirrors single-query hybrid path)
@@ -174,11 +175,14 @@ export async function search(input: string, options: SearchOptions = {}): Promis
       if (mode !== 'hybrid') {
         process.stderr.write('Reranking is only supported in hybrid mode. Ignoring --rerank.\n');
       } else {
-        results = await applyRerank(results, options.queries[0]!, candidateLimit);
+        const rerankQuery = options.intent
+          ? `${options.queries[0]!} ${options.intent}`
+          : options.queries[0]!;
+        results = await applyRerank(results, rerankQuery, candidateLimit);
       }
     }
   } else {
-    results = await searchByQuery(safeInput, mode, limit, snippetLength, options.rerank ?? false, candidatePaths);
+    results = await searchByQuery(safeInput, mode, limit, snippetLength, options.rerank ?? false, candidatePaths, options.intent);
   }
 
   // When pre-filtering was used, scope and tag filters are already applied in SQL.
@@ -220,14 +224,19 @@ async function searchByQuery(
   snippetLength: number,
   rerank = false,
   candidatePaths?: Set<string> | null,
+  intent?: string,
 ): Promise<RawResult[]> {
   if (rerank && mode !== 'hybrid') {
     process.stderr.write('Reranking is only supported in hybrid mode. Ignoring --rerank.\n');
     rerank = false;
   }
 
+  // When intent is provided, augment query strings for BM25 and embedding
+  const bm25Query = intent ? `${query} ${intent}` : query;
+  const embeddingQuery = intent ? `${query} ${intent}` : query;
+
   if (mode === 'fulltext') {
-    return searchBm25(query, limit, snippetLength, candidatePaths);
+    return searchBm25(bm25Query, limit, snippetLength, candidatePaths);
   }
 
   if (mode === 'title') {
@@ -235,7 +244,7 @@ async function searchByQuery(
   }
 
   if (mode === 'semantic') {
-    const f32 = await embedQuery(query);
+    const f32 = await embedQuery(embeddingQuery);
     // If embedding permanently failed after retries, return empty rather than
     // polluting results with uniform zero-vector scores.
     if (!f32) return [];
@@ -251,9 +260,9 @@ async function searchByQuery(
   // #1 result and the BM25 winner (weight=2.0) always beats the true hybrid winner.
   // The caller (search()) already slices to `limit` after filtering.
   const candidateLimit = Math.max(limit, 20);
-  const f32 = await embedQuery(query);
+  const f32 = await embedQuery(embeddingQuery);
   const [bm25Results, fuzzyResults, vectorResults] = await Promise.all([
-    Promise.resolve(searchBm25(query, candidateLimit, snippetLength, candidatePaths)),
+    Promise.resolve(searchBm25(bm25Query, candidateLimit, snippetLength, candidatePaths)),
     Promise.resolve(searchFuzzyTitle(query, candidateLimit, candidatePaths)),
     f32 ? searchVector(f32, candidateLimit, candidatePaths) : Promise.resolve([]),
   ]);
@@ -274,7 +283,8 @@ async function searchByQuery(
   }
 
   if (rerank) {
-    results = await applyRerank(results, query, candidateLimit);
+    const rerankQuery = intent ? `${query} ${intent}` : query;
+    results = await applyRerank(results, rerankQuery, candidateLimit);
   }
 
   return results;
