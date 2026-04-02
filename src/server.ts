@@ -244,6 +244,12 @@ const TOOL_DEFINITIONS = [
           type: 'string',
           description: 'Only notes created before this date (YYYY-MM-DD)',
         },
+        intent: {
+          type: 'string',
+          description:
+            'Disambiguation hint for overloaded query terms. Biases results toward the intended meaning. ' +
+            'Example: query="performance" intent="web application load times" biases toward web perf, not athletic performance.',
+        },
       },
     },
   },
@@ -364,6 +370,7 @@ function createMcpServer(contextLength: number, modelName: string, embeddingDim:
           filter: a.filter as Record<string, string> | undefined,
           after: a.after as string | undefined,
           before: a.before as string | undefined,
+          intent: a.intent as string | undefined,
         });
         return {
           content: [{ type: 'text', text: JSON.stringify({ results }, null, 2) }],
@@ -547,6 +554,7 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
           filter: a.filter as Record<string, string> | undefined,
           after: a.after as string | undefined,
           before: a.before as string | undefined,
+          intent: a.intent as string | undefined,
         });
         res.json({ results });
       } catch (err) {

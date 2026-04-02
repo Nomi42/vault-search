@@ -237,6 +237,7 @@ interface SearchOpts {
   type?: string;
   after?: string;
   before?: string;
+  intent?: string;
 }
 
 const program = new Command()
@@ -311,6 +312,7 @@ program
   .option('--type <noteType>', '[deprecated: use --filter type=X] Filter by note type')
   .option('--after <date>', 'Only notes created after date (YYYY-MM-DD)')
   .option('--before <date>', 'Only notes created before date (YYYY-MM-DD)')
+  .option('--intent <string>', 'Disambiguation hint to bias results toward intended meaning (e.g. "web application load times")')
   .action(async (queries: string[], opts: SearchOpts) => {
     const fmt = resolveFormat(opts);
 
@@ -366,6 +368,7 @@ program
       noteType: opts.type,
       after: opts.after,
       before: opts.before,
+      intent: opts.intent,
     });
 
     if (fmt) {

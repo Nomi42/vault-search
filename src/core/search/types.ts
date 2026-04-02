@@ -67,6 +67,12 @@ export interface SearchOptions {
   after?: string;
   /** Only notes created before date (YYYY-MM-DD) */
   before?: string;
+  /**
+   * Disambiguation hint for overloaded query terms.
+   * Threaded through the search pipeline to bias results toward the intended meaning.
+   * Example: query="performance" intent="web application load times" biases toward web perf.
+   */
+  intent?: string;
 }
 
 export interface RawResult {
