@@ -5,6 +5,7 @@
     "moduleResolution": "bundler",
     "outDir": "dist",
     "strict": true,
+    "declaration": true,
     "skipLibCheck": true,
     "noUncheckedIndexedAccess": true
   },

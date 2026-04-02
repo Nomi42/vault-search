@@ -6,6 +6,14 @@
   "license": "MIT",
   "author": "Michael Zazon",
   "repository": "github:mzazon/vault-search",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/src/index.js",
+      "types": "./dist/src/index.d.ts"
+    }
+  },
   "bin": {
     "vault-search": "dist/src/cli.js",
     "vault-search-mcp": "dist/src/cli.js"
