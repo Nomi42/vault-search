@@ -21,6 +21,20 @@ import {
   indexFile,
   indexVaultSync,
 } from './core/indexer.js';
+import {
+  type OutputFormat,
+  formatSearchXml,
+  formatSearchCsv,
+  formatSearchMd,
+  formatSearchFiles,
+  formatReadXml,
+  formatReadCsv,
+  formatReadMd,
+  formatReadFiles,
+  formatStatusXml,
+  formatStatusCsv,
+  formatStatusMd,
+} from './formatters.js';
 import { initCore, initEmbedding } from './lifecycle.js';
 import { readNotes, search } from './core/searcher.js';
 import { startMcpServer } from './server.js';
@@ -195,6 +209,13 @@ function printSearchTable(
 // CLI program
 // ---------------------------------------------------------------------------
 
+/** Resolve the effective output format from --format and --json flags. */
+function resolveFormat(opts: { format?: string; json?: boolean }): OutputFormat | undefined {
+  if (opts.format) return opts.format as OutputFormat;
+  if (opts.json) return 'json';
+  return undefined;
+}
+
 interface SearchOpts {
   path?: string;
   mode?: 'hybrid' | 'semantic' | 'fulltext' | 'title';
@@ -207,6 +228,7 @@ interface SearchOpts {
   direction?: 'outgoing' | 'backlinks' | 'both';
   snippetLength?: string;
   json?: boolean;
+  format?: string;
   open?: boolean;
   extended?: boolean;
   rerank?: boolean;
@@ -273,7 +295,8 @@ program
     'Direction for --related: outgoing|backlinks|both (default: both)',
   )
   .option('--snippet-length <n>', 'Max snippet length in characters (default: 300)')
-  .option('--json', 'Output as JSON')
+  .option('--json', 'Output as JSON (shorthand for --format json)')
+  .option('--format <format>', 'Output format: json|xml|csv|md|files')
   .option('--open', 'Open results in Obsidian')
   .option('--extended', 'Show tags and aliases column in output table')
   .option(
@@ -289,9 +312,11 @@ program
   .option('--after <date>', 'Only notes created after date (YYYY-MM-DD)')
   .option('--before <date>', 'Only notes created before date (YYYY-MM-DD)')
   .action(async (queries: string[], opts: SearchOpts) => {
+    const fmt = resolveFormat(opts);
+
     // Empty query validation
     if (!opts.path && (queries.length === 0 || queries.every(q => q.trim() === ''))) {
-      if (opts.json) {
+      if (fmt === 'json') {
         console.log('[]');
       } else {
         console.log('No results (empty query)');
@@ -343,8 +368,27 @@ program
       before: opts.before,
     });
 
-    if (opts.json) {
-      console.log(JSON.stringify(results, null, 2));
+    if (fmt) {
+      switch (fmt) {
+        case 'json':
+          console.log(JSON.stringify(results, null, 2));
+          break;
+        case 'xml':
+          console.log(formatSearchXml(results));
+          break;
+        case 'csv':
+          console.log(formatSearchCsv(results));
+          break;
+        case 'md':
+          console.log(formatSearchMd(results));
+          break;
+        case 'files':
+          console.log(formatSearchFiles(results));
+          break;
+      }
+      if (opts.open) {
+        await openInObsidian(config.vaultPath, results.map((r) => r.path));
+      }
       return;
     }
 
@@ -377,17 +421,35 @@ program
   .description('Read note(s) by vault-relative path and print enriched content')
   .option('--snippet-length <n>', 'Max characters of content per note')
   .option('--no-related', 'Skip links and backlinks lookup')
-  .option('--json', 'Output as JSON')
+  .option('--json', 'Output as JSON (shorthand for --format json)')
+  .option('--format <format>', 'Output format: json|xml|csv|md|files')
   .action(
-    async (paths: string[], opts: { snippetLength?: string; related: boolean; json?: boolean }) => {
+    async (paths: string[], opts: { snippetLength?: string; related: boolean; json?: boolean; format?: string }) => {
       init();
       const results = readNotes(paths, {
         snippetLength: opts.snippetLength ? parseInt(opts.snippetLength, 10) : undefined,
         related: opts.related,
       });
 
-      if (opts.json) {
-        console.log(JSON.stringify(results, null, 2));
+      const fmt = resolveFormat(opts);
+      if (fmt) {
+        switch (fmt) {
+          case 'json':
+            console.log(JSON.stringify(results, null, 2));
+            break;
+          case 'xml':
+            console.log(formatReadXml(results));
+            break;
+          case 'csv':
+            console.log(formatReadCsv(results));
+            break;
+          case 'md':
+            console.log(formatReadMd(results));
+            break;
+          case 'files':
+            console.log(formatReadFiles(results));
+            break;
+        }
         return;
       }
 
@@ -423,9 +485,11 @@ program
   .description('Show indexing status and configuration')
   .option('--recent', 'Include recent activity log')
   .option('--watch', 'Live refresh (re-prints every 2s)')
-  .option('--json', 'Output as JSON')
-  .action(async (opts: { recent?: boolean; watch?: boolean; json?: boolean }) => {
+  .option('--json', 'Output as JSON (shorthand for --format json)')
+  .option('--format <format>', 'Output format: json|xml|csv|md')
+  .action(async (opts: { recent?: boolean; watch?: boolean; json?: boolean; format?: string }) => {
     init();
+    const fmt = resolveFormat(opts);
     const contextLength = await getContextLength();
     const printStatus = () => {
       const stats = getStats();
@@ -450,8 +514,14 @@ program
         output.recent_activity = stats.recentActivity;
       }
 
-      if (opts.json) {
+      if (fmt === 'json') {
         console.log(JSON.stringify(output, null, 2));
+      } else if (fmt === 'xml') {
+        console.log(formatStatusXml(output));
+      } else if (fmt === 'csv') {
+        console.log(formatStatusCsv(output));
+      } else if (fmt === 'md') {
+        console.log(formatStatusMd(output));
       } else {
         const table = new Table({ style: { head: [] } });
         table.push(
