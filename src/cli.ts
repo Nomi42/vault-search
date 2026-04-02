@@ -232,6 +232,7 @@ interface SearchOpts {
   open?: boolean;
   extended?: boolean;
   rerank?: boolean;
+  expand?: boolean;
   filter: string[];
   sub?: string;
   type?: string;
@@ -304,6 +305,10 @@ program
     '--rerank',
     'Enable cross-encoder re-ranking (downloads ~32MB model on first use, hybrid mode only)',
   )
+  .option(
+    '--expand',
+    'Automatic query expansion: generate variant reformulations for better recall (single-query only)',
+  )
   .option('--filter <key=value>', 'Filter by frontmatter field (repeatable)', (val: string, acc: string[]) => {
     acc.push(val);
     return acc;
@@ -363,6 +368,7 @@ program
       notePath: opts.path,
       rerank: opts.rerank ?? false,
       queries: !opts.path && queries.length > 1 ? queries : undefined,
+      expand: opts.expand ?? false,
       filter: Object.keys(filterObj).length > 0 ? filterObj : undefined,
       sub: opts.sub,
       noteType: opts.type,
