@@ -73,6 +73,12 @@ export interface SearchOptions {
    * Example: query="performance" intent="web application load times" biases toward web perf.
    */
   intent?: string;
+  /**
+   * Automatic query expansion: generate 2 variant reformulations and merge via
+   * multi-query RRF. The original query receives 2x weight in fusion.
+   * Only applies to single-query text searches (ignored when queries[] has >1 entry).
+   */
+  expand?: boolean;
 }
 
 export interface RawResult {

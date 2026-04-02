@@ -231,6 +231,13 @@ const TOOL_DEFINITIONS = [
           description:
             'Enable cross-encoder re-ranking for higher precision. Downloads ~32MB model on first use (cached). Recommended when result order matters. Only applies to hybrid mode (default). Default: false.',
         },
+        expand: {
+          type: 'boolean',
+          description:
+            'Automatic query expansion: generates variant reformulations of the query and merges results via RRF fusion for better recall. ' +
+            'The original query receives 2x weight so it dominates ranking while variants contribute breadth. ' +
+            'Only applies to single-query text searches (ignored when queries[] has multiple entries). Default: false.',
+        },
         filter: {
           type: 'object',
           description: 'Filter by frontmatter fields. Keys are field names, values are exact matches.',
@@ -367,6 +374,7 @@ function createMcpServer(contextLength: number, modelName: string, embeddingDim:
           rerank: a.rerank as boolean | undefined,
           notePath,
           queries: allQueries.length > 1 ? allQueries : undefined,
+          expand: a.expand as boolean | undefined,
           filter: a.filter as Record<string, string> | undefined,
           after: a.after as string | undefined,
           before: a.before as string | undefined,
@@ -551,6 +559,7 @@ export async function startMcpServer(mode: 'stdio' | 'http', port?: number): Pro
           rerank: a.rerank as boolean | undefined,
           notePath: a.path as string | undefined,
           queries: allQueries.length > 1 ? allQueries : undefined,
+          expand: a.expand as boolean | undefined,
           filter: a.filter as Record<string, string> | undefined,
           after: a.after as string | undefined,
           before: a.before as string | undefined,

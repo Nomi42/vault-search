@@ -22,6 +22,7 @@ import { searchBm25 } from './search/bm25.js';
 import { searchFuzzyTitle } from './search/fuzzy.js';
 import { searchVector, embedQuery } from './search/vector.js';
 import { rrfFusion } from './search/fusion.js';
+import { expandQuery } from './search/expand.js';
 import { searchRelated, getSnippetFallback } from './search/graph.js';
 import { applyRerank } from './search/rerank.js';
 
@@ -76,7 +77,8 @@ function cacheKey(input: string, options: SearchOptions): string {
   //   localVersion   — in-process counter; bumpIndexVersion() for test-suite isolation.
   const filterStr = options.filter ? Object.entries(options.filter).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join(',') : '';
   const intentStr = options.intent ?? '';
-  return `v${getDbVersion()}_${localVersion}\0${input}\0${options.mode ?? ''}\0${scopeStr}\0${options.limit ?? ''}\0${options.threshold ?? ''}\0${tagStr}\0${options.snippetLength ?? ''}\0${options.notePath ?? ''}\0${rerankStr}\0${queriesStr}\0${options.sub ?? ''}\0${options.noteType ?? ''}\0${options.after ?? ''}\0${options.before ?? ''}\0${filterStr}\0${intentStr}`;
+  const expandStr = options.expand ? '1' : '';
+  return `v${getDbVersion()}_${localVersion}\0${input}\0${options.mode ?? ''}\0${scopeStr}\0${options.limit ?? ''}\0${options.threshold ?? ''}\0${tagStr}\0${options.snippetLength ?? ''}\0${options.notePath ?? ''}\0${rerankStr}\0${queriesStr}\0${options.sub ?? ''}\0${options.noteType ?? ''}\0${options.after ?? ''}\0${options.before ?? ''}\0${filterStr}\0${intentStr}\0${expandStr}`;
 }
 
 // eslint-disable-next-line sonarjs/cognitive-complexity -- primary search entry-point; complexity is inherent in the multi-mode, multi-filter pipeline
@@ -155,17 +157,32 @@ export async function search(input: string, options: SearchOptions = {}): Promis
 
   let results: RawResult[];
 
+  // Automatic query expansion: when --expand is set and the caller provided a single
+  // query (not already multi-query), generate variant reformulations and merge via RRF
+  // with the original query receiving 2x weight.
+  const shouldExpand = options.expand && !isPathLookup && !(options.queries && options.queries.length > 1);
+  const expandedQueries = shouldExpand ? expandQuery(safeInput) : null;
+  // If expansion produced extra variants, route through multi-query fan-out
+  const effectiveQueries = expandedQueries && expandedQueries.length > 1
+    ? expandedQueries
+    : (options.queries && options.queries.length > 1 ? options.queries : null);
+
   if (isPathLookup) {
     results = await searchSimilar(resolvedPath, limit);
-  } else if (options.queries && options.queries.length > 1) {
+  } else if (effectiveQueries && effectiveQueries.length > 1) {
     // Multi-query fan-out: run each query in parallel, merge via RRF, then rerank once.
     // Each sub-search uses a larger candidate pool so RRF has enough signal to rank correctly.
     const candidateLimit = Math.max(limit * 2, 20);
-    const safeQueries = options.queries.map((q) => q.length > MAX_QUERY_LENGTH ? q.slice(0, MAX_QUERY_LENGTH) : q);
+    const safeQueries = effectiveQueries.map((q) => q.length > MAX_QUERY_LENGTH ? q.slice(0, MAX_QUERY_LENGTH) : q);
     const perQueryResults = await Promise.all(
       safeQueries.map((q) => searchByQuery(q, mode, candidateLimit, snippetLength, false, candidatePaths, options.intent)),
     );
-    results = rrfFusion(perQueryResults, 60);
+    // When query expansion is active, give the original query (first element) 2x weight
+    // so that it dominates the fusion ranking while variants contribute recall.
+    const queryWeights = shouldExpand
+      ? safeQueries.map((_, i) => (i === 0 ? 2.0 : 1.0))
+      : undefined;
+    results = rrfFusion(perQueryResults, 60, queryWeights);
     // Populate scores.hybrid on merged results (mirrors single-query hybrid path)
     for (const r of results) {
       r.scores.hybrid = r.score;
@@ -176,8 +193,8 @@ export async function search(input: string, options: SearchOptions = {}): Promis
         process.stderr.write('Reranking is only supported in hybrid mode. Ignoring --rerank.\n');
       } else {
         const rerankQuery = options.intent
-          ? `${options.queries[0]!} ${options.intent}`
-          : options.queries[0]!;
+          ? `${effectiveQueries[0]!} ${options.intent}`
+          : effectiveQueries[0]!;
         results = await applyRerank(results, rerankQuery, candidateLimit);
       }
     }
